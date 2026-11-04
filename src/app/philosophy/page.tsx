@@ -173,7 +173,7 @@ export default function PhilosophyPage() {
       </section>
 
       <Menu sections={philosophyMenu} />
-      <Prompt keys="1, 2, M OR H" />
+      <Prompt keys="1, 2 OR H" />
       <Footer />
       <TerminalKeys bindings={{ ...keyBindings(philosophyMenu), escape: "/" }} />
     </TerminalScreen>

@@ -2,7 +2,6 @@ import styles from "./terminal.module.css";
 
 const links = [
   { href: "https://github.com/emergent-instruments", label: "GITHUB" },
-  { href: "https://twitter.com/emergentinstr", label: "X" },
 ];
 
 export default function Footer() {

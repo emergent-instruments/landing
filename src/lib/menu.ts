@@ -38,13 +38,6 @@ export const philosophyMenu: MenuSection[] = [
   {
     title: "MORE",
     entries: [
-      {
-        key: "M",
-        label: "MANIFESTO",
-        detail: "GITHUB",
-        href: "https://github.com/emergent-instruments/philosophy",
-        external: true,
-      },
       { key: "H", label: "HOME", detail: "EMERGENTINSTRUMENTS.COM", href: "/", external: false },
     ],
   },
