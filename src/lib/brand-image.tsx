@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { ART_H, ART_W, eiMarkSvg } from "./ei-mark.mjs";
 
 // Terminal palettes. The site uses phosphor; amber is kept for later use.
 export const PALETTES = {
@@ -8,22 +9,23 @@ export const PALETTES = {
 
 type Palette = keyof typeof PALETTES;
 
-// The three squares of public/Ei-v2.png, measured on its 1254 px canvas: [left, top, width, height].
-const SOURCE = 1254;
-const SQUARES = [
-  [627, 241, 405, 402],
-  [388, 652, 221, 220],
-  [236, 886, 137, 138],
-];
+// Space around the artwork for the glow, in artwork units.
+const GLOW_PAD = 40;
 
-// Renders the Ei mark on the terminal background, framed as in the source image.
+// Renders the "Ei" wordmark centered on the terminal background. `markWidth` is the
+// width of the letters in pixels; marks too small to show a glow are drawn flat.
 export function renderBrandImage(
   size: { width: number; height: number },
-  markSize: number,
+  markWidth: number,
   palette: Palette = "phosphor"
 ) {
   const { ink, screen } = PALETTES[palette];
-  const scale = markSize / SOURCE;
+  const glow = markWidth >= 100;
+  const pad = glow ? GLOW_PAD : 0;
+  const scale = markWidth / ART_W;
+  const width = (ART_W + pad * 2) * scale;
+  const height = (ART_H + pad * 2) * scale;
+  const src = `data:image/svg+xml;base64,${Buffer.from(eiMarkSvg({ ink, glow, pad })).toString("base64")}`;
   return new ImageResponse(
     (
       <div
@@ -36,21 +38,8 @@ export function renderBrandImage(
           backgroundColor: screen,
         }}
       >
-        <div style={{ display: "flex", position: "relative", width: markSize, height: markSize }}>
-          {SQUARES.map(([left, top, width, height]) => (
-            <div
-              key={left}
-              style={{
-                position: "absolute",
-                left: left * scale,
-                top: top * scale,
-                width: width * scale,
-                height: height * scale,
-                backgroundColor: ink,
-              }}
-            />
-          ))}
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        <img src={src} width={width} height={height} />
       </div>
     ),
     size

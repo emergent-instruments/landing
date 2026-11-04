@@ -4,5 +4,5 @@ export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
 export default function Image() {
-  return renderBrandImage(size, 180);
+  return renderBrandImage(size, 124);
 }

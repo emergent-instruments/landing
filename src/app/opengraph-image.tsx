@@ -5,5 +5,5 @@ export const contentType = "image/png";
 export const alt = "Emergent Instruments";
 
 export default function Image() {
-  return renderBrandImage(size, 630);
+  return renderBrandImage(size, 400);
 }
