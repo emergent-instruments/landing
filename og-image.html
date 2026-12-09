@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      @font-face {
+        font-family: Rajdhani;
+        font-weight: 700;
+        src: url(public/_site/fonts/rajdhani-latin-700-normal.woff2);
+      }
+      @font-face {
+        font-family: Saira;
+        font-weight: 600;
+        font-display: swap;
+        src: url(public/_site/fonts/saira-latin-600-normal.woff2)
+          format('woff2');
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        background: #303030;
+        color: #edeae7;
+        font-family: Saira;
+      }
+      .w {
+        position: absolute;
+        left: 96px;
+        top: 122px;
+      }
+      svg {
+        width: 120px;
+        height: 120px;
+        display: block;
+        margin-bottom: 44px;
+      }
+      h1 {
+        margin: 0;
+        font-family: Rajdhani;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        font-size: 84px;
+        line-height: 1;
+        text-transform: uppercase;
+      }
+      p {
+        margin: 28px 0 0;
+        font-size: 34px;
+        color: #b9b5b1;
+      }
+      p.tag {
+        margin-top: 14px;
+        font-size: 46px;
+        font-weight: 600;
+        color: #e6af8b;
+      }
+      .band {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 22px;
+        background: #8f5b41;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <svg viewBox="0 0 240 240">
+        <path
+          fill="#e6af8b"
+          d="M0 0H80V40H40V100H68V140H40V200H120V240H0ZM240 240H160V200H200V140H172V100H200V40H120V0H240ZM100 116H140V184H100ZM96 80a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"
+        />
+      </svg>
+      <h1>Emergent Instruments</h1>
+      <p class="tag">Precise tools for the age of agents.</p>
+    </div>
+    <div class="band"></div>
+  </body>
+</html>

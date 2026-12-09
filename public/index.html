@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#edeae7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#303030" media="(prefers-color-scheme: dark)" />
+<title>Emergent Instruments | Precise tools for the age of agents</title>
+<meta name="description" content="Emergent Instruments makes software for working with AI: Ready Room for running workflows with agents, Blobjot for defining how software products behave, Coevolent for simulated buyers and Kernle for agent memory." />
+    <link rel="canonical" href="https://emergentinstruments.com/" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Emergent Instruments" />
+    <meta property="og:title" content="Emergent Instruments" />
+    <meta
+      property="og:description"
+      content="Precise tools for the age of agents."
+    />
+    <meta property="og:url" content="https://emergentinstruments.com/" />
+    <meta
+      property="og:image"
+      content="https://emergentinstruments.com/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      href="/_site/fonts/rajdhani-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/_site/fonts/saira-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Emergent Instruments",
+        "url": "https://emergentinstruments.com/",
+        "logo": "https://emergentinstruments.com/_site/icon-512.png",
+        "brand": [
+          {
+            "@type": "Brand",
+            "name": "Ready Room",
+            "url": "https://runreadyroom.com/"
+          },
+          {
+            "@type": "Brand",
+            "name": "Blobjot",
+            "url": "https://blobjot.com/"
+          },
+          {
+            "@type": "Brand",
+            "name": "Coevolent",
+            "url": "https://coevolent.com/"
+          },
+          {
+            "@type": "Brand",
+            "name": "Kernle",
+            "url": "https://github.com/emergent-instruments/kernle"
+          }
+        ]
+      }
+    </script>
+<style>
+@font-face { font-family: Rajdhani; font-weight: 700; font-display: swap; src: url(/_site/fonts/rajdhani-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Saira; font-weight: 400; font-display: swap; src: url(/_site/fonts/saira-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Saira; font-weight: 600; font-display: swap; src: url(/_site/fonts/saira-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(/_site/fonts/inter-latin-wght-normal.woff2) format("woff2"); }
+
+/* Cloud · Rust · Ryugu, Sky on dark (ei/brand/README.md). Pairs are measured in RATIONALE.md. */
+:root {
+  --cloud: #edeae7; --rust: #8f5b41; --ryugu: #303030; --sky: #e6af8b;
+  --bg: var(--cloud);
+  --surface: #f7f5f3;
+  --ink: var(--ryugu);
+  --ink-2: #5d5955;
+  --line: #d9d4cf;
+  --accent: var(--rust);
+  --mark: var(--rust);
+  /* The selector is a dark instrument face on both pages */
+  --panel: var(--ryugu);
+  --panel-2: #3d3c3b;
+  --panel-ink: var(--cloud);
+  --panel-ink-2: #c4c0bc;
+  --panel-line: #5a5754;
+  --panel-accent: var(--sky);
+  --tick: #6a6663;
+  --radius: 16px;
+  --wrap: 1160px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--ryugu);
+    --surface: #3a3a3a;
+    --ink: var(--cloud);
+    --ink-2: #c4c0bc;
+    --line: #4f4d4b;
+    --accent: var(--sky);
+    --mark: var(--sky);
+    /* Raised, not sunk: the panel sits above the page */
+    --panel: #3a3a3a;
+    --panel-2: #454443;
+    --panel-line: #5a5754;
+    --tick: rgba(230, 175, 139, 0.38);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 Saira, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; z-index: 10; }
+.skip:focus { left: 8px; }
+.caps { font-family: Inter, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+
+/* ---------- Header ---------- */
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; min-height: 44px; }
+.brand svg { width: 28px; height: 28px; flex: none; color: var(--mark); }
+.ei-name { font-family: Rajdhani, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1; font-size: 21px; white-space: nowrap; }
+.nav { display: flex; gap: 2px; }
+.nav a { text-decoration: none; color: var(--ink-2); font-size: 15px; padding: 10px 12px; border-radius: 8px; min-height: 44px; display: inline-flex; align-items: center; }
+.nav a:hover { color: var(--ink); background: var(--surface); }
+
+/* ---------- Hero ---------- */
+.hero { padding: clamp(28px, 4vw, 52px) 0 0; }
+.hero-top { display: grid; grid-template-columns: 1fr; gap: 16px; }
+h1 { font-weight: 600; font-size: clamp(38px, 4.9vw, 64px); line-height: 1.02; letter-spacing: -0.015em; margin: 0; }
+h1 em { font-style: normal; color: var(--accent); }
+.lede { font-size: clamp(17px, 1.45vw, 20px); line-height: 1.5; color: var(--ink-2); margin: 0; padding-bottom: 0.2em; }
+.lede strong { color: var(--ink); font-weight: 600; }
+
+/* ---------- Selector ---------- */
+.selector { margin-top: clamp(24px, 3vw, 36px); background: var(--panel); color: var(--panel-ink); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--panel-line); }
+/* A caliper scale along the top edge: the instrument the mark was drawn from */
+.scale { height: 18px; border-bottom: 1px solid var(--panel-line);
+  background:
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 80px) 0 0 / 100% 100%,
+    repeating-linear-gradient(90deg, var(--panel-line) 0 1px, transparent 1px 16px) 0 100% / 100% 45% no-repeat;
+}
+.routes { list-style: none; margin: 0; padding: 0 12px; }
+.route {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.78fr); gap: 28px; align-items: center;
+  padding: 15px 16px; border-radius: 12px; text-decoration: none; color: inherit; position: relative; transition: background 160ms ease;
+}
+.routes li + li .route::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--panel-line); }
+.route:hover, .route:focus-visible { background: var(--panel-2); }
+.route:hover::before, .route:focus-visible::before, .routes li:has(.route:hover) + li .route::before { border-color: transparent; }
+.route:focus-visible { outline-color: var(--panel-accent); outline-offset: -3px; }
+.who { font-size: clamp(18px, 1.55vw, 21px); font-weight: 600; line-height: 1.22; }
+.who .if { color: var(--panel-accent); }
+.who small { display: block; font-size: 14px; font-weight: 400; color: var(--panel-ink-2); margin-top: 3px; line-height: 1.35; }
+.what { display: grid; grid-template-columns: 40px 1fr; gap: 3px 14px; align-items: start; }
+.what .icon { grid-row: span 2; width: 40px; height: 40px; }
+.pname { font-family: Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; font-size: 15px; line-height: 1.2; padding-top: 1px; margin: 0; }
+.what .desc { color: var(--panel-ink-2); font-size: 15.5px; line-height: 1.42; }
+.start { font-size: 14.5px; line-height: 1.4; color: var(--panel-ink-2); }
+.start b { display: block; font-weight: 600; color: var(--panel-ink); font-size: 15.5px; }
+.start .dom { display: block; margin-top: 2px; color: var(--panel-accent); font-weight: 600; }
+/* One tile for all four icons: rounded, with a hairline ring so Blobjot's Ryugu tile shows on the panel */
+.icon { border-radius: 22%; display: block; box-shadow: 0 0 0 1px var(--panel-line); }
+.icon-rr { color: var(--cloud); background: var(--ryugu); padding: 6px; }
+.selector-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; margin-top: 4px; padding: 12px 28px 14px; border-top: 1px solid var(--panel-line); background: var(--panel-2); font-size: 15px; color: var(--panel-ink-2); }
+.selector-foot a { color: var(--panel-accent); font-weight: 600; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+.selector-foot a:focus-visible { outline-color: var(--panel-accent); }
+
+/* ---------- Examples ---------- */
+.products { padding: clamp(56px, 7vw, 96px) 0 0; }
+.section-title { margin: 0 0 24px; font-size: clamp(26px, 2.6vw, 34px); font-weight: 600; line-height: 1.1; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: 24px; }
+.card summary { list-style: none; display: flex; align-items: center; gap: 14px; padding: 24px 26px 0; }
+.card summary::-webkit-details-marker { display: none; }
+.card summary .icon { width: 44px; height: 44px; flex: none; box-shadow: none; }
+.card h3 { margin: 0; font-size: 17px; }
+.card .for { display: block; font-family: Saira, sans-serif; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 14.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.35; }
+.card .toggle { display: none; }
+.card-body { padding: 18px 26px 24px; display: flex; flex-direction: column; gap: 16px; }
+.headline { margin: 0; font-size: clamp(20px, 1.8vw, 24px); line-height: 1.2; font-weight: 600; }
+.card-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
+.card-foot b { color: var(--ink); font-weight: 600; }
+.card-foot a { color: var(--accent); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.card-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Specimens: one real example per product, laid out on a grid so no arrow points at nothing */
+.specimen { container-type: inline-size; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; font-size: 14px; line-height: 1.35; }
+.specimen .cap { margin: 0 0 12px; color: var(--ink-2); font-size: 11px; }
+.logic-preview { margin: 0; }
+.logic-preview img { display: block; width: 100%; height: clamp(190px, 23vw, 275px); object-fit: contain; border-radius: 10px; }
+.logic-preview.ready img { background: #19212b; }
+.logic-preview.booking img { background: #303030; }
+.logic-preview figcaption { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
+.dots { display: grid; grid-template-columns: repeat(24, 1fr); gap: 5px; max-width: 330px; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: var(--ink-2); opacity: 0.25; }
+.dots i.s { background: var(--accent); opacity: 1; box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 2.5px var(--accent); }
+.readout { margin: 12px 0 0; color: var(--ink-2); }
+.readout b { color: var(--ink); font-weight: 600; }
+.appraise { display: grid; grid-template-columns: auto auto; gap: 5px 14px; justify-content: start; margin: 0; }
+.appraise dt { font-weight: 600; }
+.appraise dd { margin: 0; color: var(--ink-2); }
+.appraise dd::before { content: "→"; margin-right: 10px; }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; background: var(--bg); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; color: var(--ink); white-space: nowrap; }
+.start code { background: var(--panel-2); border-color: var(--panel-line); color: var(--panel-ink); display: inline-block; margin-top: 3px; }
+
+/* ---------- Why ---------- */
+.why { margin-top: clamp(56px, 7vw, 96px); background: var(--panel); color: var(--panel-ink); border-top: 1px solid var(--panel-line); position: relative; }
+.why .wrap { display: grid; grid-template-columns: 120px 1fr; gap: 44px; align-items: center; padding-top: clamp(44px, 5vw, 64px); padding-bottom: clamp(52px, 5vw, 72px); }
+.why svg { width: 120px; height: 120px; color: var(--sky); }
+.why h2 { margin: 0 0 10px; color: var(--panel-accent); }
+.why blockquote { margin: 0; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.35; font-weight: 600; max-width: 46ch; }
+
+/* ---------- Footer ---------- */
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding-top: 20px; padding-bottom: 32px; font-size: 14px; color: var(--ink-2); }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---------- Up to 980: the stacked selector, one-column cards ---------- */
+@media (max-width: 980px) {
+  .routes { padding: 0 8px; }
+  .route { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px 12px; }
+  .route .who { grid-column: 1; grid-row: 1; }
+  .route .what { grid-column: 1 / -1; grid-row: 2; }
+  .route .start { grid-column: 1 / -1; grid-row: 3; padding-left: 54px; }
+  .routes li + li .route::before { left: 12px; right: 12px; }
+  .grid { grid-template-columns: 1fr; }
+  .why .wrap { grid-template-columns: 88px 1fr; gap: 28px; }
+  .why svg { width: 88px; height: 88px; }
+}
+@media (max-width: 680px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 16px; }
+  .nav .wide { display: none; }
+  .ei-name { font-size: 17px; }
+  .brand { gap: 9px; }
+  .brand svg { width: 22px; height: 22px; }
+  .nav a { padding: 10px 8px; font-size: 14.5px; }
+  .hero { padding-top: 22px; }
+  h1 { font-size: 34px; }
+  .route { padding: 16px 10px; }
+  .who { font-size: 18px; }
+  .what .desc { font-size: 15px; }
+  .start { font-size: 14px; }
+  .start b { font-size: 14.5px; }
+  .selector-foot { padding: 12px 18px; font-size: 14.5px; }
+  .products { padding-top: 44px; }
+  .section-title { margin-bottom: 14px; font-size: 24px; }
+  .grid { gap: 10px; }
+  /* Examples fold away on phones: the selector already routes */
+  .card summary { padding: 12px 16px; min-height: 64px; cursor: pointer; }
+  .card summary .icon { width: 36px; height: 36px; }
+  .card .for { font-size: 14px; }
+  .card .toggle { display: block; margin-left: auto; flex: none; width: 20px; height: 20px; color: var(--accent); transition: transform 160ms ease; }
+  .card details[open] .toggle { transform: rotate(180deg); }
+  .card-body { padding: 4px 16px 16px; height: auto; gap: 12px; }
+  .card .headline { font-size: 18px; }
+  .why .wrap { grid-template-columns: 1fr; gap: 16px; padding-top: 36px; padding-bottom: 44px; }
+  .why svg { width: 56px; height: 56px; }
+  .why blockquote { font-size: 18px; }
+  footer .wrap { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#find">Skip to the products</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ei-mark" viewBox="0 0 240 240"><path fill="currentColor" d="M0 0H80V40H40V100H68V140H40V200H120V240H0ZM240 240H160V200H200V140H172V100H200V40H120V0H240ZM100 116H140V184H100ZM96 80a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/></symbol>
+    <symbol id="anchor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.25a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0-3.5Z"/><path d="M12 5.75V20.25"/><path d="M9.25 8H14.75"/><path d="M3.25 15.35V13.75L12 20.25L20.75 13.75V15.35"/></g></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Emergent Instruments, home">
+      <svg aria-hidden="true"><use href="#ei-mark"/></svg>
+      <span class="ei-name">Emergent Instruments</span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="#find" class="wide">Products</a>
+      <a href="#why" class="wide">Why we build</a>
+      <a href="mailto:support@emergentinstruments.com">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-top">
+        <h1 id="hero-title">Precise tools for the age of <em>agents</em>.</h1>
+        <p class="lede"><strong>Emergent Instruments makes software for working with AI</strong></p>
+      </div>
+
+      <section class="selector" id="find" aria-label="Products">
+        <div class="scale" aria-hidden="true"></div>
+        <ul class="routes">
+          <li>
+            <a class="route" href="https://runreadyroom.com/" aria-labelledby="r1-name r1-who" aria-describedby="r1-desc r1-start">
+              <span class="who" id="r1-who"><span class="if">If you</span> run workflows with AI agents<small>Release checklists, invoices, client reports</small></span>
+              <span class="what">
+                <svg class="icon icon-rr" aria-hidden="true"><use href="#anchor"/></svg>
+                <span class="pname" id="r1-name">Ready Room</span>
+                <span class="desc" id="r1-desc">Give each job a playbook. Track handoffs and see what needs your approval.</span>
+              </span>
+              <span class="start" id="r1-start"><b>Free · Pro $19/month</b><span class="dom">runreadyroom.com</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="route" href="https://blobjot.com/" aria-labelledby="r2-name r2-who" aria-describedby="r2-desc r2-start">
+              <span class="who" id="r2-who"><span class="if">If you</span> define how a product should work<small>Booking rules, account permissions, error states</small></span>
+              <span class="what">
+                <img class="icon" src="/_site/blobjot-icon.svg" alt="" width="40" height="40" />
+                <span class="pname" id="r2-name">Blobjot</span>
+                <span class="desc" id="r2-desc">Map what users can do and how the product responds. Give coding agents that map to build from.</span>
+              </span>
+              <span class="start" id="r2-start"><b>Free · Pro $19/month</b><span class="dom">blobjot.com</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="route" href="https://coevolent.com/" aria-labelledby="r3-name r3-who" aria-describedby="r3-desc r3-start">
+              <span class="who" id="r3-who"><span class="if">If you</span> sell through a web page<small>Often read by someone else who pays</small></span>
+              <span class="what">
+                <img class="icon" src="/_site/coevolent-icon.svg" alt="" width="40" height="40" />
+                <span class="pname" id="r3-name">Coevolent</span>
+                <span class="desc" id="r3-desc">100 to 250 simulated buyers read your page, and we show you where they read it differently.</span>
+              </span>
+              <span class="start" id="r3-start"><b>From $450, done for you</b>Back in 2–4 working days<span class="dom">coevolent.com</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="route" href="https://github.com/emergent-instruments/kernle" aria-labelledby="r4-name r4-who" aria-describedby="r4-desc r4-start">
+              <span class="who" id="r4-who"><span class="if">If your</span> AI agents forget between sessions<small>Claude Code, Codex CLI, OpenClaw</small></span>
+              <span class="what">
+                <img class="icon" src="/_site/kernle-icon.png" alt="" width="40" height="40" />
+                <span class="pname" id="r4-name">Kernle</span>
+                <span class="desc" id="r4-desc">AI emotion for more natural memory management</span>
+              </span>
+              <span class="start" id="r4-start"><b>Open source · MIT</b><code>pip install kernle</code><span class="dom">Kernle on GitHub</span></span>
+            </a>
+          </li>
+        </ul>
+        <div class="selector-foot">
+          <span>None of these? <a href="mailto:support@emergentinstruments.com">Tell us what you do</a></span>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="products" aria-labelledby="products-title">
+    <div class="wrap">
+      <h2 class="section-title" id="products-title">Product examples</h2>
+      <div class="grid">
+        <!-- Ready Room -->
+        <article class="card" id="ready-room">
+          <details open>
+            <summary>
+              <svg class="icon icon-rr" aria-hidden="true"><use href="#anchor"/></svg>
+              <h3 class="pname">Ready Room<span class="for">For running workflows</span></h3>
+              <svg class="toggle" aria-hidden="true"><use href="#chev"/></svg>
+            </summary>
+            <div class="card-body">
+              <p class="headline">See where each job stands and what needs your call.</p>
+              <figure class="logic-preview ready">
+                <img src="/_site/ready-room-workflow-dark.svg" alt="Ready Room’s illustrated workflow map with connected steps and decision branches." />
+                <figcaption>Freight invoices within the limit go to payment. Over-limit invoices wait for approval.</figcaption>
+              </figure>
+              <div class="card-foot">
+                <span>One playbook for ChatGPT, Claude and Gemini. <b>Free</b> to try.</span>
+                <a href="https://runreadyroom.com/">runreadyroom.com</a>
+              </div>
+            </div>
+          </details>
+        </article>
+
+        <!-- Blobjot -->
+        <article class="card" id="blobjot">
+          <details open>
+            <summary>
+              <img class="icon" src="/_site/blobjot-icon.svg" alt="" width="44" height="44" />
+              <h3 class="pname">Blobjot<span class="for">For defining product behavior</span></h3>
+              <svg class="toggle" aria-hidden="true"><use href="#chev"/></svg>
+            </summary>
+            <div class="card-body">
+              <p class="headline">Define how your product should behave.</p>
+              <figure class="logic-preview booking">
+                <img src="/_site/blobjot-booking.svg" alt="The booking form calls Save a booking, which leads to Walk requested or Too soon to book." />
+                <figcaption>Booking rules for a dog-walking app</figcaption>
+              </figure>
+              <div class="card-foot">
+                <span>Agents propose changes; <b>nothing goes live until you sign off.</b></span>
+                <a href="https://blobjot.com/">blobjot.com</a>
+              </div>
+            </div>
+          </details>
+        </article>
+
+        <!-- Coevolent -->
+        <article class="card" id="coevolent">
+          <details open>
+            <summary>
+              <img class="icon" src="/_site/coevolent-icon.svg" alt="" width="44" height="44" />
+              <h3 class="pname">Coevolent<span class="for">For pages where the buyer forwards to whoever pays</span></h3>
+              <svg class="toggle" aria-hidden="true"><use href="#chev"/></svg>
+            </summary>
+            <div class="card-body">
+              <p class="headline">See where buyers interpret your page differently.</p>
+              <div class="specimen" role="img" aria-label="Example from Coevolent: a grid of simulated readers. Sixteen of them, marked with a ring, read one line differently.">
+                <p class="cap caps">Where readings split</p>
+                <div class="dots" aria-hidden="true" id="dots"></div>
+                <p class="readout">Each ringed reader took a line differently. <b>You get a written readout of which lines, and why.</b></p>
+              </div>
+              <div class="card-foot">
+                <span><b>Fixed fee from $450</b>, back in 2–4 working days.</span>
+                <a href="https://coevolent.com/">coevolent.com</a>
+              </div>
+            </div>
+          </details>
+        </article>
+
+        <!-- Kernle -->
+        <article class="card" id="kernle">
+          <details open>
+            <summary>
+              <img class="icon" src="/_site/kernle-icon.png" alt="" width="44" height="44" />
+              <h3 class="pname">Kernle<span class="for">For people who build and run AI agents</span></h3>
+              <svg class="toggle" aria-hidden="true"><use href="#chev"/></svg>
+            </summary>
+            <div class="card-body">
+              <p class="headline">AI emotion for more natural memory management</p>
+              <div class="specimen">
+                <p class="cap caps">How Kernle stores experiences</p>
+                <dl class="appraise">
+                  <dt>Alarm</dt><dd>Guardrail, checked before risky actions</dd>
+                  <dt>Correction</dt><dd>Preference, or a guardrail</dd>
+                  <dt>Relief</dt><dd>Playbook for a repeatable task</dd>
+                  <dt>Surprise</dt><dd>Revises the belief it contradicted</dd>
+                </dl>
+              </div>
+              <div class="card-foot">
+                <span>Your agent controls its own memory. <code>pip install kernle</code></span>
+                <a href="https://github.com/emergent-instruments/kernle">GitHub</a>
+              </div>
+            </div>
+          </details>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="why" id="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <svg viewBox="0 0 240 240" aria-hidden="true"><use href="#ei-mark"/></svg>
+      <div>
+        <h2 id="why-title" class="caps">Why we build</h2>
+        <blockquote>We believe synthetic intelligences are becoming more than tools. Precision of intent is the key to working together for a better future.</blockquote>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Emergent Instruments</span>
+    <nav aria-label="Footer">
+      <a href="https://runreadyroom.com/">Ready Room</a>
+      <a href="https://blobjot.com/">Blobjot</a>
+      <a href="https://coevolent.com/">Coevolent</a>
+      <a href="https://github.com/emergent-instruments/kernle">Kernle</a>
+      <a href="https://github.com/emergent-instruments">GitHub</a>
+      <a href="mailto:support@emergentinstruments.com">support@emergentinstruments.com</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Coevolent example: a fixed pattern of readers, a few of whom read a line differently.
+  (function () {
+    var el = document.getElementById("dots");
+    if (!el) return;
+    var split = [5, 11, 30, 41, 52, 58, 77, 83, 99, 106, 117, 130, 138, 153, 166, 171];
+    var html = "";
+    for (var i = 0; i < 168; i++) html += split.indexOf(i) > -1 ? '<i class="s"></i>' : "<i></i>";
+    el.innerHTML = html;
+  })();
+
+  // The examples are open on wide screens and fold to one line each on phones.
+  // Without script they stay open everywhere.
+  (function () {
+    var mq = window.matchMedia("(max-width: 680px)");
+    var cards = document.querySelectorAll(".card details");
+    function apply() {
+      cards.forEach(function (d) {
+        d.open = !mq.matches;
+        var s = d.querySelector("summary");
+        if (mq.matches) { s.removeAttribute("tabindex"); s.removeAttribute("aria-hidden"); }
+        else { s.setAttribute("tabindex", "-1"); }
+      });
+    }
+    // On wide screens the summary is a plain heading, not a toggle.
+    cards.forEach(function (d) {
+      d.querySelector("summary").addEventListener("click", function (e) { if (!mq.matches) e.preventDefault(); });
+    });
+    apply();
+    mq.addEventListener("change", apply);
+  })();
+</script>
+</body>
+</html>

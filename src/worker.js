@@ -1,0 +1,57 @@
+/**
+ * emergentinstruments.com: the parent brand's page.
+ *
+ * Until 2026-12 this host served the product now called Blobjot. The page
+ * owns only the addresses below; every other request goes, unchanged, to the
+ * Blobjot Worker through the APP service binding. That Worker redirects old
+ * links to blobjot.com and keeps serving what callers configured before the
+ * rename (OAuth discovery and token renewal for connected apps, sign-in
+ * callbacks, Stripe's webhook, the demo's agent address): see
+ * app/src/shared/hosts.ts and KEEP_ON_OLD_HOST in app/src/worker/api.ts.
+ */
+const OWN = new Set([
+  '/',
+  '/favicon.ico',
+  '/favicon.svg',
+  '/apple-touch-icon.png',
+  '/og-image.png',
+  '/robots.txt',
+  '/sitemap.xml',
+]);
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const own = OWN.has(url.pathname) || url.pathname.startsWith('/_site/');
+    if (!own) return env.APP.fetch(request);
+
+    // www and the .org domain show the page at the one address.
+    if (url.hostname !== env.SITE_HOST) {
+      url.protocol = 'https:';
+      url.host = env.SITE_HOST;
+      return Response.redirect(url.href, 301);
+    }
+    if (request.method !== 'GET' && request.method !== 'HEAD')
+      return new Response('Method not allowed', {
+        status: 405,
+        headers: { Allow: 'GET, HEAD' },
+      });
+
+    const production = env.SITE_HOST === 'emergentinstruments.com';
+    if (url.pathname === '/robots.txt')
+      return new Response(
+        production
+          ? 'User-agent: *\nAllow: /\n\nSitemap: https://emergentinstruments.com/sitemap.xml\n'
+          : 'User-agent: *\nDisallow: /\n',
+        { headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
+      );
+
+    const asset = await env.ASSETS.fetch(request);
+    const headers = new Headers(asset.headers);
+    if (url.pathname === '/') headers.set('Cache-Control', 'no-cache');
+    else if (url.pathname.startsWith('/_site/fonts/'))
+      headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    if (!production) headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return new Response(asset.body, { status: asset.status, headers });
+  },
+};

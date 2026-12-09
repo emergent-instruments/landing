@@ -1,0 +1,43 @@
+// emergentinstruments.com, the parent brand's page (src/worker.js).
+// Deploy from this folder: `npx wrangler deploy --env staging` or `--env production`.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "emergent-instruments-site",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-05",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+  },
+  "observability": { "enabled": true },
+  "env": {
+    "staging": {
+      "name": "emergent-instruments-site-staging",
+      "routes": [
+        {
+          "pattern": "site-staging.emergentinstruments.com",
+          "custom_domain": true,
+        },
+      ],
+      "services": [
+        { "binding": "APP", "service": "emergent-instruments-staging" },
+      ],
+      "vars": { "SITE_HOST": "site-staging.emergentinstruments.com" },
+    },
+    "production": {
+      "name": "emergent-instruments-site-production",
+      "routes": [
+        { "pattern": "emergentinstruments.com", "custom_domain": true },
+        { "pattern": "www.emergentinstruments.com", "custom_domain": true },
+        { "pattern": "emergentinstruments.org", "custom_domain": true },
+        { "pattern": "www.emergentinstruments.org", "custom_domain": true },
+      ],
+      "services": [
+        { "binding": "APP", "service": "emergent-instruments-production" },
+      ],
+      "vars": { "SITE_HOST": "emergentinstruments.com" },
+    },
+  },
+}
