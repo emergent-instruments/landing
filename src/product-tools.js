@@ -1,3 +1,4 @@
+import { workbenchTypography } from './admin-typography.js';
 import { brandHead } from './admin-brand.js';
 import { escape as e } from './dashboard.js';
 
@@ -72,6 +73,7 @@ export async function productTool(request, env, user, token) {
       prefix +
       '/asset/client.css"><style>' +
       theme +
+      workbenchTypography +
       '</style></head><body><div id="product-tool" data-view="' +
       name +
       '"></div><script defer src="' +
