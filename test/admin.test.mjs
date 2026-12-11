@@ -248,3 +248,44 @@ test('sign-in returns to the selected dashboard tab and rejects external destina
     assert.equal(result.headers.get('Location'), expected);
   }
 });
+
+test('legacy dashboard addresses preserve product, view and selected records', async () => {
+  for (const [source, dest] of [
+    [
+      'https://coevolent.com/admin/runs?id=sample',
+      'coevolent&tab=runs&id=sample',
+    ],
+    ['https://coevolent.com/admin/panels', 'coevolent&tab=personas'],
+    ['https://blobjot.com/operator', 'blobjot&tab=activation'],
+    ['https://blobjot.com/operator/users', 'blobjot&tab=waitlist'],
+    ['https://blobjot.com/operator/waitlist', 'blobjot&tab=waitlist'],
+    [
+      'https://runreadyroom.com/admin?tab=onboarding&version=v00.01.00',
+      'ready-room&tab=onboarding&version=v00.01.00',
+    ],
+  ]) {
+    const r = await worker.fetch(new Request(source), environment());
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('Location'), origin + '/admin?product=' + dest);
+  }
+});
+test('migrated API mutations require an Ei operator and a same-origin request', async () => {
+  for (const product of ['blobjot', 'coevolent']) {
+    const route =
+      '/admin/tools/' +
+      product +
+      '/api/' +
+      (product === 'blobjot' ? 'operator/waitlist/test/activate' : 'runs');
+    const opts = { method: 'POST', headers: { Origin: origin }, body: '{}' };
+    assert.equal((await visit(environment(false), route, opts)).status, 401);
+    assert.equal(
+      (
+        await visit(environment(), route, {
+          ...opts,
+          headers: { ...operatorHeaders, Origin: 'https://other.example' },
+        })
+      ).status,
+      403,
+    );
+  }
+});

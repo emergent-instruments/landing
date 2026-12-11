@@ -1,0 +1,134 @@
+// Pin product UI and admin handlers so a product checkout can change independently.
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import {
+  copyFileSync,
+  mkdirSync,
+  symlinkSync,
+  existsSync,
+  readFileSync,
+} from 'node:fs';
+import { resolve, join } from 'node:path';
+
+const data = resolve('.admin-data');
+function snapshot(name, repo, revision, dir, paths) {
+  const dst = join(data, 'sources', name, revision);
+  mkdirSync(dst, { recursive: true });
+  const archive = execFileSync(
+    'git',
+    ['-C', repo, 'archive', revision, '--', ...paths],
+    { maxBuffer: 64 * 1024 * 1024 },
+  );
+  execFileSync('tar', ['-xf', '-', '-C', dst], { input: archive });
+  const root = join(dst, dir);
+  if (!existsSync(join(root, 'node_modules')))
+    symlinkSync(
+      join(repo, dir, 'node_modules'),
+      join(root, 'node_modules'),
+      'dir',
+    );
+  return root;
+}
+const co = snapshot(
+  'coevolent',
+  resolve(process.env.COE_WORKBENCH_SOURCE || '../../COEVOLENT/coevolent'),
+  '153bec35d6c7c7950f83719cd98a1b0d193f3bde',
+  '.',
+  ['src'],
+);
+const bj = snapshot(
+  'blobjot',
+  resolve(process.env.BLOBJOT_APP_SOURCE || '../../bj/blobjot'),
+  '00bada7010641835996db12e9aa6f318ea1a560f',
+  'app',
+  ['app/src'],
+);
+const { build } = createRequire(join(co, 'package.json'))('esbuild');
+const shared = {
+  bundle: true,
+  minify: true,
+  platform: 'browser',
+  jsx: 'automatic',
+  define: { 'process.env.NODE_ENV': '"production"' },
+  loader: { '.svg': 'dataurl', '.woff2': 'dataurl' },
+};
+for (const [name, root] of [
+  ['coevolent', co],
+  ['blobjot', bj],
+]) {
+  const contents = readFileSync('src/product-tools/' + name + '.jsx', 'utf8');
+  await build({
+    ...shared,
+    stdin: { contents, resolveDir: root, loader: 'jsx' },
+    outfile: join(data, name + '-client.js'),
+    plugins: [
+      {
+        name: 'ei-workspace-links',
+        setup(build) {
+          build.onLoad({ filter: /src\/react-app\/lib\/api\.ts$/ }, (args) => ({
+            loader: 'ts',
+            contents: readFileSync(args.path, 'utf8').replaceAll(
+              '/api/admin/',
+              '/admin/tools/coevolent/api/',
+            ),
+          }));
+          build.onLoad(
+            { filter: /src\/react-app\/admin\/OutreachView\.tsx$/ },
+            (args) => ({
+              loader: 'tsx',
+              contents: readFileSync(args.path, 'utf8').replace(
+                'href={`/r/',
+                'href={`https://coevolent.com/r/',
+              ),
+            }),
+          );
+          build.onLoad(
+            { filter: /src\/react-app\/pages\/AdminDashboard\.tsx$/ },
+            (args) => {
+              let source = readFileSync(args.path, 'utf8');
+              const start = source.indexOf('<aside className="admin-sidebar">'),
+                end = source.indexOf('</aside>', start);
+              if (start < 0 || end < 0)
+                throw Error('Unrecognized Coevolent workbench shell');
+              source = source.slice(0, start) + source.slice(end + 8);
+              source = source
+                .replace(
+                  'window.history.replaceState(null, "", id ? `${base}?id=${encodeURIComponent(id)}` : base);',
+                  'window.eiSelect(target,id);',
+                )
+                .replace(
+                  'onNavigate(`/admin/${target}`);\n\t\t\twindow.history.replaceState(null, "", `/admin/${target}?id=${encodeURIComponent(id)}`);',
+                  'onNavigate(`/admin/${target}?id=${encodeURIComponent(id)}`);',
+                );
+              return { loader: 'tsx', contents: source };
+            },
+          );
+        },
+      },
+    ],
+  });
+}
+await build({
+  ...shared,
+  format: 'esm',
+  stdin: {
+    resolveDir: co,
+    contents: `
+import {Hono} from 'hono';
+import {adminRoutes} from './src/worker/routes/admin';
+import {workbenchRoutes} from './src/worker/routes/workbench';
+import {outreachRoutes} from './src/worker/routes/outreach';
+const app=new Hono();
+app.use('*',async(c,next)=>{c.set('adminIdentity',c.env.operator);c.set('requestId',crypto.randomUUID());await next()});
+app.route('/',adminRoutes);app.route('/',outreachRoutes);app.route('/',workbenchRoutes);
+export default app;
+`,
+  },
+  outfile: join(data, 'coevolent-admin.js'),
+});
+
+for (const product of ['coevolent', 'blobjot'])
+  for (const ext of ['js', 'css']) {
+    const p = join(data, product + '-client.' + ext);
+    copyFileSync(p, p + '.txt');
+  }

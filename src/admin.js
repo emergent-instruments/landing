@@ -1,3 +1,4 @@
+import { productTool, hasTool } from './product-tools.js';
 import { workspace } from './workspace.js';
 import { readyRoomAction } from './rr-operator.js';
 import { layout, signIn } from './dashboard.js';
@@ -109,12 +110,19 @@ export async function admin(request, env) {
     }
     const research = pathname.startsWith('/admin/research/');
     const action = pathname === '/admin/ready-room-action';
-    if (!research && !action && !['/admin', '/admin/'].includes(pathname))
+    const tool = pathname.startsWith('/admin/tools/');
+    if (
+      !tool &&
+      !research &&
+      !action &&
+      !['/admin', '/admin/'].includes(pathname)
+    )
       return page(null, 404);
     if (
-      action
+      !tool &&
+      (action
         ? request.method !== 'POST'
-        : request.method !== 'GET' && request.method !== 'HEAD'
+        : request.method !== 'GET' && request.method !== 'HEAD')
     )
       return page(null, 405, { Allow: action ? 'POST' : 'GET, HEAD' });
     const token = request.headers
@@ -132,6 +140,7 @@ export async function admin(request, env) {
             ),
         401,
       );
+    if (tool) return await productTool(request, env, user, token);
     if (action) return await readyRoomAction(request, env, user, page);
     if (research) {
       const name = pathname.slice('/admin/research/'.length);
@@ -161,6 +170,11 @@ export async function admin(request, env) {
     const html = await workspace(request, env, user);
     if (html === null) return page(null, 404);
     const params = new URL(request.url).searchParams;
+    if (hasTool(params.get('product'), params.get('tab') || 'overview'))
+      return page(html, 200, {
+        'Content-Security-Policy':
+          privateHeaders['Content-Security-Policy'] + "; frame-src 'self'",
+      });
     return page(
       html,
       200,

@@ -1,3 +1,4 @@
+import { hasTool, toolFrame } from './product-tools.js';
 import { dashboard, layout, escape as e } from './dashboard.js';
 import { loadMetrics } from './metrics.js';
 
@@ -35,6 +36,18 @@ function workbench(product, tab, content) {
   ];
   if (product === 'ready-room')
     views.push(['onboarding', 'Onboarding tests'], ['waitlist', 'Waitlist']);
+  if (product === 'blobjot')
+    views.push(
+      ['activation', 'Activation'],
+      ['waitlist', 'Waitlist and access'],
+    );
+  if (product === 'coevolent')
+    views.push(
+      ['inquiries', 'Inquiries'],
+      ['runs', 'Simulation runs'],
+      ['personas', 'Personas'],
+      ['artifacts', 'Artifacts'],
+    );
   const viewLinks =
     '<nav class="view-nav" aria-label="' +
     products.get(product) +
@@ -303,6 +316,12 @@ export async function workspace(request, env, user) {
       true,
     );
   if (!products.has(product)) return null;
+  if (hasTool(product, tab))
+    return layout(
+      products.get(product) + ' · ' + tab,
+      workbench(product, tab, toolFrame(product, tab, url)),
+      true,
+    );
   if (tab === 'overview') {
     const heading = products.get(product) + ' overview';
     const content = dashboard(

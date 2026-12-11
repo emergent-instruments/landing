@@ -1,3 +1,4 @@
+import {onProductDomain} from './admin-redirects.js';
 /**
  * emergentinstruments.com: the parent brand's page.
  *
@@ -30,8 +31,10 @@ const OWN = new Set([
 
 export default {
   async fetch(request, env) {
+    const legacy = onProductDomain(request,env);
+    if (legacy) return legacy;
     const url = new URL(request.url);
-    const adminPath = ADMIN_PATHS.has(url.pathname) || url.pathname.startsWith('/admin/research/') || url.pathname === '/admin/ready-room-action';
+    const adminPath = ADMIN_PATHS.has(url.pathname) || url.pathname.startsWith('/admin/tools/') || url.pathname.startsWith('/admin/research/') || url.pathname === '/admin/ready-room-action';
     const own =
       adminPath || OWN.has(url.pathname) || url.pathname.startsWith('/_site/');
     if (!own) return env.APP.fetch(request);

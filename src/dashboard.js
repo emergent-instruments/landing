@@ -165,7 +165,7 @@ export function layout(title, content, signedIn = false) {
 .view-nav a {padding:.65rem .8rem;border-inline-start:3px solid transparent}
 .view-nav a:hover,.workspace-nav a:hover {color:var(--ink)}
 .view-nav [aria-current] {color:var(--accent);background:var(--surface);border-color:var(--accent)}
-.workbench-content {min-width:0}
+.workbench-content {min-width:0}.tool-frame{display:block;width:100%;height:calc(100dvh - 9rem);min-height:36rem;border:0;margin-top:1rem}
 .mobile-views {display:none}
 @media(max-width:760px) {
   .workbench {display:block}
