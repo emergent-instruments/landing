@@ -128,10 +128,24 @@ h1 { font-size:34px; }
 `;
 export function layout(title, content, signedIn = false) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${title} | Emergent Instruments</title><style>${styles}.workspace-label{margin-right:auto;border-left:1px solid var(--line);padding-left:1rem;color:var(--ink-2);font:600 .9rem Saira,sans-serif}@media(max-width:520px){.workspace-label{display:none}}
+:root{--select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2357534e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root{--select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23d6d3d1' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")}}
+@media(forced-colors:none){
+  :is(.work,.research) select {
+    appearance:none;
+    padding-inline-end:38px;
+    background-image:var(--select-chevron);
+    background-position:right 12px center;
+    background-repeat:no-repeat;
+    background-size:16px;
+  }
+  :is(.work,.research) select:dir(rtl) {background-position:left 12px center}
+}
 .workspace-nav,.view-nav,.pager,.actions,.filterbar {display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem}
 .workspace-nav,.view-nav {border-bottom:1px solid var(--line);padding:.8rem 0}
 .workspace-nav a,.view-nav a {color:var(--ink-2);text-decoration:none;padding:.35rem 0}.workspace-nav [aria-current],.view-nav [aria-current]{color:var(--accent);box-shadow:0 2px var(--accent);font-weight:600}
-.work h1 {margin:.7rem 0 1rem}.work {padding:1rem 0 3rem}.work table {border-collapse:collapse;width:100%;font-size:.94rem}.work td,.work th {padding:.7rem;text-align:left;border-bottom:1px solid var(--line)}.scroll-table {overflow-x:auto}.work button,.work select,.work input {font:inherit;padding:.4rem .65rem}.work a {color:var(--accent)}.work aside,.work details {background:var(--surface);border:1px solid var(--line);padding:1rem;margin:1rem 0}.work dt {color:var(--ink-2)}.work dd {margin:0 0 .7rem;overflow-wrap:anywhere}.counts {display:flex;gap:2.5rem;flex-wrap:wrap;margin:1rem 0}.counts dd {font:600 1.8rem Saira,sans-serif;margin:0}.work .pager,.work .actions {margin:1rem 0}.work .filterbar input {width:auto}.work th {font-weight:600}.research {max-width:none;margin:0}.research .counts {padding:1rem;border-block:1px solid var(--line)}@media(max-width:640px){.work .counts{gap:1rem}}
+.work h1 {margin:.7rem 0 1rem}.work {padding:1rem 0 3rem}.work table {border-collapse:collapse;width:100%;font-size:.94rem}.work td,.work th {padding:.7rem;text-align:left;border-bottom:1px solid var(--line)}.scroll-table {overflow-x:auto}.work button,.work select,.work input {font:inherit;padding-block:.4rem;padding-inline-start:.65rem}
+.work :is(button,input){padding-inline-end:.65rem}.work a {color:var(--accent)}.work aside,.work details {background:var(--surface);border:1px solid var(--line);padding:1rem;margin:1rem 0}.work dt {color:var(--ink-2)}.work dd {margin:0 0 .7rem;overflow-wrap:anywhere}.counts {display:flex;gap:2.5rem;flex-wrap:wrap;margin:1rem 0}.counts dd {font:600 1.8rem Saira,sans-serif;margin:0}.work .pager,.work .actions {margin:1rem 0}.work .filterbar input {width:auto}.work th {font-weight:600}.research {max-width:none;margin:0}.research .counts {padding:1rem;border-block:1px solid var(--line)}@media(max-width:640px){.work .counts{gap:1rem}}
 </style></head><body><header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Emergent Instruments, home"><svg aria-hidden="true" viewBox="0 0 240 240"><path fill="currentColor" d="M0 0H80V40H40V100H68V140H40V200H120V240H0ZM240 240H160V200H200V140H172V100H200V40H120V0H240ZM100 116H140V184H100ZM96 80a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/></svg><span class="ei-name">Emergent Instruments</span></a>${signedIn ? '<span class="workspace-label">Admin workspace</span>' : ''}${signedIn ? '<form method="post" action="/admin/logout"><button class="plain">Sign out</button></form>' : ''}</div></header><main class="wrap">${content}</main></body></html>`;
 }
 export function signIn(email, error = '', next = '/admin') {
