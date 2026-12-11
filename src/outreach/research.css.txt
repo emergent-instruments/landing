@@ -46,9 +46,10 @@ header { display: flex; flex-direction: column; gap: 8px; }
 .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
 .field { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
 .field input[type="search"], .field select {
-  font: inherit; font-size: 15px; color: var(--ink); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; min-width: 0;
+  font: inherit; font-size: 15px; color: var(--ink); background-color: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding-block: 7px; padding-inline-start: 9px; min-width: 0;
 }
+.field input[type="search"] { padding-inline-end: 9px; }
 .field.grow { flex: 1 1 220px; }
 .check { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink); padding-bottom: 8px; }
 button.clear { font: inherit; background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
