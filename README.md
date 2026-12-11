@@ -25,3 +25,15 @@ The Ready Room Users, Waitlist and Onboarding tests run inside the Ei Worker wit
 The deployment build reads the local outreach sources. On another machine, set `RR_OUTREACH_SOURCE` to the Austin campaign directory and `BLOBJOT_OUTREACH_PLAN` to the curated prospect plan. Generated campaign files live under the git-ignored `.admin-data/` directory.
 
 The product workbench build pins Coevolent and Blobjot source revisions in `scripts/bundle-product-tools.mjs`. Set `COE_WORKBENCH_SOURCE` or `BLOBJOT_APP_SOURCE` when the local Git checkouts are elsewhere. Legacy dashboard routes redirect to the Ei product and view, preserving record IDs and supported filters.
+
+### Ei outreach
+
+Open [Ei → Outreach](https://emergentinstruments.com/admin?product=ei&tab=outreach)
+from the workbench product tabs. Contacts are scoped to the signed-in Ei
+operator’s account ID. The private D1 database is independent of the product
+databases and uses separate staging and production bindings. The repository
+contains only the schema. Load outreach records directly into the appropriate
+D1 database and keep source data outside Git.
+
+Apply schema changes with `npx wrangler d1 migrations apply EI_OUTREACH --env staging --remote`
+and then with `--env production` for production.

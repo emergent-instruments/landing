@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import test from 'node:test';
+import worker from '../src/worker.js';
+
+const origin = 'https://emergentinstruments.com';
+const route = '/admin?product=ei&tab=outreach';
+const migration = await readFile(new URL('../migrations/ei-outreach/0001_contacts.sql', import.meta.url), 'utf8');
+
+function fixture() {
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(migration);
+  const insert = sqlite.prepare('INSERT INTO ei_outreach_contact VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  for (let rank = 1; rank <= 21; rank++) {
+    const name = 'Contact ' + String(rank).padStart(2, '0');
+    insert.run('owner', String(rank), rank, name, rank === 2 ? 'Cedar Park' : 'Austin',
+      'Area evidence', 'Reconnect', 'Email', 'Prior coffee', 'Product workflows', 'Hi <friend>!', 'Draft', 'javascript:alert(1)');
+  }
+  insert.run('another', 'private', 1, 'Private contact', 'Lakeway',
+    'Another area', 'Direct', 'Email', 'Context', 'Topic', 'Private draft', 'Draft', null);
+  let dbReads = 0;
+  const env = {
+    SITE_HOST: new URL(origin).hostname,
+    APP: { fetch: async (request) => {
+      const cookie = request.headers.get('Cookie');
+      if (cookie === 'ei_session=owner') return Response.json({ isOperator: true, accountId: 'owner' });
+      if (cookie === 'ei_session=another') return Response.json({ isOperator: true, accountId: 'another' });
+      return Response.json({ isOperator: false, accountId: 'owner' });
+    } },
+    EI_OUTREACH: {
+      prepare(sql) {
+        return { bind: (...params) => ({ sql, params }) };
+      },
+      async batch(queries) {
+        dbReads++;
+        return queries.map(({ sql, params }) => ({ results: sqlite.prepare(sql).all(...params) }));
+      },
+    },
+  };
+  return {
+    readCount: () => dbReads,
+    visit: (params = '', session = 'owner', method = 'GET') => worker.fetch(
+      new Request(origin + route + params, {
+        headers: session ? { Cookie: '__Host-ei_operator=' + session } : {}, method,
+      }), env,
+    ),
+  };
+}
+
+test('Ei outreach keeps listings and selected drafts scoped to the operator', async () => {
+  const { visit, readCount } = fixture();
+  for (const session of ['', 'non-operator']) {
+    const response = await visit('&id=1', session);
+    assert.equal(response.status, 401);
+    assert.match(response.headers.get('Cache-Control'), /private, no-store/);
+    assert.doesNotMatch(await response.text(), /Contact 01/);
+  }
+  assert.equal(readCount(), 0);
+  const own = await visit('&id=1');
+  const html = await own.text();
+  assert.match(html, /Ei<\/a>/);
+  assert.match(html, /21 contacts/);
+  assert.match(html, /Likely area/);
+  assert.match(html, /Proposed message/);
+  assert.match(html, /Hi &lt;friend&gt;!/);
+  assert.doesNotMatch(html, /Private contact|javascript:alert/);
+  assert.doesNotMatch(await (await visit('&id=private')).text(), /Private draft|Lakeway/);
+  assert.doesNotMatch(await (await visit('&id=1', 'another')).text(), /Contact 01|Proposed message/);
+  assert.match(await (await visit('&id=private', 'another')).text(), /Private draft/);
+});
+
+test('Ei outreach searches, filters, sorts and generates the next page with the same state', async () => {
+  const { visit } = fixture();
+  const first = await (await visit('&q=prior+coffee&area=Austin&relationship=Reconnect&status=Draft&sort=name&dir=desc')).text();
+  assert.match(first, /20 contacts/);
+  assert.ok(first.indexOf('Contact 21') < first.indexOf('Contact 20'));
+  assert.doesNotMatch(first, /Contact 02/);
+  assert.match(first, /aria-sort="descending"/);
+  assert.match(first, /data-next-page href="[^"]*q=prior\+coffee[^"]*area=Austin[^"]*dir=desc[^"]*page=1/);
+  const second = await (await visit('&q=prior+coffee&area=Austin&sort=name&dir=desc&page=1')).text();
+  assert.match(second, /Contact 03/);
+  assert.match(second, /Contact 01/);
+  assert.doesNotMatch(second, /Contact 04|data-next-page/);
+  assert.match(await (await visit('&area=missing')).text(), /No contacts match these filters/);
+  assert.equal((await visit('&sort=rank%3Bdrop%20table')).status, 200);
+});
+
+test('Ei outreach detail script matches its content policy and integrity attribute', async () => {
+  const { visit } = fixture();
+  const asset = await readFile(new URL('../public/_site/ei-outreach.js', import.meta.url));
+  const integrity = 'sha256-' + createHash('sha256').update(asset).digest('base64');
+  const response = await visit();
+  assert.ok(response.headers.get('Content-Security-Policy').includes("'" + integrity + "'"));
+  assert.ok((await response.text()).includes('integrity="' + integrity + '"'));
+});

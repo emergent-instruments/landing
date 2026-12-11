@@ -1,3 +1,5 @@
+export const outreachScriptIntegrity =
+  'sha256-z81/ceYc3x5sNaxauobsW+Kxab3AizUuxmUo05QA8Vo=';
 export const scrollScriptIntegrity =
   'sha256-nsoPAHI9Ok2UgmMeyK2ebYTvcI/S68+v4iRdzscj0lE=';
 export const widthScriptIntegrity =

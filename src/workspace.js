@@ -1,10 +1,12 @@
 import { hasTool, toolFrame } from './product-tools.js';
 import { dashboard, layout, escape as e } from './dashboard.js';
 import { loadMetrics } from './metrics.js';
+import { outreachView } from './ei-outreach.js';
 
 import { readyRoomView } from './rr-operator.js';
 
 const products = new Map([
+  ['ei', 'Ei'],
   ['ready-room', 'Ready Room'],
   ['blobjot', 'Blobjot'],
   ['coevolent', 'Coevolent'],
@@ -22,14 +24,14 @@ function workbench(product, tab, content) {
     e(label) +
     '</a>';
   const links = [...products].map(([id, name]) =>
-    item(link(id, 'overview'), name, id === product),
+    item(link(id, id === 'ei' ? 'outreach' : 'overview'), name, id === product),
   );
   const top =
     '<nav class="workspace-nav" aria-label="Products">' +
     [item('/admin', 'All products', !product), ...links].join('') +
     '</nav>';
   if (!product) return top + content;
-  const views = [
+  const views = product === 'ei' ? [['outreach', 'Outreach']] : [
     ['overview', 'Overview'],
     ['users', 'Users'],
     ['outreach', 'Outreach'],
@@ -309,7 +311,7 @@ async function records(product, tab, env, url) {
 export async function workspace(request, env, user) {
   const url = new URL(request.url),
     product = url.searchParams.get('product'),
-    tab = url.searchParams.get('tab') || 'overview';
+    tab = url.searchParams.get('tab') || (product === 'ei' ? 'outreach' : 'overview');
   const now = new Date();
   if (!product)
     return layout(
@@ -318,6 +320,12 @@ export async function workspace(request, env, user) {
       true,
     );
   if (!products.has(product)) return null;
+  if (product === 'ei') {
+    if (tab !== 'outreach') return null;
+    return section(
+      product, tab, 'Outreach', await outreachView(url, env.EI_OUTREACH, user.accountId),
+    );
+  }
   if (hasTool(product, tab))
     return layout(
       products.get(product) + ' · ' + tab,

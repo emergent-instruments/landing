@@ -1,4 +1,8 @@
-import { widthScriptIntegrity, scrollScriptIntegrity } from './admin-brand.js';
+import {
+  outreachScriptIntegrity,
+  scrollScriptIntegrity,
+  widthScriptIntegrity,
+} from './admin-brand.js';
 import { productTool, hasTool } from './product-tools.js';
 import { workspace } from './workspace.js';
 import { readyRoomAction } from './rr-operator.js';
@@ -17,6 +21,8 @@ const privateHeaders = {
     widthScriptIntegrity +
     "' '" +
     scrollScriptIntegrity +
+    "' '" +
+    outreachScriptIntegrity +
     "'",
 };
 function page(html, status = 200, extra = {}) {

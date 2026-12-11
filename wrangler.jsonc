@@ -37,6 +37,7 @@
       "d1_databases": [
         { "binding": "RR", "database_name": "readyroom-staging", "database_id": "fff3aa01-82af-425e-9f69-cabba50e5eed" },
         { "binding": "BJ", "database_name": "emergent-instruments-staging", "database_id": "0f9e459d-7a39-439f-84fd-4939e65d63a7" },
+        { "binding": "EI_OUTREACH", "database_name": "ei-outreach-staging", "database_id": "d0fa97f1-8ae9-494e-b4a5-3569f1fdca1b", "migrations_dir": "migrations/ei-outreach" },
         {"binding":"CO","database_name":"ei-coevolent-admin-staging","database_id":"42a6b2f1-c09e-4870-886a-8b4e802d40c7"},
       ],
       "r2_buckets": [{ "binding":"CO_FILES", "bucket_name":"ei-coevolent-admin-staging" }],
@@ -63,6 +64,7 @@
       "d1_databases": [
         { "binding": "RR", "database_name": "readyroom-production", "database_id": "894c1464-5a86-4dbb-9bff-74a8a692d00c" },
         { "binding": "BJ", "database_name": "emergent-instruments-production", "database_id": "60957b6c-eb1b-4a37-bc9e-3081c7391c80" },
+        { "binding": "EI_OUTREACH", "database_name": "ei-outreach-production", "database_id": "b9c06a33-ede1-43bd-bcd9-4e02434b37b5", "migrations_dir": "migrations/ei-outreach" },
         { "binding": "CO", "database_name": "coevolent-db", "database_id": "732098f9-2510-4ece-ba38-fd604c4bb9b2" },
       ],
       "r2_buckets": [{ "binding":"CO_FILES", "bucket_name":"coevolent-artifacts" }],
