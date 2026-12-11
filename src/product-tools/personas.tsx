@@ -101,7 +101,7 @@ export function PersonasView({
 	loading: boolean;
 	error: string | null;
 	onRetry: () => void;
-	personas: PersonaRecord[];
+	personas: (PersonaRecord & {tags?:string[]})[];
 	clients: ClientRecord[];
 	jobs: JobRecord[];
 	scope: Scope;
@@ -111,11 +111,17 @@ export function PersonasView({
 	nav: WorkbenchNav;
 }) {
 	const [kind, setKind] = useState("");
+	const [tag,setTag]=useState("");
+	const [readiness,setReadiness]=useState("");
+	const [collection,setCollection]=useState(selectedId?.startsWith("archive:")?"history":"general");
 	const [query, setQuery] = useState(() => new URLSearchParams(location.search).get("q") || "");
 
 	const filtered = useMemo(() => {
 		const needle = query.trim().toLowerCase();
 		return personas.filter((p) => {
+			if ((collection==="history") !== p.id.startsWith("archive:")) return false;
+			if (collection==="general" && tag && !p.tags?.includes(tag)) return false;
+			if (collection==="general" && readiness && Number(p.qualified)!==Number(readiness)) return false;
 			if (kind && p.kind !== kind) return false;
 			if (needle) {
 				const hay = `${p.id} ${p.name} ${p.label?.replaceAll("_"," ")} ${p.location} ${p.summary}`.toLowerCase();
@@ -123,12 +129,14 @@ export function PersonasView({
 			}
 			return true;
 		});
-	}, [personas, kind, query]);
+	}, [personas, kind, query, collection, readiness, tag]);
 
 	const { sorted, sort, toggle } = useSorted(filtered, ACCESSORS, { key: "id", dir: "asc" });
 	const paged = usePaged(sorted);
 	const clearFilters = () => {
 		setKind("");
+		setReadiness("");
+		setTag("");
 		setQuery("");
 	};
 
@@ -142,15 +150,18 @@ export function PersonasView({
 		<div className={`wb-split ${selectedId ? "has-panel" : ""}`}>
 			<div className="wb-list-col">
 				<div className="wb-filters">
-					<FilterSelect
+					<label>Collection <select value={collection} onChange={e=>setCollection(e.target.value)}><option value="general">General personas</option><option value="history">Historical snapshots</option></select></label>
+          <FilterSelect
 						label="Kind"
 						value={kind}
 						onChange={setKind}
 						options={uniqueOptions(personas.map((p) => p.kind), kindLabel)}
 					/>
+					{collection==="general" && <FilterSelect label="Tag" value={tag} onChange={setTag} options={uniqueOptions(personas.flatMap(p=>p.tags||[]),v=>v.replaceAll("_"," "))} />}
+					{collection==="general" && <FilterSelect label="Readiness" value={readiness} onChange={setReadiness} options={[{value:"1",label:"Ready to simulate"},{value:"0",label:"Needs more evidence"}]} />}
 					<SearchBox value={query} onChange={setQuery} placeholder="Name, type, background" />
 					<span className="wb-count">
-						{sorted.length} of {personas.length} simulated personas
+						{sorted.length} {collection==="history"?"historical entries":"general profiles"}
 					</span>
 				</div>
 
@@ -260,13 +271,12 @@ function PersonaPanel({ id, onClose, nav }: { id: string; onClose: () => void; n
 	const sources = pick(content, SOURCE_KEYS);
 	const used = new Set([...STORY_KEYS, ...INTERVIEW_KEYS, ...DECISION_KEYS, ...SOURCE_KEYS, ...HIDDEN_ON_PROFILE]);
 	const profile = Object.entries(content).filter(([key, value]) => !used.has(key) && value != null);
-	const isOwner = data ? data.persona.kind !== "customer" : false;
 
 	const tabs: PanelTab[] = [
 		{ id: "profile", label: "Profile" },
 		{ id: "stories", label: "Stories", count: stories.length },
 		...(interview.length > 0 ? [{ id: "interview", label: "Interview" }] : []),
-		{ id: "decision", label: isOwner ? "Outreach" : "Decision" },
+		{ id: "decision", label: "Decision" },
 		{ id: "sources", label: "Sources" },
 		{ id: "reads", label: "Reads", count: data?.reads.length },
 		{ id: "raw", label: "Raw" },
@@ -310,6 +320,7 @@ function PersonaPanel({ id, onClose, nav }: { id: string; onClose: () => void; n
 				<>
 					{tab === "profile" && (
 						<>
+                            {persona.qualified === 0 && !context && <p className="muted">The general profile needs more depth before it can run alone.</p>}
                             {persona.qualified == null && !context && <p className="muted">Open a saved job profile above for the original interview, stories and source material.</p>}
 							<KeyValues
 								rows={[

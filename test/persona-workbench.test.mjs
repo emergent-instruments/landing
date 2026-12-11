@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { personaWorkbench } from '../src/persona-library.js';
 
-test('the shared list preserves unlinked Coevolent personas, edition aliases and historical reads', async () => {
+test('explicit links preserve canonical identity, archive unmatched snapshots and count direct and historical reads', async () => {
   const sql = new DatabaseSync(':memory:');
   sql.exec(`CREATE TABLE personas(id, name, label, kind, content_json, depth_json, client_id, job_id);
     CREATE TABLE jobs(id, ref); CREATE TABLE clients(id, name); CREATE TABLE simulation_runs(id,title);
@@ -19,15 +19,22 @@ test('the shared list preserves unlinked Coevolent personas, edition aliases and
   const get = async (id,context) => (await personaWorkbench({prepare},id,context)).json();
   assert.equal((await get()).personas.length,2);
   sql.exec(`CREATE TABLE persona_selections(id,context_id,context_title,name,category,description,location,qualified,words,profile,tags);
+    CREATE TABLE persona_snapshot_identity(snapshot_id,canonical_id,archive_group);
+    INSERT INTO persona_snapshot_identity VALUES('original','lib_original',NULL);
+    INSERT INTO simulation_reads(id,persona_id) VALUES ('direct','lib_original');
     CREATE VIEW persona_bases AS SELECT * FROM persona_selections WHERE context_id='';
     INSERT INTO persona_selections VALUES ('lib_original','','','Person A','buyer','General','','1',5,'{"name":"Person A"}','[]'),('ei-only','','','Person C','buyer','','',1,2,'{}','[]');`);
-  assert.deepEqual((await get()).personas.map(p=>p.id), ['ei-only','lib_original','other']);
+  assert.deepEqual((await get()).personas.map(p=>p.id), ['archive:other','ei-only','lib_original']);
   const general=await get('original');
   assert.equal(general.persona.id,'lib_original');
-  assert.equal(general.reads.length,1);
+  assert.equal(general.reads.length,2);
   assert.equal(general.persona.job_ref,undefined);
   assert.equal(general.content.interview,undefined);
   assert.deepEqual((await get('lib_original','source:original')).content.interview,['job history']);
   assert.equal((await personaWorkbench({prepare},'ei-only','source:original')).status,404);
+  sql.exec(`INSERT INTO personas VALUES ('conflict','A different person','legacy','customer','{}',NULL,NULL,NULL);
+    INSERT INTO persona_selections VALUES ('lib_conflict','','','Canonical person','buyer','','',1,5,'{}','[]');`);
+  assert.equal((await get('conflict')).persona.id,'archive:conflict');
+  assert.equal((await personaWorkbench({prepare},'lib_conflict','source:conflict')).status,404);
   sql.close();
 });
