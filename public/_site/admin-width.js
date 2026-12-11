@@ -10,6 +10,17 @@
     // The toggle also works when the browser disables persistent storage.
   }
   document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('copy-agent-prompt')?.addEventListener('click', async (event) => {
+      const prompt = event.currentTarget.closest('section').querySelector('textarea');
+      const status = document.getElementById('agent-copy-status');
+      try {
+        await navigator.clipboard.writeText(prompt.value);
+        status.textContent = 'Setup prompt copied.';
+      } catch {
+        prompt.select();
+        status.textContent = 'Prompt selected. Use your device’s copy command.';
+      }
+    });
     const control = document.getElementById('workspace-width');
     if (!control) return;
     control.checked = root.hasAttribute('data-full-width');

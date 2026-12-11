@@ -315,6 +315,13 @@ async function records(product, tab, env, url) {
       pager,
   );
 }
+function agentSetup(origin) {
+  const endpoint = origin + '/mcp/workbench';
+  const prompt = `Connect to the Emergent Instruments admin workbench at ${endpoint} using Streamable HTTP and OAuth. Give me the authorization link so I can sign in and choose which products you can access. Once connected, list the workbench tools available to you.`;
+  return `<section class="agent-setup"><h2>Connect an AI agent</h2><p>Paste this prompt into your agent. Sign in to Ei and choose one, several, or all products for this connection.</p>
+    <textarea readonly aria-label="Agent setup prompt" rows="4">${e(prompt)}</textarea>
+    <button type="button" id="copy-agent-prompt">Copy setup prompt</button> <span role="status" id="agent-copy-status"></span></section>`;
+}
 export async function workspace(request, env, user) {
   const url = new URL(request.url),
     product = url.searchParams.get('product'),
@@ -323,14 +330,14 @@ export async function workspace(request, env, user) {
   if (!product)
     return layout(
       'Product activity',
-      workbench(null, null, dashboard(await loadMetrics(env, now), now)),
+      workbench(null, null, dashboard(await loadMetrics(env, now), now) + agentSetup(url.origin)),
       true,
     );
   if (!products.has(product)) return null;
   if (product === 'ei') {
     if (tab === 'investors')
       return section(product, tab, 'Austin investor connections', await investorsView(url, env.EI_OUTREACH, user.accountId));
-    if (tab === 'admins') return section(product, tab, 'Workbench admins', (await adminsView(env.BJ, user, url)) + (env.oauth ? await env.oauth.connections(user) : ''));
+    if (tab === 'admins') return section(product, tab, 'Workbench admins', agentSetup(url.origin) + (await adminsView(env.BJ, user, url)) + (env.oauth ? await env.oauth.connections(user) : ''));
     if (tab !== 'outreach') return null;
     return section(
       product, tab, 'Outreach', await outreachView(url, env.EI_OUTREACH, user.accountId),

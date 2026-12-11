@@ -6,14 +6,14 @@ import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 
 // Exercise the OAuth library, KV and D1 in workerd, with a fixture sign-in service.
-test('an operator consents, connects via MCP, edits owned data and revokes the grant', async () => {
+for (const selection of ['single', 'several', 'all']) test('operator authorizes ' + selection + ' product access, edits and revokes', async () => {
   const { outputFiles } = await build({
     stdin: {
       resolveDir: process.cwd(),
       contents: `
  import {workbenchOAuth} from './src/agent/oauth.js'; import worker from './src/worker.js';
  export default {async fetch(request,env,ctx){
- const oauth=workbenchOAuth(env);return await oauth.route(request,ctx)||worker.fetch(request,{...env,oauth});
+ env={...env,prospects:[{channel:"email",name:"Demo"}],rrProspects:[{key:"rr-example",name:"Demo"}]}; const oauth=workbenchOAuth(env);return await oauth.route(request,ctx)||worker.fetch(request,{...env,oauth});
  }}`,
     },
     bundle: true,
@@ -122,10 +122,14 @@ test('an operator consents, connects via MCP, edits owned data and revokes the g
       session,
       ...consent.headers.getSetCookie().map((c) => c.split(';')[0]),
     ].join('; ');
+    assert.equal((html.match(/type="checkbox" name="product"/g) || []).length, 4);
+    const paramsForConsent = new URLSearchParams({ handle, decision: selection === 'all' ? 'allow-all' : 'allow' });
+    if (selection !== 'all') paramsForConsent.append('product', 'ei');
+    if (selection === 'several') paramsForConsent.append('product', 'ready-room');
     const allowed = await send('/admin/agent-consent', {
       method: 'POST',
       headers: { Cookie: cookies, Origin: origin },
-      body: new URLSearchParams({ handle, decision: 'allow', product: 'ei' }),
+      body: paramsForConsent,
     });
     assert.equal(allowed.status, 303);
     const code = new URL(allowed.headers.get('Location')).searchParams.get(
@@ -180,7 +184,11 @@ test('an operator consents, connects via MCP, edits owned data and revokes the g
     const names = (await (await rpc('tools/list', {})).json()).result.tools.map(
       (t) => t.name,
     );
-    assert.ok(names.includes('edit_contact'));
+    const prefix = selection === 'single' ? '' : 'ei_';
+    assert.ok(names.includes(prefix + 'edit_contact'));
+    assert.equal(names.includes('ready_room_list_prospects'), selection !== 'single');
+    assert.equal(names.includes('blobjot_list_prospects'), selection === 'all');
+    assert.equal(names.includes('coevolent_edit_inquiry'), selection === 'all');
     assert.ok(!names.includes('edit_inquiry'));
     const call = async (name, args) =>
       (await (await rpc('tools/call', { name, arguments: args })).json())
@@ -198,10 +206,10 @@ test('an operator consents, connects via MCP, edits owned data and revokes the g
       status: 'Draft',
       profile_url: null,
     };
-    assert.ok(!(await call('create_contact', { id: '1', fields })).isError);
+    assert.ok(!(await call(prefix + 'create_contact', { id: '1', fields })).isError);
     assert.ok(
       !(
-        await call('edit_contact', {
+        await call(prefix + 'edit_contact', {
           id: '1',
           fields: { proposed_message: 'After' },
         })
@@ -216,8 +224,13 @@ test('an operator consents, connects via MCP, edits owned data and revokes the g
       'After',
     );
     assert.ok(
-      !(await call('set_outreach_sent', { key: '1', sent: true })).isError,
+      !(await call(prefix + 'set_outreach_sent', { key: '1', sent: true })).isError,
     );
+    if (selection !== 'single') {
+      assert.ok(!(await call('ready_room_set_outreach_sent', {key:'rr-example',sent:true})).isError);
+      assert.equal(JSON.parse((await call('ready_room_list_prospects', {})).content[0].text)[0].sent, true);
+    }
+    if (selection === 'all') assert.equal(JSON.parse((await call('blobjot_list_prospects', {})).content[0].text)[0].sent, false);
     await bj.exec('UPDATE ei_account SET ei_admin=0');
     assert.equal((await rpc('tools/list', {})).status, 401);
     await bj.exec('UPDATE ei_account SET ei_admin=1');
@@ -227,6 +240,8 @@ test('an operator consents, connects via MCP, edits owned data and revokes the g
       })
     ).text();
     assert.match(list, /Fixture agent/);
+    assert.match(list, /Copy setup prompt/);
+    if (selection !== 'single') assert.match(list, /Fixture agent · Ei, .*Ready Room/);
     const grant = list.match(/name="grant" value="([^"]+)"/)[1];
     assert.equal(
       (

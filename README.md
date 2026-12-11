@@ -48,7 +48,7 @@ their attribution to an investor, fund, accelerator, or angel network.
 
 ### Admin agents over MCP
 
-Add `https://emergentinstruments.com/mcp/workbench` to a remote MCP client using Streamable HTTP and OAuth. Staging uses `https://site-staging.emergentinstruments.com/mcp/workbench`. Connect, sign in with the admin email code, choose a product on the consent screen, and select **Allow access**. Each connection acts for the signing admin and one product. Create a separate connection to authorize another product. Under **Ei → Admins → Agent connections**, each admin can review and revoke their connections.
+Add `https://emergentinstruments.com/mcp/workbench` to a remote MCP client using Streamable HTTP and OAuth. Staging uses `https://site-staging.emergentinstruments.com/mcp/workbench`. The dashboard and **Ei → Admins** provide a copyable agent setup prompt. Sign in with the admin email code and allow selected products or all four products on a single connection. Each connection acts for the signing admin. Multi-product connections prefix tool names with the product (for example, `ei_edit_contact` and `ready_room_list_prospects`). Single-product connections retain their original tool names. Under **Ei → Admins → Agent connections**, each admin can review and revoke their connections.
 
 The server advertises the tools for the selected product through `tools/list`.
 

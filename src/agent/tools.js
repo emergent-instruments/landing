@@ -34,13 +34,10 @@ async function result(response) {
   if (response.status === 204) return { saved: true };
   return response.json();
 }
-export async function agentMcp(request, env, actor) {
-  if (request.method !== 'POST')
-    return new Response(null, { status: 405, headers: { Allow: 'POST' } });
-  const server = new McpServer({ name: 'ei-workbench', version: '1.0.0' });
+function registerProductTools(server, env, actor, product) {
   function tool(name, description, inputSchema, readOnlyHint, callback) {
     server.registerTool(
-      name,
+      actor.products.length === 1 ? name : product.replaceAll('-', '_') + '_' + name,
       {
         description,
         inputSchema,
@@ -52,7 +49,7 @@ export async function agentMcp(request, env, actor) {
       },
     );
   }
-  const { product, accountId } = actor,
+  const { accountId } = actor,
     db = env.EI_OUTREACH;
   const user = { ...actor, isOperator: true };
   if (product === 'ei') {
@@ -202,7 +199,7 @@ export async function agentMcp(request, env, actor) {
         });
         return result(
           await saveSent(
-            new Request(request.url, { method: 'POST', body: form }),
+            new Request('https://' + env.SITE_HOST + '/admin/outreach-sent', { method: 'POST', body: form }),
             env,
             user,
             (_, status) => new Response(null, { status }),
@@ -337,6 +334,12 @@ export async function agentMcp(request, env, actor) {
       ({ id, ...fields }) => co('inquiries/' + id, 'PATCH', fields),
     );
   }
+}
+export async function agentMcp(request, env, actor) {
+  if (request.method !== 'POST')
+    return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  const server = new McpServer({ name: 'ei-workbench', version: '1.0.0' });
+  for (const product of actor.products) registerProductTools(server, env, actor, product);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

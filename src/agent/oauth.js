@@ -15,6 +15,11 @@ const products = new Map([
   ['ready-room', 'Ready Room'],
   ['coevolent', 'Coevolent'],
 ]);
+function grantedProducts(grant) {
+  const ids = grant?.products ?? [grant?.product];
+  if (!Array.isArray(ids) || !ids.length || ids.some(id => !products.has(id))) return [];
+  return [...new Set(ids)];
+}
 const deny = () =>
   new Response('Invalid authorization request.', {
     status: 400,
@@ -45,10 +50,11 @@ export function workbenchOAuth(env) {
     requiredScopes: [scope],
     validateToken: () => async (audience, token) => {
       const verified = await as.validateToken(audience, token, env);
+      const selected = grantedProducts(verified?.props);
       if (
         !verified ||
         !verified.scope.includes(scope) ||
-        !products.has(verified.props?.product)
+        !selected.length
       )
         return null;
       const account = await env.BJ.prepare(
@@ -60,7 +66,7 @@ export function workbenchOAuth(env) {
         ? {
             ...verified,
             props: {
-              product: verified.props.product,
+              products: selected,
               accountId: account.account_id,
               email: account.email,
             },
@@ -115,22 +121,23 @@ export function workbenchOAuth(env) {
             <p><strong>${e(info.clientName)}</strong> is requesting permission to read and edit workbench data as ${e(user.email)}.</p>
             <p>Callback destination: ${e(info.redirectHost)}${info.isLoopback ? ' (local application)' : ''}</p>
             <form method="post" action="/admin/agent-consent"><input type="hidden" name="handle" value="${e(tx.handle)}">
-            <label>Product access<select name="product">${[...products].map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select></label>
-            <p>You can revoke this connection under Ei → Admins.</p>
-            <button name="decision" value="allow">Allow access</button> <button name="decision" value="deny">Decline</button></form></section>`;
+            <fieldset class="agent-products"><legend>Choose products</legend>${[...products].map(([id, name]) => `<label><input type="checkbox" name="product" value="${id}"> ${name}</label>`).join('')}</fieldset>
+            <p>Allow the checked products, or grant access to all four. You can revoke this connection under Ei → Admins.</p>
+            <button name="decision" value="allow">Allow selected products</button> <button name="decision" value="allow-all">Allow all four products</button> <button name="decision" value="deny">Decline</button></form></section>`;
           const response = page(layout('Connect an admin agent', body));
           for (const [k, v] of tx.headers) response.headers.set(k, v);
           return response;
         }
         const form = await request.formData(),
           handle = String(form.get('handle') || ''),
-          product = form.get('product');
+          decision = form.get('decision');
         if (form.get('decision') === 'deny') {
           const result = await api.denyConsent(request, handle);
           return new Response(null, { status: 303, headers: result.headers });
         }
-        if (form.get('decision') !== 'allow' || !products.has(product))
-          return deny();
+        if (!['allow', 'allow-all'].includes(decision)) return deny();
+        const selected = decision === 'allow-all' ? [...products.keys()] : grantedProducts({ products: form.getAll('product') });
+        if (!selected.length) return new Response('Select at least one product. Go back to choose products.', {status:400, headers:{'Cache-Control':'no-store'}});
         const consent = await api.approveConsent(request, handle);
         const info = await api.describeConsent(consent.request);
         const { redirectTo } = await api.completeAuthorization({
@@ -142,8 +149,8 @@ export function workbenchOAuth(env) {
               ? ['offline_access']
               : []),
           ],
-          props: { accountId: user.accountId, product },
-          metadata: { name: info.clientName, product },
+          props: { accountId: user.accountId, products: selected },
+          metadata: { name: info.clientName, products: selected },
           revokeExistingGrants: false,
         });
         consent.headers.set('Location', redirectTo);
@@ -163,8 +170,8 @@ export function workbenchOAuth(env) {
         grants.push(...result.items);
         cursor = result.cursor;
       } while (cursor);
-      return `<section><h2>Agent connections</h2><p>Add this MCP server to your agent and sign in with OAuth.</p><code>${resource}</code>
-        ${grants.length ? '<ul>' + grants.map((g) => `<li>${e(g.metadata?.name || g.clientId)} · ${e(products.get(g.metadata?.product) || 'Workbench')} <form method="post" action="/admin/agent-revoke"><input type="hidden" name="grant" value="${e(g.id)}"><button>Revoke connection</button></form></li>`).join('') + '</ul>' : '<p>No connected agents.</p>'}</section>`;
+      return `<section><h2>Agent connections</h2>
+        ${grants.length ? '<ul>' + grants.map((g) => `<li>${e(g.metadata?.name || g.clientId)} · ${e(grantedProducts(g.metadata).map(id => products.get(id)).join(', ') || 'Unknown products')} <form method="post" action="/admin/agent-revoke"><input type="hidden" name="grant" value="${e(g.id)}"><button>Revoke connection</button></form></li>`).join('') + '</ul>' : '<p>No connected agents.</p>'}</section>`;
     },
     async revoke(request, user, page) {
       const grant = (await request.formData()).get('grant');
