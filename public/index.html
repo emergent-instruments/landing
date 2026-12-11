@@ -96,6 +96,8 @@
   --panel-line: #5a5754;
   --panel-accent: var(--sky);
   --tick: #6a6663;
+  /* The dark panel needs no outline on the light page; on the dark page it keeps a hairline */
+  --panel-edge: transparent;
   --radius: 16px;
   --wrap: 1160px;
   /* One height for every card visual: the two diagrams and the two specimen panels */
@@ -118,6 +120,7 @@
     --panel: #3a3a3a;
     --panel-2: #454443;
     --panel-line: #5a5754;
+    --panel-edge: #5a5754;
     --tick: rgba(230, 175, 139, 0.38);
 }
 
@@ -162,12 +165,14 @@ h1 em { font-style: normal; color: var(--accent); }
 .lede { font-size: var(--t-lede); line-height: 1.45; color: var(--ink-2); margin: 0; padding-bottom: 0.2em; }
 
 /* ---------- Selector ---------- */
-.selector { margin-top: clamp(24px, 3vw, 36px); background: var(--panel); color: var(--panel-ink); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--panel-line); }
-/* A caliper scale along the top edge: the instrument the mark was drawn from */
-.scale { height: 18px; border-bottom: 1px solid var(--panel-line);
+.selector { margin-top: clamp(24px, 3vw, 36px); background: var(--panel); color: var(--panel-ink); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--panel-edge); }
+/* A caliper scale hanging from the top edge: the instrument the mark was drawn from.
+   Zero sits at the text edge; minor ticks every 8px, mid every 40px, major every 80px. */
+.scale { height: 12px; margin: 0 28px;
   background:
-    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 80px) 0 0 / 100% 100%,
-    repeating-linear-gradient(90deg, var(--panel-line) 0 1px, transparent 1px 16px) 0 100% / 100% 45% no-repeat;
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 80px) 0 0 / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 40px) 0 0 / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, var(--panel-line) 0 1px, transparent 1px 8px) 0 0 / 100% 4px no-repeat;
 }
 .routes { list-style: none; margin: 0; padding: 0 12px; }
 .route {
@@ -196,7 +201,7 @@ h1 em { font-style: normal; color: var(--accent); }
 /* One tile for all four icons: rounded, with a hairline ring so Blobjot's Ryugu tile shows on the panel */
 .icon { border-radius: 22%; display: block; box-shadow: 0 0 0 1px var(--panel-line); }
 .icon-rr { color: var(--cloud); background: var(--ryugu); padding: 6px; }
-.selector-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; margin-top: 4px; padding: 12px 28px 14px; border-top: 1px solid var(--panel-line); background: var(--panel-2); font-size: var(--t-body); color: var(--panel-ink-2); }
+.selector-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; margin: 0 28px; padding: 14px 0 16px; border-top: 1px solid var(--panel-line); font-size: var(--t-body); color: var(--panel-ink-2); }
 .selector-foot a { color: var(--panel-accent); text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 .selector-foot a:focus-visible { outline-color: var(--panel-accent); }
 
@@ -273,6 +278,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .route .what { grid-column: 2; grid-row: 1; }
   .route .start { grid-column: 2; grid-row: 2; padding-left: 54px; }
   .routes li + li .route::before { left: 12px; right: 12px; }
+  .scale, .selector-foot { margin: 0 20px; }
   .grid { gap: 16px; }
   .card summary { padding: 20px 20px 0; }
   .card-body { padding: 16px 20px 20px; }
@@ -305,7 +311,9 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .hero { padding-top: 22px; }
   h1 { font-size: 34px; }
   .route { padding: 16px 10px; }
-  .selector-foot { padding: 12px 18px; }
+  .routes li + li .route::before { left: 10px; right: 10px; }
+  .scale, .selector-foot { margin: 0 18px; }
+  .selector-foot { padding: 12px 0 14px; }
   .products { padding-top: 44px; }
   .section-title { margin-bottom: 14px; font-size: 24px; }
   .grid { gap: 10px; }
