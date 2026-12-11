@@ -21,6 +21,30 @@ export function sourceLink(value, label = 'Open source') {
   }
 }
 
+function channelDestination({ kind, target }) {
+  if (kind === 'email' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target) && !/[?#]/.test(target)) {
+    return `<a href="mailto:${e(encodeURIComponent(target).replace('%40', '@'))}">${e(target)}</a>`;
+  }
+  if ((kind === 'text' || kind === 'call') && /^\+?[\d ()-]+$/.test(target) && /\d/.test(target)) {
+    const scheme = kind === 'text' ? 'sms' : 'tel';
+    return `<a href="${scheme}:${target.replace(/[^+\d]/g, '')}">${e(target)}</a>`;
+  }
+  return kind === 'web' ? sourceLink(target, 'Open') : '';
+}
+
+function outreachChannels(value) {
+  const channels = JSON.parse(value);
+  if (!channels.length) return '<dt>Recommended channel</dt><dd>No verified route yet</dd>';
+
+  const channelLabel = ({ label, via }) => via ? `${label} via ${via}` : label;
+  return `<dt>Recommended channel</dt><dd><strong>${e(channelLabel(channels[0]))}</strong></dd>
+    <dt>Outreach channels</dt><dd><ul class="outreach-channels">${channels.map((channel) => {
+      const destination = channelDestination(channel);
+      return `<li>${e(channelLabel(channel))}${destination ? ` · ${destination}` : ''}
+        ${channel.note ? `<br><span>${e(channel.note)}</span>` : ''}</li>`;
+    }).join('')}</ul></dd>`;
+}
+
 function detail(contact, closeHref, view) {
   if (!contact) return '';
   return `<aside class="outreach-detail" aria-labelledby="outreach-name">
@@ -30,7 +54,7 @@ function detail(contact, closeHref, view) {
     </div>
     <dl>${view.fields(contact).map(([label, value, note]) =>
       `<dt>${e(label)}</dt><dd>${note ? `<strong>${e(value)}</strong><br>${e(note)}` : e(value)}</dd>`
-    ).join('')}</dl>
+    ).join('')}${outreachChannels(contact.channels)}</dl>
     <label for="outreach-draft">Proposed message</label>
     <textarea id="outreach-draft" readonly>${e(contact.proposed_message)}</textarea>
     <div class="actions"><button type="button" data-copy-draft hidden>Copy message</button>${view.links(contact)}</div>
@@ -78,7 +102,10 @@ export async function outreachRecords(url, db, accountId, view) {
       WHERE owner_account_id = ?`).bind(accountId),
   ];
   if (id) {
-    queries.push(db.prepare(`SELECT * FROM ${view.table} WHERE owner_account_id = ? AND id = ?`).bind(accountId, id));
+    queries.push(db.prepare(`SELECT c.*, COALESCE(ch.channels, '[]') AS channels
+      FROM ${view.table} c
+      LEFT JOIN ei_outreach_channels ch ON ch.owner_account_id = c.owner_account_id AND ch.tab = ? AND ch.record_id = c.id
+      WHERE c.owner_account_id = ? AND c.id = ?`).bind(view.tab, accountId, id));
   }
   const [count, list, choices, details] = await db.batch(queries);
   const selected = details?.results[0];

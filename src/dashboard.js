@@ -184,6 +184,7 @@ export function layout(title, content, signedIn = false) {
 #outreach-panel {position:sticky;top:1rem;min-width:0;max-height:calc(100dvh - 2rem);overflow:auto}
 .work .outreach-detail {margin:0}.outreach-detail-heading {display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}.outreach-detail h2 {margin:0;overflow-wrap:anywhere}
 .outreach-detail label {display:block;margin-bottom:.45rem}.outreach-detail textarea {width:100%;min-height:9rem;resize:vertical;padding:.65rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-sizing:border-box}
+.outreach-channels {margin:0;padding-inline-start:1.2rem}.outreach-channels li + li {margin-top:.45rem}.outreach-channels li span {color:var(--ink-2)}
 .outreach-results th a {white-space:nowrap}.outreach-results tr:has([aria-current]) {background:var(--surface)}.outreach-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:950px){.outreach-split:has(#outreach-panel:not([hidden])){grid-template-columns:minmax(0,1fr)}#outreach-panel{position:fixed;inset:1rem 1rem auto auto;width:min(25rem,calc(100% - 2rem));z-index:10;box-shadow:0 .35rem 2rem #0004}.outreach-detail h2:focus{outline-offset:3px}}
 ${workbenchTypography}

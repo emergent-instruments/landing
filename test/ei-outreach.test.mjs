@@ -12,12 +12,14 @@ const migration = await readFile(new URL('../migrations/ei-outreach/0001_contact
 const sentMigration = await readFile(new URL('../migrations/ei-outreach/0002_sent.sql', import.meta.url), 'utf8');
 
 const investorMigration = await readFile(new URL('../migrations/ei-outreach/0003_investors.sql', import.meta.url), 'utf8');
+const channelsMigration = await readFile(new URL('../migrations/ei-outreach/0004_channels.sql', import.meta.url), 'utf8');
 
 function fixture() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(migration);
   sqlite.exec(sentMigration);
   sqlite.exec(investorMigration);
+  sqlite.exec(channelsMigration);
   const insert = sqlite.prepare('INSERT INTO ei_outreach_contact VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
   for (let rank = 1; rank <= 21; rank++) {
     const name = 'Contact ' + String(rank).padStart(2, '0');
@@ -38,6 +40,18 @@ function fixture() {
   addInvestor.run('another', 'private', 1, 'Private investor', 'Private fund', 'VC firm', 'Lakeway',
     'Private area', 1, '1st-degree', 'Private path', 'Private note', 10000, '$10000', 'Firm range',
     'Seed', 'Private focus', 'Private investor draft', null, '[]');
+  const saveChannels = sqlite.prepare('INSERT INTO ei_outreach_channels VALUES (?, ?, ?, ?)');
+  saveChannels.run('owner', 'outreach', '1', JSON.stringify([
+    { label: 'Text', kind: 'text', target: '+1 (512) 555-0101' },
+    { label: 'Email', kind: 'email', target: 'contact@example.com' },
+    { label: 'Telegram', kind: 'web', target: 'javascript:alert(1)', note: '<private note>' },
+  ]));
+  saveChannels.run('owner', 'investors', '1', JSON.stringify([
+    { label: 'LinkedIn message', kind: 'web', target: 'https://example.com/mutual', via: 'Example Person' },
+  ]));
+  saveChannels.run('another', 'outreach', '1', JSON.stringify([
+    { label: 'Email', kind: 'email', target: 'another@example.com' },
+  ]));
   let dbReads = 0;
   const env = {
     SITE_HOST: new URL(origin).hostname,
@@ -85,7 +99,12 @@ test('Ei outreach keeps listings and selected drafts scoped to the operator', as
   assert.match(html, /Likely area/);
   assert.match(html, /Proposed message/);
   assert.match(html, /Hi &lt;friend&gt;!/);
-  assert.doesNotMatch(html, /Private contact|javascript:alert/);
+  assert.match(html, /Recommended channel<\/dt><dd><strong>Text<\/strong>/);
+  assert.match(html, /href="sms:\+15125550101"/);
+  assert.match(html, /href="mailto:contact@example.com"/);
+  assert.match(html, /&lt;private note&gt;/);
+  assert.doesNotMatch(html, /Private contact|javascript:alert|another@example.com|example.com\/mutual/);
+  assert.match(await (await visit('&id=2')).text(), /No verified route yet/);
   assert.doesNotMatch(await (await visit('&id=private')).text(), /Private draft|Lakeway/);
   assert.doesNotMatch(await (await visit('&id=1', 'another')).text(), /Contact 01|Proposed message/);
   assert.match(await (await visit('&id=private', 'another')).text(), /Private draft/);
@@ -144,6 +163,9 @@ test('Ei investors filters full round tags, searches introducers and sorts numer
   assert.match(detail, /Investor draft for 1/);
   assert.match(detail, /Apple Contacts checked/);
   assert.match(detail, /Firm thesis/);
+  assert.match(detail, /LinkedIn message via Example Person/);
+  assert.match(detail, /href="https:\/\/example.com\/mutual"/);
+  assert.doesNotMatch(detail, /contact@example.com/);
   assert.doesNotMatch(await html('&id=private'), /Private investor draft/);
   assert.doesNotMatch(await html('&id=1', 'another'), /Investor draft for 1/);
   assert.equal((await visit('&id=1', 'non-operator', 'GET', 'investors')).status, 401);
