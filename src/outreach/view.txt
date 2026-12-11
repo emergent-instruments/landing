@@ -74,20 +74,20 @@
       <input type="search" id="q" placeholder="bookkeeper, wedding, Round Rock">
     </label>
     <label class="field" for="group">Kind of business
-      <select id="group"><option value="">All kinds</option></select>
+      <span class="admin-select"><select id="group"><option value="">All kinds</option></select></span>
     </label>
     <label class="field" for="size">Size
-      <select id="size">
+      <span class="admin-select"><select id="size">
         <option value="">Any size</option>
         <option value="solo">Solo</option>
         <option value="2-5">2 to 5</option>
         <option value="6-10">6 to 10</option>
         <option value="11-20">11 to 20</option>
         <option value="unknown">Unknown</option>
-      </select>
+      </select></span>
     </label>
     <label class="field" for="sort">Sort by
-      <select id="sort">
+      <span class="admin-select"><select id="sort">
         <option value="rank">Rank</option>
         <option value="s_breadth">Different repeat workflows</option>
         <option value="s_change_or_branching">Change or branching</option>
@@ -98,7 +98,7 @@
         <option value="s_ai">AI-readiness</option>
         <option value="s_evidence">Evidence</option>
         <option value="name">Name</option>
-      </select>
+      </select></span>
     </label>
     <label class="check" for="site"><input type="checkbox" id="site"> Own site checked</label>
     <label class="check" for="sized"><input type="checkbox" id="sized"> Size confirmed</label>
