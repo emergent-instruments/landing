@@ -1,3 +1,9 @@
+import { WorkerEntrypoint } from 'cloudflare:workers';
+export class SimulationKeyAccess extends WorkerEntrypoint {
+  async active(accountId) {
+    return Boolean(await this.env.BJ.prepare('SELECT 1 FROM ei_account WHERE account_id=? AND ei_admin=1').bind(accountId).first());
+  }
+}
 import { workbenchOAuth } from './agent/oauth.js';
 import rrProspects from '../.admin-data/rr-prospects.js';
 import coAdmin from '../.admin-data/coevolent-admin.js';

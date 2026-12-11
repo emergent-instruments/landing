@@ -19,6 +19,7 @@ const ADMIN_PATHS = new Set([
   '/admin/verify',
   '/admin/logout',
   '/admin/access',
+  '/admin/simulation-key',
   '/admin/agent-consent',
   '/admin/agent-revoke',
   '/admin/outreach-sent',

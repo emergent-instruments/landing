@@ -1,3 +1,4 @@
+import { keyAction } from './simulation-keys.js';
 import { saveSent } from './outreach-sent.js';
 import {
   outreachScriptIntegrity,
@@ -126,7 +127,8 @@ export async function admin(request, env) {
     const access = pathname === '/admin/access';
     const sent = pathname === '/admin/outreach-sent';
     const agentAction=['/admin/agent-consent','/admin/agent-revoke'].includes(pathname);
-    const action = agentAction || sent || access || pathname === '/admin/ready-room-action';
+    const keyRegistration = pathname === "/admin/simulation-key";
+    const action = keyRegistration || agentAction || sent || access || pathname === '/admin/ready-room-action';
     const tool = pathname.startsWith('/admin/tools/');
     if (
       !tool &&
@@ -160,6 +162,7 @@ export async function admin(request, env) {
     if (pathname==='/admin/agent-revoke')return await env.oauth.revoke(request,user,page);
     const authorizeQuery=new URL(request.url).searchParams.get('agent_authorize');
     if(pathname==='/admin/agent-consent'||(pathname==='/admin' && request.method==='GET' && authorizeQuery))return await env.oauth.consent(request,user,authorizeQuery,page);
+    if (keyRegistration) return await keyAction(request,env,user,page);
     if (tool) return await productTool(request, env, user, token);
     if (sent) return await saveSent(request, env, user, page);
     if (access) return await changeAdmin(request, env.BJ, user, page);
