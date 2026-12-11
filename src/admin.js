@@ -1,5 +1,5 @@
 import { workspace } from './workspace.js';
-import { clearRrCookie, readyRoomAction } from './rr-operator.js';
+import { readyRoomAction } from './rr-operator.js';
 import { layout, signIn } from './dashboard.js';
 
 const cookieName = '__Host-ei_operator';
@@ -98,7 +98,10 @@ export async function admin(request, env) {
         const result = redirect(
           cookieName + '=' + cookieOptions + '; Max-Age=0',
         );
-        result.headers.append('Set-Cookie', clearRrCookie);
+        result.headers.append(
+          'Set-Cookie',
+          '__Host-ei_rr_operator=' + cookieOptions + '; Max-Age=0',
+        );
         return result;
       }
       if (['/admin/code', '/admin/verify'].includes(pathname))

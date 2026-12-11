@@ -1,49 +1,67 @@
-// Keep job milestones, access changes, billing flags and release checks on the
-// existing Ready Room operator API, which verifies its own operator session.
 import { escape as e } from './dashboard.js';
 import { section, link, fields, table, counts } from './workspace.js';
 const endpoint = '/admin/ready-room-action';
-const cookie = '__Host-ei_rr_operator';
-const attrs = '; Secure; HttpOnly; SameSite=Strict; Path=/';
-export const clearRrCookie = cookie + '=' + attrs + '; Max-Age=0';
 const tabs = {
   users: 'Ready Room users',
   onboarding: 'Onboarding tests',
   waitlist: 'Ready Room waitlist',
 };
 const versionPattern = /^v\d{2}\.\d{2}\.\d{2}$/;
-function rr(env, path, token, method = 'GET', data) {
-  const origin =
-    env.SITE_HOST === 'emergentinstruments.com'
-      ? 'https://runreadyroom.com'
-      : 'https://staging.readyroom.dev';
-  return env.RR_APP.fetch(
-    new Request(origin + path, {
+// These routes execute inside the Ei Worker. Only the already verified Ei
+// principal reaches them, and the UI supplies the path from a fixed set.
+async function runOperator(env, user, path, method = 'GET', body) {
+  if (user?.isOperator !== true || !user.accountId)
+    return new Response(null, { status: 403 });
+  let accountId = 'ei:' + user.accountId;
+  if (method !== 'GET') {
+    const rows = await env.RR.prepare(
+      'SELECT account_id FROM rr_account WHERE email = ? COLLATE NOCASE AND provisional_expires_at IS NULL LIMIT 2',
+    )
+      .bind(user.email)
+      .all();
+    if (rows.results.length === 1) accountId = rows.results[0].account_id;
+    else if (path.startsWith('/api/operator/waitlist/')) {
+      // activated_by references a product account. An Ei-only operator has a
+      // separate audit identity. Commit the attribution and transition together.
+      const target = decodeURIComponent(path.split('/')[4]);
+      const now = new Date().toISOString();
+      const [, , update] = await env.RR.batch([
+        env.RR.prepare(`CREATE TABLE IF NOT EXISTS ei_waitlist_activation (
+          account_id TEXT NOT NULL, activated_at TEXT NOT NULL, ei_account_id TEXT NOT NULL,
+          PRIMARY KEY (account_id, activated_at))`),
+        env.RR.prepare(
+          `INSERT INTO ei_waitlist_activation
+          SELECT account_id, ?, ? FROM rr_account WHERE account_id=? AND access='waitlisted'`,
+        ).bind(now, user.accountId, target),
+        env.RR.prepare(
+          `UPDATE rr_account SET access='active', activated_at=?,
+          activated_by=NULL, activation_email_pending=1 WHERE account_id=? AND access='waitlisted'`,
+        ).bind(now, target),
+      ]);
+      if (!update.meta.changes && !body?.retryEmail)
+        return new Response(null, { status: 409 });
+      // The existing domain handler owns delivery and retry state. Its
+      // activation update matches zero rows and it sends the pending email.
+      body = { retryEmail: true };
+    }
+  }
+  return env.readyRoomOperator.fetch(
+    new Request('https://ei.internal' + path, {
       method,
-      redirect: 'manual',
-      headers: {
-        ...(token ? { Cookie: 'rr_session=' + token } : {}),
-        Origin: origin,
-        ...(data ? { 'Content-Type': 'application/json' } : {}),
-      },
-      body: data ? JSON.stringify(data) : undefined,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
     }),
-  );
-}
-async function operator(request, env, user) {
-  const token = request.headers
-    .get('Cookie')
-    ?.match(/(?:^|;\s*)__Host-ei_rr_operator=([^;]+)/)?.[1];
-  if (!token) return null;
-  return (await matches(env, token, user)) ? token : null;
-}
-async function matches(env, token, user) {
-  const r = await rr(env, '/api/session', token);
-  if (!r.ok) return false;
-  const s = await r.json();
-  return (
-    s.isOperator === true &&
-    s.email?.toLowerCase() === user.email?.toLowerCase()
+    {
+      DB: env.RR,
+      ORG_JOBS_STORE: env.RR_JOBS,
+      EMAIL: env.RR_EMAIL,
+      EMAIL_FROM: 'notifications@mail.readyroom.dev',
+      APP_ORIGIN:
+        env.SITE_HOST === 'emergentinstruments.com'
+          ? 'https://runreadyroom.com'
+          : 'https://staging.readyroom.dev',
+      operator: { accountId, isOperator: true },
+    },
   );
 }
 function form(tab, action, label, params = {}, controls = '') {
@@ -62,23 +80,6 @@ function form(tab, action, label, params = {}, controls = '') {
     ' <button>' +
     e(label) +
     '</button></form>'
-  );
-}
-function unlock(tab, user, verify = false) {
-  return (
-    '<aside><h2>Connect your Ready Room operator account</h2><p>' +
-    e(user.email || '') +
-    '</p>' +
-    form(
-      tab,
-      verify ? 'verify' : 'code',
-      verify ? 'Connect Ready Room' : 'Email a Ready Room sign-in code',
-      {},
-      verify
-        ? '<label>Six-digit code <input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>'
-        : '',
-    ) +
-    '</aside>'
   );
 }
 export async function readyRoomAction(request, env, user, page) {
@@ -102,39 +103,6 @@ export async function readyRoomAction(request, env, user, page) {
           '</a>',
       ),
       status,
-    );
-  if (action === 'code' || action === 'verify') {
-    if (!user.email) return fail('The Ei session has no email address.', 403);
-    const response = await rr(env, '/auth/email/' + action, null, 'POST', {
-      email: user.email,
-      code: String(f.get('code') || ''),
-    });
-    if (!response.ok)
-      return fail(
-        'Ready Room could not complete sign-in. Request a fresh code and try again.',
-        response.status,
-      );
-    if (action === 'code')
-      return page(
-        section('ready-room', tab, tabs[tab], unlock(tab, user, true)),
-      );
-    const token = response.headers
-      .getSetCookie()
-      .find((c) => c.startsWith('rr_session='))
-      ?.split(';')[0]
-      .slice(11);
-    if (!token || !(await matches(env, token, user)))
-      return fail('This account needs Ready Room operator access.', 403);
-    return page(null, 303, {
-      Location: target,
-      'Set-Cookie': cookie + '=' + token + attrs,
-    });
-  }
-  const token = await operator(request, env, user);
-  if (!token)
-    return fail(
-      'Connect your Ready Room operator account to make changes.',
-      403,
     );
   const version = String(f.get('version') || ''),
     id = String(f.get('id') || ''),
@@ -167,7 +135,7 @@ export async function readyRoomAction(request, env, user, page) {
     path = '/api/operator/people/' + encodeURIComponent(id) + '/complimentary';
     body = { enabled: action === 'grant', note: String(f.get('note') || '') };
   } else return page(null, 400);
-  const result = await rr(env, path, token, method, body);
+  const result = await runOperator(env, user, path, method, body);
   if (!result.ok)
     return fail(
       'Ready Room returned ' +
@@ -180,10 +148,8 @@ export async function readyRoomAction(request, env, user, page) {
 export async function readyRoomView(request, env, user, tab) {
   const p = new URL(request.url).searchParams,
     target = (params) => e(link('ready-room', tab, params));
-  const token = await operator(request, env, user);
-  if (!token) return section('ready-room', tab, tabs[tab], unlock(tab, user));
   async function get(path) {
-    const response = await rr(env, '/api/operator/' + path, token);
+    const response = await runOperator(env, user, '/api/operator/' + path);
     if (!response.ok) throw Error('Ready Room operator service unavailable');
     return response.json();
   }

@@ -155,71 +155,76 @@ test('product navigation and outreach are isolated', async () => {
   assert.match(overview, /Onboarding tests/);
   assert.doesNotMatch(overview, /Products created/);
 });
-test('Ready Room preserves its operator authorization and delegates release updates', async () => {
+test('Ei sessions open Ready Room data and authorize native actions', async () => {
   const env = environment();
   env.APP.fetch = async () =>
-    Response.json({ isOperator: true, email: 'operator@example.test' });
+    Response.json({
+      isOperator: true,
+      accountId: 'ei-test',
+      email: 'operator@example.test',
+    });
+  env.RR.prepare = () => ({
+    bind() {
+      return this;
+    },
+    async all() {
+      return { results: [] };
+    },
+  });
   const calls = [];
-  env.RR_APP = {
-    fetch: async (req) => {
+  env.readyRoomOperator = {
+    fetch: async (req, bindings) => {
       const path = new URL(req.url).pathname;
+      assert.equal(req.headers.has('Cookie'), false);
+      assert.equal(bindings.DB, env.RR);
+      assert.equal(bindings.operator.accountId, 'ei:ei-test');
       calls.push([req.method, path]);
-      assert.equal(req.headers.get('Cookie'), 'rr_session=verified');
-      if (path === '/api/session')
-        return Response.json({
-          isOperator: true,
-          email: 'operator@example.test',
-        });
-      if (path === '/api/operator/dashboard/releases')
+      if (path.endsWith('/releases'))
         return Response.json({ versions: ['v00.27.00'] });
-      if (path === '/api/operator/dashboard/releases/v00.27.00')
-        return Response.json({
-          checks: [
-            {
-              id: 'free-chat',
-              label: 'Free chat',
-              scenario: 'Connect an assistant',
-            },
-          ],
-        });
-      assert.equal(req.method, 'PUT');
-      assert.deepEqual(await req.json(), { tested: true });
-      return Response.json({});
+      if (req.method === 'PUT') {
+        assert.deepEqual(await req.json(), { tested: true });
+        return Response.json({});
+      }
+      return Response.json({
+        checks: [
+          {
+            id: 'free-chat',
+            label: 'Free chat',
+            scenario: 'Connect an assistant',
+          },
+        ],
+      });
     },
   };
-  const headers = {
-    Cookie: '__Host-ei_operator=sample; __Host-ei_rr_operator=verified',
-    Origin: origin,
-  };
+  const headers = { ...operatorHeaders, Origin: origin };
   const html = await (
     await visit(env, '/admin?product=ready-room&tab=onboarding', { headers })
   ).text();
   assert.match(html, /Free chat/);
-  const response = await visit(env, '/admin/ready-room-action', {
-    method: 'POST',
-    headers,
-    body: new URLSearchParams({
-      action: 'check',
-      tab: 'onboarding',
-      version: 'v00.27.00',
-      setup: 'free-chat',
-      tested: 'yes',
-    }),
-  });
-  assert.equal(response.status, 303);
+  assert.doesNotMatch(html, /sign-in code/i);
+  const submit = () =>
+    visit(env, '/admin/ready-room-action', {
+      method: 'POST',
+      headers,
+      body: new URLSearchParams({
+        tab: 'onboarding',
+        action: 'check',
+        version: 'v00.27.00',
+        setup: 'free-chat',
+        tested: 'yes',
+      }),
+    });
+  assert.equal((await submit()).status, 303);
   assert.deepEqual(calls.at(-1), [
     'PUT',
     '/api/operator/dashboard/releases/v00.27.00/free-chat',
   ]);
-  env.RR_APP.fetch = async () =>
-    Response.json({ isOperator: true, email: 'another@example.test' });
-  const denied = await visit(env, '/admin/ready-room-action', {
-    method: 'POST',
-    headers,
-    body: new URLSearchParams({ tab: 'users', action: 'grant', id: '123' }),
-  });
-  assert.equal(denied.status, 403);
+  const before = calls.length;
+  env.APP.fetch = async () => Response.json({ isOperator: false });
+  assert.equal((await submit()).status, 401);
+  assert.equal(calls.length, before);
 });
+
 test('sign-in returns to the selected dashboard tab and rejects external destinations', async () => {
   const env = environment(),
     path = '/admin?product=ready-room&tab=onboarding';

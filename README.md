@@ -18,8 +18,8 @@ The dashboard queries aggregate counts from the three product databases on page 
 
 Run the dashboard route tests with `node --test test/admin.test.mjs`.
 
-Product tabs under `/admin` keep users and outreach scoped to Ready Room, Blobjot, or Coevolent. Ready Room’s Austin campaign and its linked pitch images are prepared at build time and bundled into the private Worker. The operator-only research routes serve this snapshot. Blobjot uses the December 1 early-user prospect list. Coevolent shows client organizations and inbound inquiries from its production database.
+The top tabs under `/admin` switch products. Each product’s sidebar selects its workbench views and collapses into a view menu on small screens. Ei hosts shared administration and cross-product services. Product services run on the owning product’s domain, including simulations on Coevolent. Ready Room’s Austin campaign and its linked pitch images are prepared at build time and bundled into the private Worker. The operator-only research routes serve this snapshot. Blobjot uses the December 1 early-user prospect list. Coevolent shows client organizations and inbound inquiries from its production database.
 
-The Ready Room Users, Waitlist, and Onboarding tests tabs connect to the existing Ready Room operator service using the operator’s matching email. Ready Room checks its own session for milestones, activation emails, complimentary access, and release-checklist updates. Signing out of the workspace clears both dashboard cookies.
+The Ready Room Users, Waitlist and Onboarding tests run inside the Ei Worker with the Ei operator session. Deployment compiles the shared Ready Room domain handlers from its app checkout (set `RR_APP_SOURCE` to override the local path). Ei binds the product database, organization job stores and activation email sender directly.
 
 The deployment build reads the local outreach sources. On another machine, set `RR_OUTREACH_SOURCE` to the Austin campaign directory and `BLOBJOT_OUTREACH_PLAN` to the curated prospect plan. Generated campaign files live under the git-ignored `.admin-data/` directory.

@@ -11,7 +11,7 @@ const products = new Map([
 export function link(product, tab, params = {}) {
   return '/admin?' + new URLSearchParams({ product, tab, ...params });
 }
-function nav(product, tab) {
+function workbench(product, tab, content) {
   const item = (href, label, active) =>
     '<a href="' +
     e(href) +
@@ -23,38 +23,51 @@ function nav(product, tab) {
   const links = [...products].map(([id, name]) =>
     item(link(id, 'overview'), name, id === product),
   );
-  let html =
+  const top =
     '<nav class="workspace-nav" aria-label="Products">' +
     [item('/admin', 'All products', !product), ...links].join('') +
     '</nav>';
-  if (product) {
-    const tabs = [
-      ['overview', 'Overview'],
-      ['users', 'Users'],
-      ['outreach', 'Outreach'],
-    ];
-    if (product === 'ready-room')
-      tabs.push(['onboarding', 'Onboarding tests'], ['waitlist', 'Waitlist']);
-    html +=
-      '<nav class="view-nav" aria-label="' +
-      products.get(product) +
-      ' sections">' +
-      tabs
-        .map(([id, name]) => item(link(product, id), name, id === tab))
-        .join('') +
-      '</nav>';
-  }
-  return html;
+  if (!product) return top + content;
+  const views = [
+    ['overview', 'Overview'],
+    ['users', 'Users'],
+    ['outreach', 'Outreach'],
+  ];
+  if (product === 'ready-room')
+    views.push(['onboarding', 'Onboarding tests'], ['waitlist', 'Waitlist']);
+  const viewLinks =
+    '<nav class="view-nav" aria-label="' +
+    products.get(product) +
+    ' views">' +
+    views
+      .map(([id, name]) => item(link(product, id), name, id === tab))
+      .join('') +
+    '</nav>';
+  const current = views.find(([id]) => id === tab)[1];
+  return (
+    top +
+    '<div class="workbench"><aside class="workbench-sidebar">' +
+    '<div class="desktop-views">' +
+    viewLinks +
+    '</div>' +
+    '<details class="mobile-views"><summary>Workbench views · ' +
+    current +
+    '</summary>' +
+    viewLinks +
+    '</details>' +
+    '</aside><div class="workbench-content">' +
+    content +
+    '</div></div>'
+  );
 }
 export function section(product, tab, heading, body) {
   return layout(
     products.get(product) + ' · ' + heading,
-    nav(product, tab) +
-      '<section class="work"><h1>' +
-      e(heading) +
-      '</h1>' +
-      body +
-      '</section>',
+    workbench(
+      product,
+      tab,
+      '<section class="work"><h1>' + e(heading) + '</h1>' + body + '</section>',
+    ),
     true,
   );
 }
@@ -284,27 +297,36 @@ export async function workspace(request, env, user) {
     tab = url.searchParams.get('tab') || 'overview';
   const now = new Date();
   if (!product)
-    return dashboard(await loadMetrics(env, now), now, nav(null, null));
+    return layout(
+      'Product activity',
+      workbench(null, null, dashboard(await loadMetrics(env, now), now)),
+      true,
+    );
   if (!products.has(product)) return null;
-  if (tab === 'overview')
-    return dashboard(
+  if (tab === 'overview') {
+    const heading = products.get(product) + ' overview';
+    const content = dashboard(
       await loadMetrics(env, now, products.get(product)),
       now,
-      nav(product, tab),
-      products.get(product) + ' overview',
+      heading,
     );
+    return layout(heading, workbench(product, tab, content), true);
+  }
   if (product === 'ready-room') {
     if (tab === 'outreach') {
       const body = env.research.get('view.txt'),
         css = env.research.get('research.css');
       return layout(
         'Ready Room outreach',
-        nav(product, tab) +
+        workbench(
+          product,
+          tab,
           '<style>' +
-          css +
-          '</style><div class="research">' +
-          body +
-          '</div><script src="/admin/research/research.js" defer></script>',
+            css +
+            '</style><div class="research">' +
+            body +
+            '</div><script src="/admin/research/research.js" defer></script>',
+        ),
         true,
       );
     }

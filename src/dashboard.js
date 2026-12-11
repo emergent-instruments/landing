@@ -154,9 +154,27 @@ export function layout(title, content, signedIn = false) {
     pointer-events:none;
   }
 }
-.workspace-nav,.view-nav,.pager,.actions,.filterbar {display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem}
-.workspace-nav,.view-nav {border-bottom:1px solid var(--line);padding:.8rem 0}
-.workspace-nav a,.view-nav a {color:var(--ink-2);text-decoration:none;padding:.35rem 0}.workspace-nav [aria-current],.view-nav [aria-current]{color:var(--accent);box-shadow:0 2px var(--accent);font-weight:600}
+.pager,.actions,.filterbar {display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem}
+.workspace-nav {display:flex;gap:clamp(.5rem,2vw,1.75rem);overflow-x:auto;border-bottom:1px solid var(--line)}
+.workspace-nav a,.view-nav a {text-decoration:none;color:var(--ink-2);font:600 .95rem Saira,sans-serif}
+.workspace-nav a {white-space:nowrap;padding:.9rem .25rem;border-bottom:3px solid transparent}
+.workspace-nav a[aria-current] {color:var(--accent);border-color:var(--accent)}
+.workbench {display:grid;grid-template-columns:11rem minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
+.workbench-sidebar {padding:1.5rem 1rem 1.5rem 0;border-right:1px solid var(--line);position:sticky;top:0}
+.view-nav {display:grid;gap:.25rem}
+.view-nav a {padding:.65rem .8rem;border-inline-start:3px solid transparent}
+.view-nav a:hover,.workspace-nav a:hover {color:var(--ink)}
+.view-nav [aria-current] {color:var(--accent);background:var(--surface);border-color:var(--accent)}
+.workbench-content {min-width:0}
+.mobile-views {display:none}
+@media(max-width:760px) {
+  .workbench {display:block}
+  .workbench-sidebar {position:static;padding:.5rem 0;border:0;border-bottom:1px solid var(--line)}
+  .desktop-views {display:none}
+  .mobile-views {display:block}
+  .mobile-views summary {cursor:pointer;padding:.55rem 0;font:600 .95rem Saira,sans-serif}
+  .workspace-nav {gap:.65rem}
+}
 .work h1 {margin:.7rem 0 1rem}.work {padding:1rem 0 3rem}.work table {border-collapse:collapse;width:100%;font-size:.94rem}.work td,.work th {padding:.7rem;text-align:left;border-bottom:1px solid var(--line)}.scroll-table {overflow-x:auto}.work button,.work select,.work input {font:inherit;padding-block:.4rem;padding-inline-start:.65rem}
 .work :is(button,input){padding-inline-end:.65rem}.work a {color:var(--accent)}.work aside,.work details {background:var(--surface);border:1px solid var(--line);padding:1rem;margin:1rem 0}.work dt {color:var(--ink-2)}.work dd {margin:0 0 .7rem;overflow-wrap:anywhere}.counts {display:flex;gap:2.5rem;flex-wrap:wrap;margin:1rem 0}.counts dd {font:600 1.8rem Saira,sans-serif;margin:0}.work .pager,.work .actions {margin:1rem 0}.work .filterbar input {width:auto}.work th {font-weight:600}.research {max-width:none;margin:0}.research .counts {padding:1rem;border-block:1px solid var(--line)}@media(max-width:640px){.work .counts{gap:1rem}}
 </style></head><body><header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Emergent Instruments, home"><svg aria-hidden="true" viewBox="0 0 240 240"><path fill="currentColor" d="M0 0H80V40H40V100H68V140H40V200H120V240H0ZM240 240H160V200H200V140H172V100H200V40H120V0H240ZM100 116H140V184H100ZM96 80a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/></svg><span class="ei-name">Emergent Instruments</span></a>${signedIn ? '<span class="workspace-label">Admin workspace</span>' : ''}${signedIn ? '<form method="post" action="/admin/logout"><button class="plain">Sign out</button></form>' : ''}</div></header><main class="wrap">${content}</main></body></html>`;
@@ -190,7 +208,7 @@ function plot(product, max, now) {
     .join('');
   return `<figure><figcaption>${product.series} <span class="muted">· ${date(product.days[0].day, { month: 'short', day: 'numeric' })}–${date(product.days[6].day, { month: 'short', day: 'numeric' })}</span></figcaption><ol class="bars" role="list">${bars}</ol></figure>`;
 }
-export function dashboard(products, now, navigation = '', heading = 'Product activity') {
+export function dashboard(products, now, heading = 'Product activity') {
   const max = Math.max(
     1,
     ...products.flatMap((p) => (p.days || []).map((d) => d.n)),
@@ -228,9 +246,5 @@ export function dashboard(products, now, navigation = '', heading = 'Product act
         }</section>`,
     )
     .join('');
-  return layout(
-    heading,
-    `${navigation}<div class="title"><h1>${escape(heading)}</h1><p class="muted">Through ${asOf} UTC</p></div><div class="instrument"><div class="scale" aria-hidden="true"></div>${sections}</div>`,
-    true,
-  );
+  return `<div class="title"><h1>${escape(heading)}</h1><p class="muted">Through ${asOf} UTC</p></div><div class="instrument"><div class="scale" aria-hidden="true"></div>${sections}</div>`;
 }

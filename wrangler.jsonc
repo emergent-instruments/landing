@@ -4,7 +4,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "emergent-instruments-site",
   "main": "src/worker-entry.js",
-  "build": { "command": "python3 scripts/prepare-admin-data.py" },
+  "build": { "command": "python3 scripts/prepare-admin-data.py && node scripts/bundle-ready-room-operator.mjs" },
   "rules": [
     { "type": "Text", "globs": ["**/*.csv", "**/*.txt"], "fallthrough": true },
     { "type": "Data", "globs": ["**/*.png"], "fallthrough": true }
@@ -28,8 +28,9 @@
       ],
       "services": [
         { "binding": "APP", "service": "emergent-instruments-staging" },
-        { "binding": "RR_APP", "service": "ready-room-staging" },
       ],
+      "durable_objects": { "bindings": [{ "name": "RR_JOBS", "class_name": "OrgJobsDO", "script_name": "ready-room-staging" }] },
+      "send_email": [{ "name": "RR_EMAIL", "allowed_sender_addresses": ["notifications@mail.readyroom.dev"] }],
       "d1_databases": [
         { "binding": "RR", "database_name": "readyroom-staging", "database_id": "fff3aa01-82af-425e-9f69-cabba50e5eed" },
         { "binding": "BJ", "database_name": "emergent-instruments-staging", "database_id": "0f9e459d-7a39-439f-84fd-4939e65d63a7" },
@@ -46,8 +47,9 @@
       ],
       "services": [
         { "binding": "APP", "service": "emergent-instruments-production" },
-        { "binding": "RR_APP", "service": "ready-room-production" },
       ],
+      "durable_objects": { "bindings": [{ "name": "RR_JOBS", "class_name": "OrgJobsDO", "script_name": "ready-room-production" }] },
+      "send_email": [{ "name": "RR_EMAIL", "allowed_sender_addresses": ["notifications@mail.readyroom.dev"] }],
       "d1_databases": [
         { "binding": "RR", "database_name": "readyroom-production", "database_id": "894c1464-5a86-4dbb-9bff-74a8a692d00c" },
         { "binding": "BJ", "database_name": "emergent-instruments-production", "database_id": "60957b6c-eb1b-4a37-bc9e-3081c7391c80" },
