@@ -24,6 +24,7 @@ function environment(operator = true) {
   };
   return {
     SITE_HOST: 'emergentinstruments.com',
+    EI_OUTREACH:{prepare:()=>({bind:()=>({all:()=>({results:[]})})})},
     prospects: [],
     RR: db,
     BJ: db,

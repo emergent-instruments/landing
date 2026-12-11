@@ -1,3 +1,4 @@
+import { saveSent } from './outreach-sent.js';
 import {
   outreachScriptIntegrity,
   rowsScriptIntegrity,
@@ -123,7 +124,8 @@ export async function admin(request, env) {
     }
     const research = pathname.startsWith('/admin/research/');
     const access = pathname === '/admin/access';
-    const action = access || pathname === '/admin/ready-room-action';
+    const sent = pathname === '/admin/outreach-sent';
+    const action = sent || access || pathname === '/admin/ready-room-action';
     const tool = pathname.startsWith('/admin/tools/');
     if (
       !tool &&
@@ -155,6 +157,7 @@ export async function admin(request, env) {
         401,
       );
     if (tool) return await productTool(request, env, user, token);
+    if (sent) return await saveSent(request, env, user, page);
     if (access) return await changeAdmin(request, env.BJ, user, page);
     if (action) return await readyRoomAction(request, env, user, page);
     if (research) {

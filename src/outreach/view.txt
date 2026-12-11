@@ -1,6 +1,6 @@
 <header>
     <h1>Austin top 100 for Ready Room</h1>
-    <p class="lede">Austin-area small businesses ranked by how well Ready Room fits them: a solo or very small office that runs many different repeat workflows, which change often or branch a lot. Researched by web search on 6 December 2026. No business was contacted.</p>
+    <p class="lede">Austin-area small businesses ranked by how well Ready Room fits them: a solo or very small office that runs many different repeat workflows, which change often or branch a lot. Researched by web search on 6 December 2026. No business was contacted during that research.</p>
   </header><dl class="counts" id="outreach-counts" aria-label="Outreach metrics"></dl>
 
   <p class="caveat" id="caveat"><strong>Evidence is partial.</strong> Loading the figures.</p>
@@ -103,6 +103,7 @@
     <label class="check" for="site"><input type="checkbox" id="site"> Own site checked</label>
     <label class="check" for="sized"><input type="checkbox" id="sized"> Size confirmed</label>
     <label class="check" for="hasout"><input type="checkbox" id="hasout"> Has pitch drafts</label>
+    <label class="check"><input type="checkbox" id="hide-sent"> Hide sent</label>
     <button type="button" class="clear" id="clear">Clear filters</button>
   </section>
 

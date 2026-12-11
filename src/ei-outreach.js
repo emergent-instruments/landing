@@ -1,3 +1,4 @@
+import {sentBox,hideSentField} from './outreach-sent.js';
 import { escape as e } from './dashboard.js';
 import { outreachScriptIntegrity } from './admin-brand.js';
 
@@ -57,19 +58,21 @@ export async function outreachView(url, db, accountId) {
   const relationship = (args.get('relationship') || '').slice(0, 100);
   const status = (args.get('status') || '').slice(0, 100);
   const sort = columns.find(([key]) => key === args.get('sort'))?.[0] || 'rank';
+  const hideSent = args.get('hideSent') === '1';
   const desc = args.get('dir') === 'desc';
   const page = Math.max(0, Math.min(100000, parseInt(args.get('page'), 10) || 0));
   const id = (args.get('id') || '').slice(0, 100);
   const href = (changes = {}) => {
     const params = new URLSearchParams({
-      product: 'ei', tab: 'outreach', q, area, relationship, status, sort,
+      product: 'ei', tab: 'outreach', hideSent: hideSent ? '1' : '', q, area, relationship, status, sort,
       dir: desc ? 'desc' : '', page: page ? String(page) : '', ...changes,
     });
     for (const [key, value] of [...params]) if (!value) params.delete(key);
     return '/admin?' + params;
   };
 
-  const where = `FROM ${tableName} WHERE owner_account_id = ?
+  const where = `FROM ${tableName} c LEFT JOIN workbench_outreach_sent s ON s.product='ei' AND s.owner=c.owner_account_id AND s.prospect=c.id WHERE c.owner_account_id = ?
+    ${hideSent ? 'AND s.prospect IS NULL' : ''}
     AND (? = '' OR area = ?)
     AND (? = '' OR relationship = ?)
     AND (? = '' OR status = ?)
@@ -77,7 +80,7 @@ export async function outreachView(url, db, accountId) {
   const filters = [accountId, area, area, relationship, relationship, status, status, q];
   const queries = [
     db.prepare(`SELECT COUNT(*) AS total ${where}`).bind(...filters),
-    db.prepare(`SELECT id, rank, name, area, relationship, status ${where}
+    db.prepare(`SELECT id, rank, name, area, relationship, status, s.prospect IS NOT NULL AS sent ${where}
       ORDER BY ${sort} COLLATE NOCASE ${desc ? 'DESC' : 'ASC'}, id
       LIMIT ? OFFSET ?`).bind(...filters, pageSize, page * pageSize),
     db.prepare(`SELECT DISTINCT area, relationship, status FROM ${tableName}
@@ -96,7 +99,7 @@ export async function outreachView(url, db, accountId) {
     return `<th scope="col"${current ? ` aria-sort="${direction}"` : ''}><a href="${e(sortHref)}">${label}${current ? ` <span aria-hidden="true">${desc ? '↓' : '↑'}</span>` : ''}</a></th>`;
   }).join('');
   const rows = list.results.map((contact) => `<tr>
-    <td>${contact.rank}</td>
+    <td>${sentBox('ei',contact.id,contact.name,contact.sent)}</td><td>${contact.rank}</td>
     <td><a href="${e(href({ id: contact.id }))}#outreach-panel" data-open-detail data-outreach-contact="${e(contact.id)}"${selected?.results[0]?.id === contact.id ? ' aria-current="true"' : ''}>${e(contact.name)}</a></td>
     <td>${e(contact.area)}</td><td>${e(contact.relationship)}</td><td>${e(contact.status)}</td>
   </tr>`).join('');
@@ -114,14 +117,15 @@ export async function outreachView(url, db, accountId) {
       ${select('Area', 'area', area, filterValues('area'))}
       ${select('Relationship', 'relationship', relationship, filterValues('relationship'))}
       ${select('Status', 'status', status, filterValues('status'))}
+      ${hideSentField(hideSent)}
       <button type="submit">Apply</button>
-      ${q || area || relationship || status ? '<a href="/admin?product=ei&amp;tab=outreach">Clear filters</a>' : ''}
+      ${q || area || relationship || status || hideSent ? '<a href="/admin?product=ei&amp;tab=outreach">Clear filters</a>' : ''}
     </form>
     <p class="outreach-count">${total} ${total === 1 ? 'contact' : 'contacts'}</p>
     <div class="outreach-split">
       <div class="outreach-results">
         ${total || page ? `<div class="scroll-table"><table>
-          <thead><tr>${headers}</tr></thead><tbody data-append-list>${rows}</tbody>
+          <thead><tr><th scope="col">Sent</th>${headers}</tr></thead><tbody data-append-list>${rows}</tbody>
         </table></div>${pager}` : '<p>No contacts match these filters.</p>'}
       </div>
       <div id="outreach-panel" tabindex="-1" ${selected?.results[0] ? '' : 'hidden'}>${detail(selected?.results[0], href())}</div>

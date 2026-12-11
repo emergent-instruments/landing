@@ -9,9 +9,12 @@ const origin = 'https://emergentinstruments.com';
 const route = '/admin?product=ei&tab=outreach';
 const migration = await readFile(new URL('../migrations/ei-outreach/0001_contacts.sql', import.meta.url), 'utf8');
 
+const sentMigration = await readFile(new URL('../migrations/ei-outreach/0002_sent.sql', import.meta.url), 'utf8');
+
 function fixture() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(migration);
+  sqlite.exec(sentMigration);
   const insert = sqlite.prepare('INSERT INTO ei_outreach_contact VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
   for (let rank = 1; rank <= 21; rank++) {
     const name = 'Contact ' + String(rank).padStart(2, '0');
@@ -31,7 +34,7 @@ function fixture() {
     } },
     EI_OUTREACH: {
       prepare(sql) {
-        return { bind: (...params) => ({ sql, params }) };
+        return { bind: (...params) => ({ sql, params, first:()=>sqlite.prepare(sql).get(...params),run:()=>sqlite.prepare(sql).run(...params) }) };
       },
       async batch(queries) {
         dbReads++;
@@ -41,6 +44,8 @@ function fixture() {
   };
   return {
     readCount: () => dbReads,
+    mark:(id,sent,session='owner')=>worker.fetch(new Request(origin+'/admin/outreach-sent',{method:'POST',
+      headers:{Cookie:'__Host-ei_operator='+session,Origin:origin},body:new URLSearchParams({product:'ei',key:id,sent})}),env),
     visit: (params = '', session = 'owner', method = 'GET') => worker.fetch(
       new Request(origin + route + params, {
         headers: session ? { Cookie: '__Host-ei_operator=' + session } : {}, method,
@@ -94,4 +99,17 @@ test('Ei outreach detail script matches its content policy and integrity attribu
   const response = await visit();
   assert.ok(response.headers.get('Content-Security-Policy').includes("'" + integrity + "'"));
   assert.ok((await response.text()).includes('integrity="' + integrity + '"'));
+});
+
+test('sent flags persist, filter before paging, and stay within the contact owner',async()=>{
+ const {visit,mark}=fixture();
+ assert.equal((await mark('1','1')).status,204);
+ assert.match(await (await visit()).text(),/data-sent-key="1"[^>]+checked/);
+ const hidden=await (await visit('&hideSent=1')).text();
+ assert.doesNotMatch(hidden,/data-sent-key="1"/);
+ assert.match(hidden,/20 contacts/);
+ assert.match(hidden,/data-next-page href="[^"]*hideSent=1/);
+ assert.equal((await mark('private','1')).status,404);
+ assert.equal((await mark('1','0')).status,204);
+ assert.match(await (await visit('&hideSent=1')).text(),/21 contacts/);
 });

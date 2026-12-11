@@ -1,3 +1,4 @@
+import { withSentControls } from './coevolent-sent.mjs';
 import { pageIndexes, readIndexes } from './page-coevolent-indexes.mjs';
 import {
   scrollProductLists,
@@ -105,7 +106,7 @@ for (const [name, root] of [
             (args) => ({
               loader: 'tsx',
               contents: scrollProductLists(
-                readFileSync(args.path, 'utf8'),
+                withSentControls(readFileSync(args.path, 'utf8')),
                 args.path,
                 root,
               ).replace('href={`/r/', 'href={`https://coevolent.com/r/'),

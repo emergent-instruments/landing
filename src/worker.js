@@ -19,6 +19,7 @@ const ADMIN_PATHS = new Set([
   '/admin/verify',
   '/admin/logout',
   '/admin/access',
+  '/admin/outreach-sent',
 ]);
 const OWN = new Set([
   '/',

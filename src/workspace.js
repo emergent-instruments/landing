@@ -1,3 +1,4 @@
+import {sentBox,hideSentField,sentKeys} from './outreach-sent.js';
 import { adminsView } from './workbench-admins.js';
 import { hasTool, toolFrame } from './product-tools.js';
 import { dashboard, layout, escape as e } from './dashboard.js';
@@ -163,8 +164,9 @@ async function records(product, tab, env, url) {
   const q = (p.get('q') || '').trim().slice(0, 160),
     page = Math.max(0, Math.min(100000, parseInt(p.get('page'), 10) || 0)),
     size = 25;
+  const hideSent = staticList && p.get('hideSent') === '1';
   const urlFor = (params) =>
-    e(link(product, tab, { q, page: String(page), ...params }));
+    e(link(product, tab, { q, ...(hideSent?{hideSent:'1'}:{}), page: String(page), ...params }));
   const filter = (r) =>
     [r.name, r.channel, r.tier, r.context].some((v) =>
       v?.toLowerCase().includes(q.toLowerCase()),
@@ -172,9 +174,10 @@ async function records(product, tab, env, url) {
   let rows, total, metrics, selected;
   if (staticList) {
     const prospects = env.prospects;
+    const sent = new Set(await sentKeys(env.EI_OUTREACH,'blobjot'));
     const all = prospects
-      .map((r, i) => ({ ...r, id: String(i + 1), status: r.tier }))
-      .filter(filter);
+      .map((r, i) => ({ ...r, id: String(i + 1), status: r.tier, sent: sent.has(r.channel+':'+r.name) }))
+      .filter(r => filter(r) && !(hideSent && r.sent));
     total = all.length;
     rows = all.slice(size * page, size * (page + 1));
     selected = all.find((r) => r.id === p.get('id'));
@@ -226,7 +229,7 @@ async function records(product, tab, env, url) {
     tab +
     '"><label>Search <input type="search" name="q" value="' +
     e(q) +
-    '"></label><button>Search</button></form>';
+    '"></label>' + (staticList ? hideSentField(hideSent) : '') + '<button>Search</button></form>';
   const contact =
     staticList && selected
       ? selected.channel === 'Farcaster' && /^@[\w.-]+$/.test(selected.name)
@@ -272,11 +275,13 @@ async function records(product, tab, env, url) {
     : '';
   const list = table(
     [
+      ...(staticList?['Sent']:[]),
       'Name',
       staticList ? 'Channel' : 'Email',
       staticList ? 'Priority' : outreach || bj ? 'Status' : 'Segment',
     ],
     rows.map((r) => [
+      ...(staticList?[sentBox('blobjot',r.channel+':'+r.name,r.name,r.sent)]:[]),
       '<a href="' +
         urlFor({ id: r.id }) +
         '#detail" data-open-detail>' +
@@ -354,7 +359,7 @@ export async function workspace(request, env, user) {
           tab,
           '<style>' +
             css +
-            '</style><div class="research">' +
+            '</style><div class="research" data-sent-keys="' + e(JSON.stringify(await sentKeys(env.EI_OUTREACH,'ready-room'))) + '">' +
             body +
             '</div><script src="/admin/research/research.js" defer></script>',
         ),

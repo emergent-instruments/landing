@@ -76,8 +76,18 @@
   function barHtml(r) {
     return PARTS.map(function (p) { return '<i style="width:' + Number(r[p[0]]) + '%" title="' + esc(p[1]) + ' ' + esc(r[p[0]]) + ' of ' + p[2] + '"></i>'; }).join('');
   }
+  var sent = new Set(JSON.parse(document.querySelector('.research').dataset.sentKeys));
+  function sentBox(r) {
+    return '<input type="checkbox" data-sent-product="ready-room" data-sent-key="'+esc(r.name)+'" aria-label="Outreach sent to '+esc(r.name)+'"'+(sent.has(r.name)?' checked':'')+'>';
+  }
+  document.addEventListener('outreach-saved', function(event) {
+    var key=event.detail.key;
+    if(event.detail.checked) sent.add(key); else sent.delete(key);
+    document.querySelectorAll('[data-sent-product="ready-room"]').forEach(function(box){if(box.dataset.sentKey===key) box.checked=sent.has(key);});
+    if($('hide-sent').checked) draw();
+  });
   function bizRow(r, i) {
-    return '<tr><td>' + esc(r.rank) + '</td><td><button type="button" class="biz" data-open-detail data-i="' + i + '" aria-haspopup="dialog">' +
+    return '<tr><td>'+sentBox(r)+'</td><td>' + esc(r.rank) + '</td><td><button type="button" class="biz" data-open-detail data-i="' + i + '" aria-haspopup="dialog">' +
       esc(r.name) + '</button><span class="seg">' + esc(r.segment) + '</span></td><td>' + esc(r.primary_room || '—') +
       '</td><td>' + esc(r.total) + '</td><td>' + (outreach[r.name]?.prepared_pitch ? 'Pitch prepared' : outreach[r.name] ? 'Options drafted' : 'Research') + '</td></tr>';
 
@@ -130,7 +140,7 @@
 
   function outRow(r) {
     var l = link(r.source_url, host(r.source_url));
-    return '<div class="out"><span class="name">' + esc(r.name) + '</span><span class="seg">' + esc(r.segment) + '</span><span>' + esc(r.out_reason) + '</span>' + (l ? '<span class="seg">Source: ' + l + '</span>' : '') + '</div>';
+    return '<div class="out"><label>'+sentBox(r)+' Sent</label><span class="name">' + esc(r.name) + '</span><span class="seg">' + esc(r.segment) + '</span><span>' + esc(r.out_reason) + '</span>' + (l ? '<span class="seg">Source: ' + l + '</span>' : '') + '</div>';
   }
 
   var scrollObserver;
@@ -153,6 +163,7 @@
 
     var q = $('q').value.trim().toLowerCase(), g = $('group').value, s = $('size').value;
     shown = rows.filter(function (r) {
+      if ($('hide-sent').checked && sent.has(r.name)) return false;
       if (q && Object.keys(r).map(function (k) { return r[k]; }).join(' ').toLowerCase().indexOf(q) < 0) return false;
       if (!scored) return true;
       if (g && r.group !== g) return false;
@@ -173,7 +184,7 @@
       drawGroups();
     }
     var list = $('list');
-    list.innerHTML = !shown.length ? '<p class="empty">Nothing matches these filters. Clear the filters to see the whole list.</p>' : scored ? '<table class="prospects"><thead><tr><th>Rank</th><th>Business</th><th>Recommended room</th><th>Fit</th><th>Outreach</th></tr></thead><tbody></tbody></table>' : '';
+    list.innerHTML = !shown.length ? '<p class="empty">Nothing matches these filters. Clear the filters to see the whole list.</p>' : scored ? '<table class="prospects"><thead><tr><th>Sent</th><th>Rank</th><th>Business</th><th>Recommended room</th><th>Fit</th><th>Outreach</th></tr></thead><tbody></tbody></table>' : '';
     var dest = list.querySelector('tbody') || list;
     var more = document.createElement('button');
     more.type = 'button';
@@ -242,7 +253,7 @@
     var rooms = recommendedWorkflows(r);
     if (!p) return rooms;
     var f = p.final, best = String(f.best_option || '');
-    return rooms + preparedPitch(p.prepared_pitch) + '<p class="note">Earlier pitch options to choose from, agreed by Opus, Astra and Gemini Neon after discussing this prospect. Nothing has been sent.</p>' +
+    return rooms + preparedPitch(p.prepared_pitch) + '<p class="note">Earlier pitch options to choose from, agreed by Opus, Astra and Gemini Neon after discussing this prospect.</p>' +
       '<div class="callout"><b>Try first</b>' + esc(best) + '</div>' +
       (f.caution ? '<div class="callout warn"><b>Caution</b>' + esc(f.caution) + '</div>' : '') +
       f.options.map(function (o) { return optHtml(o, best.toLowerCase().indexOf(String(o.title).toLowerCase()) === 0); }).join('') +
@@ -322,9 +333,9 @@
     var totals = top.map(function (r) { return Number(r.total); });
     $('caveat').innerHTML = '<strong>Evidence is partial.</strong> Of the top ' + top.length + ', the business’s own site was read for ' + site + ' and size was confirmed for ' + sized + '. Scores run from ' + Math.max.apply(null, totals) + ' down to ' + Math.min.apply(null, totals) + '. Breadth of workflows and how they change are judged from websites only; nobody was asked. Whether each business is still operating was not checked beyond a live site or listing.';
     Object.keys(FILES).forEach(function (k) { document.querySelector('[data-n="' + k + '"]').textContent = data[k].length; });
-    ['q', 'group', 'size', 'sort', 'site', 'sized', 'hasout'].forEach(function (id) { $(id).addEventListener('input', draw); });
+    ['q', 'group', 'size', 'sort', 'site', 'sized', 'hasout','hide-sent'].forEach(function (id) { $(id).addEventListener('input', draw); });
     $('clear').addEventListener('click', function () {
-      $('q').value = ''; $('group').value = ''; $('size').value = ''; $('sort').value = 'rank'; $('site').checked = false; $('sized').checked = false; $('hasout').checked = false; draw();
+      $('q').value = ''; $('group').value = ''; $('size').value = ''; $('sort').value = 'rank'; $('site').checked = false; $('sized').checked = false; $('hasout').checked = false; $('hide-sent').checked=false; draw();
     });
     $('groups').addEventListener('click', function (e) {
       var b = e.target.closest('.group-row'); if (!b) return;

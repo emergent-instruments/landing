@@ -16,6 +16,9 @@ export const workbenchTypography = `
   --ei-code: 400 .8125rem/1.5 ui-monospace, monospace;
   font-size:100% !important;
 }
+tr:has(input[data-sent-key]:checked) > td:not(:has(input[data-sent-key])), .out:has(input[data-sent-key]:checked) > span {opacity:.62}
+body input[type=checkbox][data-sent-key], body .sent-filter input[type=checkbox] {width:1rem;height:1rem;min-height:0;margin:0;padding:0;cursor:pointer}
+body .sent-filter {display:inline-flex;align-items:center;gap:.45rem;cursor:pointer}
 tr:has([data-open-detail]), [data-detail-row] {cursor:pointer}
 tr:has([data-open-detail]):hover, [data-detail-row]:hover {background-color:color-mix(in srgb,currentColor 5%,transparent)}
 body {--ei-type:var(--ei-body)}

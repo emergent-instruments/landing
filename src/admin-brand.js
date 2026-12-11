@@ -1,4 +1,4 @@
-export const rowsScriptIntegrity = 'sha256-M+dymHbUEFDmeoTK/fYBh6SuANRd3XfgGvK2LczUS5g=';
+export const rowsScriptIntegrity = 'sha256-Xeo5h7fHXO3hfafD0fLIkNLQDViK8lcgW/PD5CxGSvc=';
 export const outreachScriptIntegrity =
   'sha256-z81/ceYc3x5sNaxauobsW+Kxab3AizUuxmUo05QA8Vo=';
 export const scrollScriptIntegrity =
