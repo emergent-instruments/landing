@@ -98,6 +98,8 @@
   --tick: #6a6663;
   --radius: 16px;
   --wrap: 1160px;
+  /* One height for every card visual: the two diagrams and the two specimen panels */
+  --plate: clamp(220px, 23vw, 275px);
 }
 :root:not([data-theme="light"]) {
     --bg: var(--ryugu);
@@ -213,14 +215,24 @@ h1 em { font-style: normal; color: var(--accent); }
   .card > details::details-content { flex: 1; display: flex; flex-direction: column; }
   .card-body { flex: 1; }
   .card-foot { margin-top: auto; }
+  /* Two-line headlines everywhere, so the plates start on one line across the row */
+  .headline { min-height: 2lh; }
+}
+/* Where some card subtitles wrap and others don't, all of them take two lines */
+@media (min-width: 681px) and (max-width: 1099px) {
+  .card .for { min-height: 2lh; }
+}
+/* Narrow two-up cards: Kernle's list wraps, so every plate grows to fit it */
+@media (min-width: 681px) and (max-width: 759px) {
+  :root { --plate: 264px; }
 }
 
 /* Specimens: one real example per product, laid out on a grid so no arrow points at nothing */
-.specimen { container-type: inline-size; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; font-size: 14px; line-height: 1.35; }
+.specimen { container-type: inline-size; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; font-size: 14px; line-height: 1.35; min-height: var(--plate); display: flex; flex-direction: column; justify-content: center; }
 .specimen .cap { margin: 0 0 12px; color: var(--ink-2); font-size: 11px; }
 .logic-preview { margin: 0; }
 /* One frame for both diagrams. Each SVG leaves the same margin around its app window, so the windows match in size. */
-.logic-preview img { display: block; width: 100%; height: clamp(190px, 23vw, 275px); object-fit: contain; border-radius: 10px; background: var(--ryugu); }
+.logic-preview img { display: block; width: 100%; height: var(--plate); object-fit: contain; border-radius: 10px; background: var(--ryugu); }
 .logic-preview figcaption { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
 .dots { display: grid; grid-template-columns: repeat(24, 1fr); gap: 5px; max-width: 330px; }
 .dots i { aspect-ratio: 1; border-radius: 50%; background: var(--ink-2); opacity: 0.25; }
@@ -262,6 +274,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 /* ---------- Up to 680: the stacked selector, one-column cards ---------- */
 @media (max-width: 680px) {
+  :root { --plate: 230px; }
   body { font-size: 16px; }
   .route { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .route .who { grid-column: 1; grid-row: 1; }
