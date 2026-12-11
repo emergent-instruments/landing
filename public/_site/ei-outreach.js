@@ -1,14 +1,14 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const outreach = document.querySelector('[data-ei-outreach]');
-  if (!outreach) return;
-  const panel = outreach.querySelector('#outreach-panel');
+  const panel = document.querySelector('[data-record-panel]');
+  if (!panel) return;
+  const links = 'a[data-open-detail]';
   let pending;
   let opener;
 
   function syncPanel() {
     const selected = new URL(location.href).searchParams.get('id');
-    outreach.querySelectorAll('[data-outreach-contact]').forEach((link) => {
-      if (link.dataset.outreachContact === selected) link.setAttribute('aria-current', 'true');
+    document.querySelectorAll(links).forEach((link) => {
+      if (new URL(link.href).searchParams.get('id') === selected) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
     panel.hidden = !panel.firstElementChild;
@@ -16,12 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (copy && navigator.clipboard) copy.hidden = false;
   }
 
-  function close(url, push) {
+  function close(url, push, restoreFocus = true) {
     pending?.abort();
+    pending = null;
     if (push) history.pushState(null, '', url);
     panel.replaceChildren();
     syncPanel();
-    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    if (restoreFocus && opener?.isConnected) opener.focus({ preventScroll: true });
   }
 
   async function open(url, push) {
@@ -35,17 +36,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const detail = doc.querySelector('#outreach-panel > aside');
       if (!detail) throw Error('Contact unavailable');
       if (request.signal.aborted) return;
+      pending = null;
       panel.replaceChildren(detail);
+      panel.scrollTop = 0;
       if (push) history.pushState(null, '', url);
       syncPanel();
-      panel.querySelector('h2').focus({ preventScroll: true });
+      panel.focus({ preventScroll: true });
     } catch {
       if (!request.signal.aborted) location.assign(url);
     }
   }
 
-  outreach.addEventListener('click', async (event) => {
-    const link = event.target.closest('[data-outreach-contact], [data-close-outreach]');
+  document.addEventListener('click', async (event) => {
+    const link = event.target.closest(links + ', [data-close-outreach]');
     if (link && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       if (link.hasAttribute('data-close-outreach')) {
@@ -55,12 +58,18 @@ document.addEventListener('DOMContentLoaded', () => {
         close(url, true);
       } else {
         opener = link;
-        const url = new URL(location.href);
-        url.searchParams.set('id', link.dataset.outreachContact);
-        url.hash = 'outreach-panel';
+        const url = new URL(link.href);
         open(url, true);
       }
       return;
+    }
+    if (!panel.contains(event.target) && (!panel.hidden || pending)) {
+      // The delegated row handler activates its link even when a cell was clicked.
+      if (event.target.closest('tr')?.querySelector(links) && !event.target.closest('input,button,select,a,label')) return;
+      const url = new URL(location.href);
+      url.searchParams.delete('id');
+      url.hash = '';
+      close(url, !panel.hidden, false);
     }
     if (!event.target.closest('[data-copy-draft]')) return;
     const draft = panel.querySelector('textarea');
@@ -74,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  outreach.addEventListener('keydown', (event) => {
+  document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !panel.hidden) panel.querySelector('[data-close-outreach]').click();
   });
 

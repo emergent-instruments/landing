@@ -5,6 +5,7 @@ import {
   rowsScriptIntegrity,
   scrollScriptIntegrity,
   widthScriptIntegrity,
+  themeScriptIntegrity,
 } from './admin-brand.js';
 import { productTool, hasTool } from './product-tools.js';
 import { changeAdmin } from './workbench-admins.js';
@@ -22,7 +23,7 @@ const privateHeaders = {
   'Referrer-Policy': 'same-origin',
   'Content-Security-Policy':
     "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; script-src '" +
-    widthScriptIntegrity +
+    themeScriptIntegrity + "' '" + widthScriptIntegrity +
     "' '" +
     scrollScriptIntegrity +
     "' '" +
@@ -163,7 +164,7 @@ export async function admin(request, env) {
     const authorizeQuery=new URL(request.url).searchParams.get('agent_authorize');
     if(pathname==='/admin/agent-consent'||(pathname==='/admin' && request.method==='GET' && authorizeQuery))return await env.oauth.consent(request,user,authorizeQuery,page);
     const personaUrl = new URL(request.url);
-    if ((['/admin','/admin/'].includes(pathname) && personaUrl.searchParams.get('product') === 'ei' && personaUrl.searchParams.get('tab') === 'personas') || pathname === '/admin/tools/coevolent/view/personas') {
+    if ((['/admin','/admin/'].includes(pathname) && personaUrl.searchParams.get('product') === 'ei' && personaUrl.searchParams.get('tab') === 'personas')) {
       personaUrl.pathname = '/admin';
       personaUrl.searchParams.set('product','coevolent');
       personaUrl.searchParams.set('tab','personas');

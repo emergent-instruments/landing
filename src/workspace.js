@@ -1,4 +1,4 @@
-import {personaLibrary} from './persona-library.js';
+import { recordPanel } from './record-panel.js';
 import { keyView } from './simulation-keys.js';
 import {sentBox,hideSentField,sentKeys} from './outreach-sent.js';
 import { adminsView } from './workbench-admins.js';
@@ -246,7 +246,7 @@ async function records(product, tab, env, url) {
           : ''
       : emailAction(selected?.email);
   const detail = selected
-    ? '<aside id="detail"><h2>' +
+    ? '<aside aria-labelledby="record-name"><h2 id="record-name" tabindex="-1">' +
       e(selected.name) +
       '</h2>' +
       fields(
@@ -274,7 +274,7 @@ async function records(product, tab, env, url) {
       contact +
       '<a href="' +
       urlFor({}) +
-      '">Close details</a></div></aside>'
+      '" data-close-outreach>Close details</a></div></aside>'
     : '';
   const list = table(
     [
@@ -287,7 +287,7 @@ async function records(product, tab, env, url) {
       ...(staticList?[sentBox('blobjot',r.channel+':'+r.name,r.name,r.sent)]:[]),
       '<a href="' +
         urlFor({ id: r.id }) +
-        '#detail" data-open-detail>' +
+        '#outreach-panel" data-open-detail>' +
         e(r.name || 'Unnamed') +
         '</a>',
       e((staticList ? r.channel : r.email) || '—'),
@@ -312,7 +312,7 @@ async function records(product, tab, env, url) {
       '<p>' +
       total +
       ' matching records</p>' +
-      detail +
+      recordPanel(detail) +
       list +
       pager,
   );
@@ -346,7 +346,6 @@ export async function workspace(request, env, user) {
       product, tab, 'Outreach', await outreachView(url, env.EI_OUTREACH, user.accountId, env.rrProspects),
     );
   }
-  if (product === 'coevolent' && tab === 'personas') return section(product, tab, 'Personas', await personaLibrary(env, url));
   if (hasTool(product, tab))
     return layout(
       products.get(product) + ' · ' + tab,

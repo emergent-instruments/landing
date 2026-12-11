@@ -298,23 +298,27 @@
   }
   function openPanel(i, from) {
     open.i = i; if (from) open.from = from;
-    $('panel').hidden = false; $('scrim').hidden = false;
+    $('panel').hidden = false;
     drawPanel();
     $('panel-close').focus();
   }
-  function closePanel() {
+  function closePanel(restoreFocus) {
     if ($('panel').hidden) return;
-    $('panel').hidden = true; $('scrim').hidden = true;
+    $('panel').hidden = true;
     while (appendProspects && open.i >= displayed && displayed < shown.length) appendProspects();
     var b = document.querySelector('#list .biz[data-i="' + open.i + '"]');
     open.i = -1;
     document.querySelectorAll('#list .biz[aria-current]').forEach(function (x) { x.removeAttribute('aria-current'); });
-    if (b) b.focus();
+    if (b && restoreFocus !== false) b.focus();
   }
   $('list').addEventListener('click', function (e) { var b = e.target.closest('.biz'); if (b) openPanel(Number(b.dataset.i), b); });
   $('ptabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) { open.tab = b.dataset.tab; drawPanel(); } });
   $('panel-close').addEventListener('click', closePanel);
-  $('scrim').addEventListener('click', closePanel);
+  document.addEventListener('click', function (e) {
+    if ($('panel').hidden || e.target.closest('#panel,.biz')) return;
+    if (e.target.closest('#list tr')?.querySelector('.biz') && !e.target.closest('a,button,input,label,select')) return;
+    closePanel(false);
+  }, true);
   $('panel-prev').addEventListener('click', function () { if (open.i > 0) { open.i--; drawPanel(); } });
   $('panel-next').addEventListener('click', function () { if (open.i < shown.length - 1) { open.i++; drawPanel(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });

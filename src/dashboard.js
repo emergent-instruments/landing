@@ -41,8 +41,7 @@ const styles = `
   --radius: 16px;
   --wrap: 1160px;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+:root:not([data-theme="light"]) {
     --bg: var(--ryugu);
     --surface: #3a3a3a;
     --ink: var(--cloud);
@@ -55,8 +54,15 @@ const styles = `
     --panel-2: #454443;
     --panel-line: #5a5754;
     --tick: rgba(230, 175, 139, 0.38);
-  }
 }
+
+
+:root {color-scheme:light}
+:root:not([data-theme="light"]) {color-scheme:dark}
+.header-icon {display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px}
+.header-icon:hover {background:var(--surface);border-color:var(--accent)}
+.header-icon svg {width:20px;height:20px}
+.header-icon[aria-pressed="true"] .when-off,.header-icon[aria-pressed="false"] .when-on {display:none}
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -101,8 +107,8 @@ h1,h2,p,dl,dd,figure { margin:0; }
 .login form { padding:24px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); }
 .login p { overflow-wrap:anywhere; margin-bottom:16px; }
 .login a { display:inline-block; margin-top:16px; color:var(--accent); }
-label,input { display:block; }
-input { width:100%; margin:8px 0 16px; padding:10px 12px; border:1px solid var(--ink-2); border-radius:8px; background:var(--bg); color:var(--ink); }
+label,.login input { display:block; }
+.login input:not([type=hidden]) { width:100%; margin:8px 0 16px; padding:10px 12px; border:1px solid var(--ink-2); border-radius:8px; background:var(--bg); color:var(--ink); }
 button { cursor:pointer; min-height:44px; border:0; border-radius:8px; }
 .submit { background:var(--accent); color:var(--bg); padding:8px 16px; }
 .plain { color:var(--ink-2); background:transparent; padding:10px 12px; }
@@ -123,10 +129,8 @@ button { cursor:pointer; min-height:44px; border:0; border-radius:8px; }
 @media(max-width:520px) { .product { grid-template-columns:1fr; } }
 `;
 export function layout(title, content, signedIn = false) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">${brandHead}${signedIn ? `<script src="/_site/admin-width.js" integrity="${widthScriptIntegrity}"></script><script defer src="/_site/admin-rows.js" integrity="${rowsScriptIntegrity}"></script><script defer src="/_site/admin-scroll.js" integrity="${scrollScriptIntegrity}"></script>` : ''}<title>${title} | Emergent Instruments</title><style>${styles}html[data-full-width] .top .wrap,html[data-full-width] main.wrap,html[data-full-width] .research {max-width:none}
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${brandHead}${signedIn ? `<script src="/_site/admin-width.js" integrity="${widthScriptIntegrity}"></script><script defer src="/_site/admin-rows.js" integrity="${rowsScriptIntegrity}"></script><script defer src="/_site/admin-scroll.js" integrity="${scrollScriptIntegrity}"></script>` : ''}<title>${title} | Emergent Instruments</title><style>${styles}html[data-full-width] .top .wrap,html[data-full-width] main.wrap,html[data-full-width] .research {max-width:none}
 .header-actions {display:flex;align-items:center;gap:1rem;margin-inline-start:auto}
-.header-actions .width-control {display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap;cursor:pointer;color:var(--ink-2);margin:0}
-.width-control input {width:1rem;height:1rem;padding:0;margin:0;accent-color:var(--accent)}
 @media(max-width:470px){.top .wrap {flex-wrap:wrap;gap:.3rem .6rem;padding-block:.5rem}.header-actions{gap:.65rem}}
 .workspace-label{margin-right:auto;border-left:1px solid var(--line);padding-left:1rem;color:var(--ink-2)}@media(max-width:520px){.workspace-label{display:none}}
 @media(forced-colors:none){
@@ -176,17 +180,22 @@ export function layout(title, content, signedIn = false) {
   .mobile-views summary {cursor:pointer;padding:.55rem 0}
   .workspace-nav {gap:.65rem}
 }
-.work h1 {margin:.7rem 0 1rem}.work {padding:1rem 0 3rem}.work table {border-collapse:collapse;width:100%}.work td,.work th {padding:.7rem;text-align:left;border-bottom:1px solid var(--line)}.scroll-table {overflow-x:auto}.work button,.work select,.work input {padding-block:.4rem;padding-inline-start:.65rem}
-.work :is(button,input){padding-inline-end:.65rem}.work a {color:var(--accent)}.work aside,.work details {background:var(--surface);border:1px solid var(--line);padding:1rem;margin:1rem 0}.work dt {color:var(--ink-2)}.work dd {margin:0 0 .7rem;overflow-wrap:anywhere}.counts {display:flex;gap:2.5rem;flex-wrap:wrap;margin:1rem 0}.counts dd {margin:0}.work .pager,.work .actions {margin:1rem 0}.work .filterbar input {width:auto}.research {max-width:none;margin:0}.research .counts {padding:1rem;border-block:1px solid var(--line)}@media(max-width:640px){.work .counts{gap:1rem}}
+.work h1 {margin:0 0 1rem}.work {padding:1.5rem 0 3rem}.work table {border-collapse:collapse;width:100%}.work td,.work th {padding:.7rem;text-align:left;border-bottom:1px solid var(--line)}.scroll-table {overflow-x:auto}
+.work a {color:var(--accent)}.work aside,.work details {background:var(--surface);border:1px solid var(--line);padding:1rem;margin:1rem 0}.work dt {color:var(--ink-2)}.work dd {margin:0 0 .7rem;overflow-wrap:anywhere}.counts {display:flex;gap:2.5rem;flex-wrap:wrap;margin:1rem 0}.counts dd {margin:0}.work .pager,.work .actions {margin:1rem 0}.research {max-width:none;margin:0}.research .counts {padding:1rem;border-block:1px solid var(--line)}@media(max-width:640px){.work .counts{gap:1rem}}
 .outreach-filter label {display:grid;gap:.3rem}.outreach-filter {align-items:end}.outreach-count {color:var(--ink-2)}
 .outreach-split {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
-.outreach-results {min-width:0}.outreach-split:has(#outreach-panel:not([hidden])) {grid-template-columns:minmax(0,1fr) minmax(17rem,36%)}
-#outreach-panel {position:sticky;top:1rem;min-width:0;max-height:calc(100dvh - 2rem);overflow:auto}
+.outreach-results {min-width:0}
+.workspace-detail-frame {position:fixed;inset:0 0 0 auto;z-index:30;width:min(42rem,calc(100% - 24px));height:100%;border:0;border-left:1px solid var(--line);background:var(--surface);box-shadow:-8px 0 32px #0003}
+#outreach-panel {position:fixed;inset:0 0 0 auto;z-index:30;width:min(42rem,calc(100% - 24px));overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border-left:1px solid var(--line);box-shadow:-8px 0 32px #0003}
+.work #outreach-panel > aside {border:0;margin:0;padding:clamp(16px,3vw,32px);border-radius:0}
+#outreach-panel > aside > h2 {margin:0 0 1rem}
+#outreach-panel > aside > section {margin-block:1rem}
+
 .work .outreach-detail {margin:0}.outreach-detail-heading {display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}.outreach-detail h2 {margin:0;overflow-wrap:anywhere}
 .outreach-detail label {display:block;margin-bottom:.45rem}.outreach-detail textarea {width:100%;min-height:9rem;resize:vertical;padding:.65rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-sizing:border-box}
 .outreach-channels {margin:0;padding-inline-start:1.2rem}.outreach-channels li + li {margin-top:.45rem}.outreach-channels li span {color:var(--ink-2)}
 .outreach-results th a {white-space:nowrap}.outreach-results tr:has([aria-current]) {background:var(--surface)}.outreach-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:950px){.outreach-split:has(#outreach-panel:not([hidden])){grid-template-columns:minmax(0,1fr)}#outreach-panel{position:fixed;inset:1rem 1rem auto auto;width:min(25rem,calc(100% - 2rem));z-index:10;box-shadow:0 .35rem 2rem #0004}.outreach-detail h2:focus{outline-offset:3px}}
+
 ${workbenchTypography}
 .admin-card {display:grid;gap:1rem;min-width:0;padding:clamp(1rem,2vw,1.75rem);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 .instrument + .admin-card,.admin-card + .admin-card {margin-top:clamp(1.25rem,2.5vw,2rem)}
@@ -196,7 +205,7 @@ ${workbenchTypography}
 .card-actions,.grant-list li {display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
 .admin-card button,.login .card-actions button {padding:.55rem 1rem}
 .admin-card .filterbar {align-items:end}
-.admin-card .filterbar input {max-width:100%;margin-bottom:0}
+
 .grant-list {list-style:none;padding:0;margin:0}
 .grant-list li {justify-content:space-between;overflow-wrap:anywhere;padding:.75rem 0}
 .grant-list li + li {border-top:1px solid var(--line)}
@@ -205,7 +214,49 @@ ${workbenchTypography}
 .agent-products input[type=checkbox] {width:1rem;min-height:0;margin:0}
 .outreach-count {margin:1rem 0 .75rem}
 .work > .filterbar + p,.work > p + .scroll-table {margin-top:1rem}
-</style></head><body><header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Emergent Instruments, home"><svg aria-hidden="true" viewBox="0 0 240 240"><path fill="currentColor" d="M0 0H80V40H40V100H68V140H40V200H120V240H0ZM240 240H160V200H200V140H172V100H200V40H120V0H240ZM100 116H140V184H100ZM96 80a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/></svg><span class="ei-name">Emergent Instruments</span></a>${signedIn ? '<span class="workspace-label">Admin workspace</span>' : ''}${signedIn ? '<div class="header-actions"><label class="width-control"><input type="checkbox" id="workspace-width">Full width</label><form method="post" action="/admin/logout"><button class="plain">Sign out</button></form></div>' : ''}</div></header><main class="wrap">${content}</main></body></html>`;
+
+/* Align fields and actions along the bottom of each wrapped filter row. */
+.work .filterbar {align-items:flex-end;gap:.75rem 1rem}
+.filterbar > label:not(.sent-filter), .roster-form label:not(.roster-confirm) {
+  display:grid;gap:.375rem;min-width:0;max-width:100%;
+}
+.work :is(input:not([type=hidden],[type=checkbox],[type=radio]),select,textarea) {
+  box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;margin:0;
+  padding:.5rem .75rem;color:var(--ink);background:var(--surface);
+  border:1px solid var(--ink-2);border-radius:8px;
+}
+.work .admin-select {min-width:0;max-width:100%}
+.work .admin-select select {width:100%;padding-inline-end:38px}
+.work textarea {width:100%;resize:vertical}
+.work button,.agent-setup button {padding:.5rem .875rem}
+.work button:not(.submit) {color:var(--ink);background:var(--surface);border:1px solid var(--ink-2)}
+.work button:not(.submit):hover {border-color:var(--accent)}
+.work .sent-filter {min-height:44px}
+.work input[type=checkbox] {accent-color:var(--accent)}
+.work .roster-confirm {display:flex;align-items:flex-start;gap:.5rem}
+.roster-confirm input[type=checkbox] {flex:none;width:1rem;height:1rem;margin:.2rem 0 0;padding:0}
+.work :is(aside,details) {border-radius:var(--radius)}
+.work .admin-card > details {margin:0}
+.work .simulation-details {border-radius:0}
+.work summary {cursor:pointer}
+.work td,.work th {vertical-align:top}
+.work th:first-child,.work td:first-child {padding-inline-start:0}
+.work td:last-child,.work th:last-child {padding-inline-end:0}
+.work .scroll-table {min-width:0;max-width:100%}
+.work .counts dd {--ei-type:var(--ei-metric)}
+.work .counts dt {--ei-type:var(--ei-caption)}
+.work .counts {align-items:flex-start}
+.work .pager:empty {display:none}
+.work .scroll-table + p {margin-top:1rem}
+.workbench-content > .title {margin-top:1.5rem}
+@media(max-width:520px) {
+  .work .filterbar {display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
+  .filterbar > :is(button,a) {justify-self:start}
+  .filterbar .sent-filter {min-height:32px}
+  .work .filterbar :is(input:not([type=checkbox],[type=hidden]),select) {width:100%}
+  .workbench-content > .title {margin-top:1rem}
+}
+</style></head><body><header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Emergent Instruments, home"><svg aria-hidden="true" viewBox="0 0 240 240"><path fill="currentColor" d="M0 0H80V40H40V100H68V140H40V200H120V240H0ZM240 240H160V200H200V140H172V100H200V40H120V0H240ZM100 116H140V184H100ZM96 80a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/></svg><span class="ei-name">Emergent Instruments</span></a>${signedIn ? '<span class="workspace-label">Admin workspace</span>' : ''}<div class="header-actions"><button type="button" class="header-icon" data-theme-toggle aria-label="Dark mode" aria-pressed="true" title="Switch to light mode"><svg class="when-on" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="when-off" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.7 13.1A8.8 8.8 0 0 1 10.9 3.3a8.8 8.8 0 1 0 9.8 9.8Z"/></svg></button>${signedIn ? '<button type="button" class="header-icon" id="workspace-width" aria-label="Full width" aria-pressed="false" title="Use full width"><svg class="when-off" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5v14M22 5v14M4.5 12h15M8 8.5 4.5 12 8 15.5m8-7 3.5 3.5-3.5 3.5"/></svg><svg class="when-on" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14M17 5v14M1 12h4m-3-3 3 3-3 3m21-3h-4m3-3-3 3 3 3"/></svg></button><form method="post" action="/admin/logout"><button class="plain">Sign out</button></form>' : ''}</div></div></header><main class="wrap">${content}</main></body></html>`;
 }
 export function signIn(email, error = '', next = '/admin') {
   const field = email

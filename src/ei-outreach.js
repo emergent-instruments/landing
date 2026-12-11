@@ -1,6 +1,6 @@
 import { sentBox, hideSentField, sentKeys } from './outreach-sent.js';
 import { escape as e } from './dashboard.js';
-import { outreachScriptIntegrity } from './admin-brand.js';
+import { recordPanel } from './record-panel.js';
 
 const pageSize = 18;
 const readyRoomOutreach = '/admin?product=ready-room&tab=outreach';
@@ -184,10 +184,9 @@ export async function outreachRecords(url, db, accountId, view, prospects = []) 
           <thead><tr><th scope="col">Sent</th>${headers}</tr></thead><tbody data-append-list>${rows}</tbody>
         </table></div>${pager}` : `<p>No ${e(view.plural)} match these filters.</p>`}
       </div>
-      <div id="outreach-panel" tabindex="-1" ${selected ? '' : 'hidden'}>${detail(selected, href(), view, overlap, readyRoomSent)}</div>
     </div>
-  </div>
-  <script defer src="/_site/ei-outreach.js" integrity="${outreachScriptIntegrity}"></script>`;
+    ${recordPanel(detail(selected, href(), view, overlap, readyRoomSent))}
+  </div>`;
 }
 
 const contacts = {

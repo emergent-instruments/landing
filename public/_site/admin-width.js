@@ -27,17 +27,22 @@
     });
     const control = document.getElementById('workspace-width');
     if (!control) return;
-    control.checked = root.hasAttribute('data-full-width');
-    control.addEventListener('change', () => {
-      root.toggleAttribute('data-full-width', control.checked);
+    function setWidth(full) {
+      root.toggleAttribute('data-full-width', full);
+      control.setAttribute('aria-pressed', String(full));
+      control.title = full ? 'Use standard width' : 'Use full width';
+    }
+    setWidth(root.hasAttribute('data-full-width'));
+    control.addEventListener('click', () => {
+      const full = !root.hasAttribute('data-full-width');
+      setWidth(full);
       try {
-        localStorage.setItem(key, String(control.checked));
+        localStorage.setItem(key, String(full));
       } catch {}
     });
     window.addEventListener('storage', (event) => {
       if (event.key !== key && event.key !== null) return;
-      control.checked = event.newValue === 'true';
-      root.toggleAttribute('data-full-width', control.checked);
+      setWidth(event.newValue === 'true');
     });
   });
 })();

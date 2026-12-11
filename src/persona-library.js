@@ -1,52 +1,72 @@
-import {escape as e} from './dashboard.js';
+// Link immutable job snapshots to their general edition using stable source IDs.
+// Legacy snapshots without an edition retain their own address.
+const aliases = `aliases AS (
+  SELECT id AS alias,id FROM persona_bases
+  UNION SELECT context_id,id FROM persona_selections WHERE context_id<>''
+), history AS (
+  SELECT p.id,coalesce((SELECT id FROM aliases WHERE alias=p.id LIMIT 1),
+    (SELECT id FROM aliases WHERE alias='lib_'||p.id LIMIT 1),p.id) AS person
+  FROM personas p
+), people AS (SELECT id FROM persona_bases UNION SELECT person FROM history)`;
 
-const base = '/admin?product=coevolent&tab=personas';
-const label = value => value.replaceAll('_', ' ').replaceAll('-', ' ').replaceAll('/', ' · ');
-const paragraphs = value => String(value || '').split(/\n\s*\n/).filter(Boolean).map(p => '<p>' + e(p) + '</p>').join('');
+const rows = `SELECT people.id,coalesce(b.name,p.name) AS name,coalesce(p.kind,'customer') AS kind,
+  coalesce(b.category,p.label,'') AS label,coalesce(b.description,'') AS summary,
+  coalesce(b.location,'') AS location,b.qualified,b.words AS word_count,
+  (SELECT count(*) FROM history h WHERE h.person=people.id) AS snapshots,
+  (SELECT count(*) FROM simulation_reads r JOIN history h ON h.id=r.persona_id WHERE h.person=people.id) AS read_count
+  FROM people LEFT JOIN persona_bases b ON people.id=b.id
+  LEFT JOIN personas p ON p.id=(SELECT min(h.id) FROM history h WHERE h.person=people.id)`;
 
-function narrative(value) {
-  if (Array.isArray(value)) return value.map(narrative).join('');
-  if (value && typeof value === 'object')
-    return Object.entries(value).map(([key, v]) => '<div><strong>' + e(label(key)) + '</strong>' + narrative(v) + '</div>').join('');
-  return paragraphs(value);
-}
-
-function situations(row,contexts,selected){
-  if(!contexts.length)return '';
-  const href=base+'&id='+encodeURIComponent(row.id);
-  const links=contexts.map(c=>'<li><a href="'+e(href+'&context='+encodeURIComponent(c.context_id))+'">'+e(c.context_title)+'</a></li>').join('');
-  const body=selected?'<article><h3>'+e(selected.context_title)+'</h3><p>Roster selection: <code>'+e(row.id+'@'+selected.context_id)+'</code></p>'+Object.entries(JSON.parse(selected.profile)).filter(([k,v])=>k!=='name'&&v?.length).map(([k,v])=>'<details><summary>'+e(label(k.replaceAll('_',' ')))+'</summary>'+narrative(v)+'</details>').join('')+'</article>':'';
-  return '<section class="admin-card"><h2>Optional situations</h2><p>Select one to include its assumptions and original task in a simulation.</p><ul>'+links+'</ul>'+body+'</section>';
-}
-
-function detail(row, contexts, selected) {
-  const p = JSON.parse(row.profile);
-  const stories = p.purchase_stories.map(({title, when, story, ...other}) =>
-    '<article><h3>' + e(title) + '</h3>' + paragraphs(when) + paragraphs(story) + narrative(other) + '</article>').join('');
-  const interview = p.interview.map(({q, a, follow_up}) =>
-    '<article><h3>' + e(q) + '</h3>' + paragraphs(a) + (follow_up && typeof follow_up !== 'boolean' ? narrative(follow_up) : '') + '</article>').join('');
-  const fields = [['Profile ID',row.id],['Category',label(row.category)],['Tags',JSON.parse(row.tags).map(label).join(', ')],['Location',row.location],['Device',p.device],['General-profile words',row.words]];
-  return '<a href="' + e(base) + '">All personas</a><section class="admin-card"><h2>' + e(row.name) + '</h2>' + paragraphs(row.description) +
-    ('<p>'+(row.qualified?'The general profile can be used on its own.':'The general profile needs more detail to run on its own.')+'</p>') +
-    '<dl>' + fields.filter(([,v]) => v).map(([k,v]) => '<dt>' + k + '</dt><dd>' + e(String(v)) + '</dd>').join('') + '</dl></section>' +
-    [['Background and circumstances',paragraphs(p.life_and_circumstances)],['Past experiences',stories],['Decision habits',paragraphs(p.how_they_decide)],['Communication style',paragraphs(p.how_they_talk)],['Interview',interview]]
-      .filter(([,body])=>body).map(([heading,body]) => '<details class="admin-card"><summary>' + heading + '</summary>' + body + '</details>').join('')+situations(row,contexts,selected);
-}
-
-export async function personaLibrary(env,url) {
-  const id = url.searchParams.get('id');
-  if (id) {
-    const row=await env.CO.prepare("SELECT * FROM persona_bases WHERE id IN (?,?) OR id=(SELECT id FROM persona_selections WHERE context_id=?) ORDER BY id=? DESC LIMIT 1").bind(id,'lib_'+id,id,id).first();
-    if(!row)return '<p>This profile is unavailable.</p><a href="'+e(base)+'">All personas</a>';
-    const contexts=(await env.CO.prepare("SELECT context_id,context_title FROM persona_selections WHERE id=? AND context_id<>'' ORDER BY context_id").bind(row.id).all()).results;
-    const selectedId=url.searchParams.get('context');
-    const selected=selectedId?await env.CO.prepare('SELECT context_id,context_title,profile FROM persona_selections WHERE id=? AND context_id=?').bind(row.id,selectedId).first():null;
-    return detail(row,contexts,selected);
+export async function personaWorkbench(db, id, context, offset = 0) {
+  // Older Coevolent deployments have job snapshots only.
+  const editionsEnabled = await db.prepare("SELECT 1 FROM sqlite_master WHERE name='persona_bases'").first();
+  const prefix = editionsEnabled ? 'WITH ' : `WITH persona_selections AS (
+    SELECT NULL id,NULL context_id,NULL context_title,NULL name,NULL category,NULL description,
+           NULL location,NULL qualified,NULL words,NULL profile,NULL tags WHERE 0
+  ),persona_bases AS (SELECT * FROM persona_selections),`;
+  const identities = prefix + aliases;
+  if (!id) {
+    if (!Number.isSafeInteger(offset) || offset < 0) return Response.json({error:'Invalid offset'},{status:400});
+    const {results} = await db.prepare(identities + rows + ' ORDER BY people.id LIMIT 500 OFFSET ?').bind(offset).all();
+    return Response.json({personas:results, nextOffset:results.length === 500 ? offset+500 : null});
   }
-  const term = (url.searchParams.get('q') || '').trim();
-  const tag = url.searchParams.get('tag') || '';
-  const tags = (await env.CO.prepare('SELECT DISTINCT t.value tag FROM persona_bases p,json_each(p.tags) t ORDER BY tag').all()).results;
-  const rows = (await env.CO.prepare("SELECT id,name,description,category,location,qualified FROM persona_bases WHERE (?='' OR EXISTS (SELECT 1 FROM json_each(tags) WHERE value=?)) AND instr(lower(id||' '||name||' '||description||' '||location||' '||replace(category,'_',' ')),lower(?))>0 ORDER BY name COLLATE NOCASE,id")
-    .bind(tag,tag,term).all()).results;
-  return '<section class="admin-card"><form class="filterbar" method="get"><input type="hidden" name="product" value="coevolent"><input type="hidden" name="tab" value="personas"><label>Name, role or location<input name="q" value="'+e(term)+'"></label><label>Tag<span class="admin-select"><select name="tag"><option value="">All tags</option>'+tags.map(t=>'<option'+(tag===t.tag?' selected':'')+' value="'+e(t.tag)+'">'+e(label(t.tag))+'</option>').join('')+'</select></span></label><button class="submit">Find personas</button></form><p>'+rows.length+' matching profiles</p><div class="scroll-table"><table><thead><tr><th>Persona</th><th>Category and background</th><th>Location</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><a href="'+e(base+'&id='+encodeURIComponent(r.id))+'">'+e(r.name)+'</a><br><code>'+e(r.id)+'</code></td><td>'+e(label(r.category))+'<br>'+e(r.description)+(r.qualified?'':'<br>General profile needs more detail')+'</td><td>'+e(r.location||'—')+'</td></tr>').join('')+'</tbody></table></div></section>';
+  const person = await db.prepare(identities + rows + ` WHERE people.id=coalesce(
+    (SELECT id FROM people WHERE id=?1),(SELECT person FROM history WHERE id=?1),
+    (SELECT id FROM aliases WHERE alias=?1),(SELECT id FROM aliases WHERE alias='lib_'||?1))`).bind(id).first();
+  if (!person) return Response.json({error:'Persona unavailable'},{status:404});
+  const [base, editions, originals, reads] = await Promise.all([
+    editionsEnabled ? db.prepare('SELECT * FROM persona_bases WHERE id=?').bind(person.id).first() : null,
+    editionsEnabled ? db.prepare("SELECT context_id,context_title FROM persona_selections WHERE id=? AND context_id<>'' ORDER BY context_id").bind(person.id).all() : {results:[]},
+    db.prepare(identities + ` SELECT p.id,p.label,p.name,j.ref AS job_ref FROM history h JOIN personas p ON p.id=h.id LEFT JOIN jobs j ON j.id=p.job_id WHERE h.person=? ORDER BY p.id`).bind(person.id).all(),
+    db.prepare(identities + ` SELECT r.id,r.run_id,r.read_kind,r.stimulus,r.model,r.outcome,r.saved_at,s.title AS run_title FROM history h JOIN simulation_reads r ON r.persona_id=h.id LEFT JOIN simulation_runs s ON s.id=r.run_id WHERE h.person=? ORDER BY r.saved_at,r.id`).bind(person.id).all(),
+  ]);
+  const situations = [
+    ...editions.results.map(s=>({value:s.context_id,label:s.context_title})),
+    ...originals.results.map(s=>({value:'source:'+s.id,label:[s.job_ref,s.id,s.label].filter(Boolean).join(' · ')})),
+  ];
+  let content = base ? {...JSON.parse(base.profile),location:base.location,tags:JSON.parse(base.tags)} : {name:person.name,role:person.label};
+  if (!base && !context) {
+    const source = await db.prepare('SELECT content_json FROM personas WHERE id=?').bind(person.id).first();
+    const saved = JSON.parse(source.content_json);
+    // Only stable character fields carry over by default. The entire source
+    // profile remains available when its situation is explicitly selected.
+    for (const key of ['temperament','technical_comfort']) {
+      if (saved[key] != null) content[key] = saved[key];
+    }
+  }
+  let depth = null;
+  if (context) {
+    if (!situations.some(s=>s.value===context)) return Response.json({error:'Situation unavailable'},{status:404});
+    if (context.startsWith('source:')) {
+      const source = await db.prepare(`SELECT p.*,c.name AS client_name,j.ref AS job_ref FROM personas p LEFT JOIN clients c ON p.client_id=c.id LEFT JOIN jobs j ON j.id=p.job_id WHERE p.id=?`).bind(context.slice(7)).first();
+      const {content_json,depth_json,...fields} = source;
+      Object.assign(person,fields);
+      content = JSON.parse(content_json);
+      depth = JSON.parse(depth_json || 'null');
+    } else {
+      const edition = await db.prepare('SELECT profile FROM persona_selections WHERE id=? AND context_id=?').bind(person.id,context).first();
+      content = JSON.parse(edition.profile);
+    }
+  }
+  return Response.json({persona:person,content,depth,reads:reads.results,situations});
 }

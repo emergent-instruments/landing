@@ -5,6 +5,7 @@ import { AdminDashboard } from './src/react-app/pages/AdminDashboard';
 const root = document.getElementById('product-tool');
 function select(view, id) {
   const url = new URL(parent.location.href);
+  if (url.searchParams.get('id') !== id || url.searchParams.get('tab') !== view) url.searchParams.delete('context');
   url.searchParams.set('tab', view);
   if (id) url.searchParams.set('id', id);
   else url.searchParams.delete('id');
