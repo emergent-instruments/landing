@@ -46,6 +46,6 @@ const investors = {
   },
 };
 
-export function investorsView(url, db, accountId) {
-  return outreachRecords(url, db, accountId, investors);
+export function investorsView(url, db, accountId, prospects) {
+  return outreachRecords(url, db, accountId, investors, prospects);
 }

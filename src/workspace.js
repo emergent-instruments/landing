@@ -338,11 +338,11 @@ export async function workspace(request, env, user) {
   if (product === 'ei') {
     if (tab === 'simulation-keys') return section(product,tab,'Simulation API keys',await keyView(env,user));
     if (tab === 'investors')
-      return section(product, tab, 'Austin investor connections', await investorsView(url, env.EI_OUTREACH, user.accountId));
+      return section(product, tab, 'Austin investor connections', await investorsView(url, env.EI_OUTREACH, user.accountId, env.rrProspects));
     if (tab === 'admins') return section(product, tab, 'Workbench admins', agentSetup(url.origin) + (await adminsView(env.BJ, user, url)) + (env.oauth ? await env.oauth.connections(user) : ''));
     if (tab !== 'outreach') return null;
     return section(
-      product, tab, 'Outreach', await outreachView(url, env.EI_OUTREACH, user.accountId),
+      product, tab, 'Outreach', await outreachView(url, env.EI_OUTREACH, user.accountId, env.rrProspects),
     );
   }
   if (hasTool(product, tab))

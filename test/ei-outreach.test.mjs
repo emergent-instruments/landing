@@ -13,6 +13,7 @@ const sentMigration = await readFile(new URL('../migrations/ei-outreach/0002_sen
 
 const investorMigration = await readFile(new URL('../migrations/ei-outreach/0003_investors.sql', import.meta.url), 'utf8');
 const channelsMigration = await readFile(new URL('../migrations/ei-outreach/0004_channels.sql', import.meta.url), 'utf8');
+const guidanceMigration = await readFile(new URL('../migrations/ei-outreach/0005_guidance.sql', import.meta.url), 'utf8');
 
 function fixture() {
   const sqlite = new DatabaseSync(':memory:');
@@ -20,6 +21,7 @@ function fixture() {
   sqlite.exec(sentMigration);
   sqlite.exec(investorMigration);
   sqlite.exec(channelsMigration);
+  sqlite.exec(guidanceMigration);
   const insert = sqlite.prepare('INSERT INTO ei_outreach_contact VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
   for (let rank = 1; rank <= 21; rank++) {
     const name = 'Contact ' + String(rank).padStart(2, '0');
@@ -52,9 +54,18 @@ function fixture() {
   saveChannels.run('another', 'outreach', '1', JSON.stringify([
     { label: 'Email', kind: 'email', target: 'another@example.com' },
   ]));
+  sqlite.prepare('INSERT INTO ei_outreach_guidance VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
+    'owner', 'outreach', '1', 'After they reply', 'Example playbook',
+    'https://runreadyroom.com/room/example', 'Share as follow-up', 'Use the same thread',
+  );
+  sqlite.exec("INSERT INTO workbench_outreach_sent(product,owner,prospect) VALUES ('ready-room','','Contact 01')");
   let dbReads = 0;
   const env = {
     SITE_HOST: new URL(origin).hostname,
+    rrProspects: [
+      { key: 'Contact 01', list: 'austin-top-100.csv' },
+      { key: 'Contact 02', list: 'austin-ruled-out.csv' },
+    ],
     APP: { fetch: async (request) => {
       const cookie = request.headers.get('Cookie');
       if (cookie === 'ei_session=owner') return Response.json({ isOperator: true, accountId: 'owner' });
@@ -63,7 +74,7 @@ function fixture() {
     } },
     EI_OUTREACH: {
       prepare(sql) {
-        return { bind: (...params) => ({ sql, params, first:()=>sqlite.prepare(sql).get(...params),run:()=>sqlite.prepare(sql).run(...params) }) };
+        return { bind: (...params) => ({ sql, params, first:()=>sqlite.prepare(sql).get(...params),run:()=>sqlite.prepare(sql).run(...params),all:()=>({results:sqlite.prepare(sql).all(...params)}) }) };
       },
       async batch(queries) {
         dbReads++;
@@ -124,6 +135,21 @@ test('Ei outreach searches, filters, sorts and generates the next page with the 
   assert.doesNotMatch(second, /Contact 04|data-next-page/);
   assert.match(await (await visit('&area=missing')).text(), /No contacts match these filters/);
   assert.equal((await visit('&sort=rank%3Bdrop%20table')).status, 200);
+});
+
+test('Ready Room playbook guidance filters both tabs and overlap holds the separate draft', async () => {
+  const { visit } = fixture();
+  const detail = await (await visit('&id=1&playbook=After+they+reply&q=Example+playbook&sort=playbook')).text();
+  assert.match(detail, /1 contact</);
+  assert.match(detail, /Ready Room first/);
+  assert.match(detail, /Ready Room outreach is marked sent/);
+  assert.match(detail, /https:\/\/runreadyroom.com\/room\/example/);
+  assert.doesNotMatch(detail, /data-copy-draft/);
+  const ruledOut = await (await visit('&id=2&playbook=Unreviewed&q=Contact+02')).text();
+  assert.doesNotMatch(ruledOut, /Ready Room first/);
+  assert.match(ruledOut, /data-copy-draft/);
+  const investor = await (await visit('&playbook=After+they+reply', 'owner', 'GET', 'investors')).text();
+  assert.match(investor, /No investors match these filters/);
 });
 
 test('Ei outreach detail script matches its content policy and integrity attribute', async () => {
