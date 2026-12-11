@@ -1,3 +1,4 @@
+import { adminsView } from './workbench-admins.js';
 import { hasTool, toolFrame } from './product-tools.js';
 import { dashboard, layout, escape as e } from './dashboard.js';
 import { loadMetrics } from './metrics.js';
@@ -31,7 +32,7 @@ function workbench(product, tab, content) {
     [item('/admin', 'All products', !product), ...links].join('') +
     '</nav>';
   if (!product) return top + content;
-  const views = product === 'ei' ? [['outreach', 'Outreach']] : [
+  const views = product === 'ei' ? [['outreach', 'Outreach'], ['admins', 'Admins']] : [
     ['overview', 'Overview'],
     ['users', 'Users'],
     ['outreach', 'Outreach'],
@@ -278,7 +279,7 @@ async function records(product, tab, env, url) {
     rows.map((r) => [
       '<a href="' +
         urlFor({ id: r.id }) +
-        '#detail">' +
+        '#detail" data-open-detail>' +
         e(r.name || 'Unnamed') +
         '</a>',
       e((staticList ? r.channel : r.email) || '—'),
@@ -321,6 +322,7 @@ export async function workspace(request, env, user) {
     );
   if (!products.has(product)) return null;
   if (product === 'ei') {
+    if (tab === 'admins') return section(product, tab, 'Workbench admins', await adminsView(env.BJ, user, url));
     if (tab !== 'outreach') return null;
     return section(
       product, tab, 'Outreach', await outreachView(url, env.EI_OUTREACH, user.accountId),

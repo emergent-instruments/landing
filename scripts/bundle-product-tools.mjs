@@ -120,6 +120,19 @@ for (const [name, root] of [
               if (start < 0 || end < 0)
                 throw Error('Unrecognized Coevolent workbench shell');
               source = source.slice(0, start) + source.slice(end + 8);
+              source = source
+                .replace(
+                  '<div key={run.id} className="row-between">',
+                  '<div key={run.id} className="row-between" data-detail-row>',
+                )
+                .replace(
+                  'onClick={() => nav.openRun(run.id)}',
+                  'data-open-detail onClick={() => nav.openRun(run.id)}',
+                )
+                .replace(
+                  'onClick={() => goToJob(job, "runs")}',
+                  'data-open-detail onClick={() => goToJob(job, "runs")}',
+                );
               // The shared workbench authenticates with the Ei operator session.
               source = source.replace(
                 /<span className=\{`pill \$\{me\?\.config\.accessConfigured[\s\S]+?<\/span>/,

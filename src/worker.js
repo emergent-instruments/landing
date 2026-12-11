@@ -18,6 +18,7 @@ const ADMIN_PATHS = new Set([
   '/admin/code',
   '/admin/verify',
   '/admin/logout',
+  '/admin/access',
 ]);
 const OWN = new Set([
   '/',

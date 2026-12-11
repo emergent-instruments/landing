@@ -97,7 +97,7 @@ export async function outreachView(url, db, accountId) {
   }).join('');
   const rows = list.results.map((contact) => `<tr>
     <td>${contact.rank}</td>
-    <td><a href="${e(href({ id: contact.id }))}#outreach-panel" data-outreach-contact="${e(contact.id)}"${selected?.results[0]?.id === contact.id ? ' aria-current="true"' : ''}>${e(contact.name)}</a></td>
+    <td><a href="${e(href({ id: contact.id }))}#outreach-panel" data-open-detail data-outreach-contact="${e(contact.id)}"${selected?.results[0]?.id === contact.id ? ' aria-current="true"' : ''}>${e(contact.name)}</a></td>
     <td>${e(contact.area)}</td><td>${e(contact.relationship)}</td><td>${e(contact.status)}</td>
   </tr>`).join('');
   const pager = `<nav class="pager" aria-label="Outreach pages">

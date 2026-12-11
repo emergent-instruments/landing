@@ -1,9 +1,11 @@
 import {
   outreachScriptIntegrity,
+  rowsScriptIntegrity,
   scrollScriptIntegrity,
   widthScriptIntegrity,
 } from './admin-brand.js';
 import { productTool, hasTool } from './product-tools.js';
+import { changeAdmin } from './workbench-admins.js';
 import { workspace } from './workspace.js';
 import { readyRoomAction } from './rr-operator.js';
 import { layout, signIn } from './dashboard.js';
@@ -22,7 +24,7 @@ const privateHeaders = {
     "' '" +
     scrollScriptIntegrity +
     "' '" +
-    outreachScriptIntegrity +
+    rowsScriptIntegrity + "' '" + outreachScriptIntegrity +
     "'",
 };
 function page(html, status = 200, extra = {}) {
@@ -120,7 +122,8 @@ export async function admin(request, env) {
         return await login(request, env, pathname);
     }
     const research = pathname.startsWith('/admin/research/');
-    const action = pathname === '/admin/ready-room-action';
+    const access = pathname === '/admin/access';
+    const action = access || pathname === '/admin/ready-room-action';
     const tool = pathname.startsWith('/admin/tools/');
     if (
       !tool &&
@@ -152,6 +155,7 @@ export async function admin(request, env) {
         401,
       );
     if (tool) return await productTool(request, env, user, token);
+    if (access) return await changeAdmin(request, env.BJ, user, page);
     if (action) return await readyRoomAction(request, env, user, page);
     if (research) {
       const name = pathname.slice('/admin/research/'.length);

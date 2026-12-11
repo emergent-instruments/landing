@@ -16,6 +16,8 @@ export const workbenchTypography = `
   --ei-code: 400 .8125rem/1.5 ui-monospace, monospace;
   font-size:100% !important;
 }
+tr:has([data-open-detail]), [data-detail-row] {cursor:pointer}
+tr:has([data-open-detail]):hover, [data-detail-row]:hover {background-color:color-mix(in srgb,currentColor 5%,transparent)}
 body {--ei-type:var(--ei-body)}
 :where(button, input, select, textarea, option) {--ei-type:var(--ei-body)}
 :where(button, summary, th, b, strong, em, i, figcaption, h3, h4, h5, h6,

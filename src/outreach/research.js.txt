@@ -77,7 +77,7 @@
     return PARTS.map(function (p) { return '<i style="width:' + Number(r[p[0]]) + '%" title="' + esc(p[1]) + ' ' + esc(r[p[0]]) + ' of ' + p[2] + '"></i>'; }).join('');
   }
   function bizRow(r, i) {
-    return '<tr><td>' + esc(r.rank) + '</td><td><button type="button" class="biz" data-i="' + i + '" aria-haspopup="dialog">' +
+    return '<tr><td>' + esc(r.rank) + '</td><td><button type="button" class="biz" data-open-detail data-i="' + i + '" aria-haspopup="dialog">' +
       esc(r.name) + '</button><span class="seg">' + esc(r.segment) + '</span></td><td>' + esc(r.primary_room || '—') +
       '</td><td>' + esc(r.total) + '</td><td>' + (outreach[r.name]?.prepared_pitch ? 'Pitch prepared' : outreach[r.name] ? 'Options drafted' : 'Research') + '</td></tr>';
 

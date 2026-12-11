@@ -74,7 +74,7 @@ export async function productTool(request, env, user, token) {
       '/asset/client.css"><style>' +
       theme +
       workbenchTypography +
-      '</style></head><body><div id="product-tool" data-view="' +
+      '</style><script defer src="/_site/admin-rows.js"></script></head><body><div id="product-tool" data-view="' +
       name +
       '"></div><script defer src="' +
       prefix +

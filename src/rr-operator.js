@@ -255,7 +255,7 @@ export async function readyRoomView(request, env, user, tab) {
       people.map((r) => [
         '<a href="' +
           target({ ...params, id: r.accountId }) +
-          '#detail">' +
+          '#detail" data-open-detail>' +
           e(r.name || r.email || 'Unnamed account') +
           '</a>',
         e(r.access),

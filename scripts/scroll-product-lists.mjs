@@ -22,6 +22,13 @@ export function scrollProductLists(source, path, root) {
   const names = lists[basename(path)];
   if (!names) return source;
   const ts = createRequire(resolve(root, 'package.json'))('typescript');
+  // Leave only the status control interactive inside its cell. Clicking the
+  // surrounding padding should still open the run.
+  if (basename(path) === 'RunsView.tsx')
+    source = source.replace(
+      '<td onClick={(e) => e.stopPropagation()}>',
+      '<td onClick={(e) => {if(e.target !== e.currentTarget && e.target.closest("button,input,select,[role=option],[role=listbox]")) e.stopPropagation()}}>',
+    );
   source = source
     .replace('feedList.slice(0, feedLimit).map', 'feedList.map')
     .replace(/\{feedRest > 0 && \([\s\S]*?<\/div>\s*\)\}/, '')
