@@ -1,3 +1,4 @@
+import { brandHead } from './admin-brand.js';
 import { escape as e } from './dashboard.js';
 
 export const coViews = [
@@ -63,7 +64,9 @@ export async function productTool(request, env, user, token) {
   const prefix = '/admin/tools/' + product;
   if (kind === 'view' && request.method === 'GET' && hasTool(product, name)) {
     const html =
-      '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+      '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      brandHead +
+      '<title>' +
       e(product + ' ' + name) +
       '</title><link rel="stylesheet" href="' +
       prefix +

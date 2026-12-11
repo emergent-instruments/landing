@@ -1,3 +1,4 @@
+import { widthScriptIntegrity } from './admin-brand.js';
 import { productTool, hasTool } from './product-tools.js';
 import { workspace } from './workspace.js';
 import { readyRoomAction } from './rr-operator.js';
@@ -12,7 +13,9 @@ const privateHeaders = {
   // Same-origin form navigations need their Origin header for the POST check.
   'Referrer-Policy': 'same-origin',
   'Content-Security-Policy':
-    "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; script-src '" +
+    widthScriptIntegrity +
+    "'",
 };
 function page(html, status = 200, extra = {}) {
   return new Response(html, {
@@ -182,7 +185,9 @@ export async function admin(request, env) {
         ? {
             'Content-Security-Policy':
               privateHeaders['Content-Security-Policy'] +
-              "; script-src 'self'; img-src 'self'; connect-src 'self'",
+              ' ' +
+              origin +
+              "/admin/research/research.js; connect-src 'self'",
           }
         : {},
     );
