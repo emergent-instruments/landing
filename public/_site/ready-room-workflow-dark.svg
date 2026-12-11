@@ -1,89 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 6 520 534">
-  <!-- The calm app window and its wordless flowchart, on one system. Two columns (x 120, 340) mirror the window
-       centre (230); rows sit 28 apart; radii 6 / 12 / pill; connectors 2.5,
-       outlined nodes 2, card edges 1. -->
-  <defs>
-    <pattern id="d2dots" width="20" height="20" patternUnits="userSpaceOnUse" y="10">
-      <circle cx="10" cy="10" r="1.2" fill="#edf1f5" fill-opacity=".1"/>
-    </pattern>
-    <clipPath id="d2canvas"><path d="M0 52H460V446A24 24 0 0 1 436 470H24A24 24 0 0 1 0 446Z"/></clipPath>
-    <linearGradient id="d2cool" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#304760"/>
-      <stop offset="1" stop-color="#253c56"/>
-    </linearGradient>
-    <filter id="d2win" filterUnits="userSpaceOnUse" x="-50" y="-36" width="560" height="590">
-      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#05090f" flood-opacity=".16"/>
-      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#05090f" flood-opacity=".08"/>
-    </filter>
-    <filter id="d2card" filterUnits="userSpaceOnUse" x="-50" y="-36" width="560" height="590">
-      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#05090f" flood-opacity=".1"/>
-    </filter>
-    <filter id="d2pop" filterUnits="userSpaceOnUse" x="-50" y="-36" width="560" height="590">
-      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#ffac70" flood-opacity=".2"/>
-    </filter>
-    <!-- arrowheads: tip sits 2 past the line end, so round caps stay hidden -->
-    <marker id="d2ak" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1 1.5L9 5L1 8.5Z" fill="#a6b3c2" stroke="#a6b3c2" stroke-linejoin="round"/>
-    </marker>
-    <marker id="d2ao" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1 1.5L9 5L1 8.5Z" fill="#f19b5d" stroke="#f19b5d" stroke-linejoin="round"/>
-    </marker>
-  </defs>
-
-  <g transform="translate(50 36)">
-    <!-- window -->
-    <rect width="460" height="470" rx="24" fill="#344151" filter="url(#d2win)"/>
-    <g clip-path="url(#d2canvas)">
-      <rect y="52" width="460" height="418" fill="#202935"/>
-      <rect y="52" width="460" height="418" fill="url(#d2dots)"/>
-    </g>
-    <path d="M0 52H460" stroke="#edf1f5" stroke-opacity=".07"/>
-    <rect x=".5" y=".5" width="459" height="469" rx="23.5" fill="none" stroke="#edf1f5" stroke-opacity=".07"/>
-    <circle cx="28" cy="26" r="6" fill="#efac7f"/>
-    <circle cx="48" cy="26" r="6" fill="#758290"/>
-    <circle cx="68" cy="26" r="6" fill="#758290"/>
-    <rect x="180" y="21" width="100" height="10" rx="5" fill="#edf1f5" fill-opacity=".1"/>
-
-    <!-- connectors: 28 gaps, elbows r16 -->
-    <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M120 118V142" stroke="#a6b3c2" marker-end="url(#d2ak)"/>
-      <path d="M120 202V226" stroke="#a6b3c2" marker-end="url(#d2ak)"/>
-      <path d="M120 294V318" stroke="#a6b3c2" marker-end="url(#d2ak)"/>
-      <path d="M120 378V406Q120 422 136 422H172" stroke="#a6b3c2" marker-end="url(#d2ak)"/>
-      <path d="M160 262H264" stroke="#f19b5d" marker-end="url(#d2ao)"/>
-      <path d="M340 298V406Q340 422 324 422H288" stroke="#f19b5d" marker-end="url(#d2ao)"/>
-    </g>
-
-    <!-- start: outlined pill, play + label -->
-    <rect x="66" y="82" width="108" height="36" rx="18" fill="#344151" stroke="#edf1f5" stroke-width="2"/>
-    <path d="M92 94.5L101.5 100L92 105.5Z" fill="#edf1f5" stroke="#edf1f5" stroke-width="2" stroke-linejoin="round"/>
-    <rect x="110" y="96" width="40" height="8" rx="4" fill="#edf1f5" fill-opacity=".25"/>
-
-    <!-- step -->
-    <rect x="48" y="146" width="144" height="56" rx="12" fill="#344151" stroke="#edf1f5" stroke-opacity=".1" filter="url(#d2card)"/>
-    <rect x="64" y="162" width="24" height="24" rx="6" fill="#edf1f5" fill-opacity=".09"/>
-    <rect x="100" y="162" width="76" height="8" rx="4" fill="#edf1f5" fill-opacity=".45"/>
-    <rect x="100" y="178" width="48" height="8" rx="4" fill="#edf1f5" fill-opacity=".18"/>
-
-    <!-- fork: a true diamond (80 x 64) with softened corners -->
-    <path d="M123.9 233.1L156.1 258.9Q160 262 156.1 265.1L123.9 290.9Q120 294 116.1 290.9L83.9 265.1Q80 262 83.9 258.9L116.1 233.1Q120 230 123.9 233.1Z" fill="#344151" stroke="#edf1f5" stroke-opacity=".6" stroke-width="2" filter="url(#d2card)"/>
-
-    <!-- the AI's step -->
-    <rect x="48" y="322" width="144" height="56" rx="12" fill="url(#d2cool)" stroke="#9dc9f9" stroke-opacity=".25" filter="url(#d2card)"/>
-    <path d="M76 338l3.6 8.4 8.4 3.6-8.4 3.6-3.6 8.4-3.6-8.4-8.4-3.6 8.4-3.6z" fill="#9dc9f9"/>
-    <rect x="100" y="338" width="76" height="8" rx="4" fill="#9dc9f9" fill-opacity=".55"/>
-    <rect x="100" y="354" width="48" height="8" rx="4" fill="#9dc9f9" fill-opacity=".25"/>
-
-    <!-- waits for your OK: the focal card, a pause disc and one label -->
-    <rect x="268" y="226" width="144" height="72" rx="12" fill="#48352c" stroke="#f19b5d" stroke-width="2" filter="url(#d2pop)"/>
-    <circle cx="304" cy="262" r="18" fill="#ffac70"/>
-    <rect x="296.5" y="253" width="5" height="18" rx="2.5" fill="#344151"/>
-    <rect x="306.5" y="253" width="5" height="18" rx="2.5" fill="#344151"/>
-    <rect x="336" y="258" width="56" height="8" rx="4" fill="#ffac70" fill-opacity=".5"/>
-
-    <!-- end: filled pill mirroring start, check + label -->
-    <rect x="176" y="404" width="108" height="36" rx="18" fill="#edf1f5"/>
-    <path d="M201 422l4 4 8-8" fill="none" stroke="#344151" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="220" y="418" width="40" height="8" rx="4" fill="#344151" fill-opacity=".35"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -45 448 297"><style>
+svg { background: #303030; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.title { fill: #a29b96; font-size: 9.5px; }
+.edge { fill: none; stroke: #a6b3c2; stroke-width: 1.4; }
+.arrow { fill: #a6b3c2; }
+.box { stroke-width: 1.5; }
+.n-text { fill: #edeae7; font-size: 14px; font-weight: 500; }
+.n-sub { fill: #dad8d6; font-size: 9.5px; text-transform: uppercase; }
+.e-label { fill: #a6b3c2; font-size: 9.5px; }
+.k-step .box { fill: #383f4b; stroke: #a6b3c2; }
+.k-agent .box { fill: #2d3b4d; stroke: #9dc9f9; }
+.k-agent .n-sub { fill: #9dc9f9; }
+.k-wait .box { fill: #48352c; stroke: #f19b5d; }
+.k-wait .n-sub { fill: #f6b98d; }
+</style>
+<!-- Shared example window: 412 x 261 at (-2, -28), 28px title bar, 12px dot canvas. Same in all four examples. -->
+<defs>
+  <pattern id="canvas-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+    <circle cx="6" cy="6" r="0.85" fill="#bdb4ac" opacity=".2"/>
+  </pattern>
+  <clipPath id="window"><rect x="-2" y="-28" width="412" height="261" rx="13"/></clipPath>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<g aria-hidden="true" clip-path="url(#window)">
+  <rect x="-2" y="-28" width="412" height="261" fill="#292829"/>
+  <rect x="-2" width="412" height="233" fill="url(#canvas-dots)"/>
+  <rect x="-2" y="-28" width="412" height="28" fill="#413e3d"/>
+  <path d="M-2 0H410" stroke="#595452"/>
+  <circle cx="12" cy="-14" r="3" fill="#e6af8b"/>
+  <circle cx="22" cy="-14" r="3" fill="#847c78"/>
+  <circle cx="32" cy="-14" r="3" fill="#847c78"/>
+  <text class="title" x="204" y="-10.5" text-anchor="middle">Freight invoices</text>
+</g>
+<rect aria-hidden="true" x="-2" y="-28" width="412" height="261" rx="13" fill="none" stroke="#56514e"/>
+<!-- An invoice is checked against the limit: the agent pays it, or it waits for the owner's OK (the key moment). -->
+<path class="edge" d="M204,68 Q204,80 204,86 L204,92" marker-end="url(#arrow)"/>
+<path class="edge" d="M140,140 Q108,152 108,158 L108,164" marker-end="url(#arrow)"/>
+<path class="edge" d="M268,140 Q300,152 300,158 L300,164" marker-end="url(#arrow)"/>
+<text class="e-label" x="122" y="155">yes</text>
+<text class="e-label" x="286" y="155" text-anchor="end">no</text>
+<g class="k-step" transform="translate(204,44)"><rect class="box" x="-88" y="-24" width="176" height="48" rx="10"/><text class="n-sub" text-anchor="middle" y="-10">trigger</text><text class="n-text" text-anchor="middle" y="8">Invoice arrives</text></g>
+<g class="k-step" transform="translate(204,116)"><rect class="box" x="-105" y="-24" width="210" height="48" rx="10"/><text class="n-sub" text-anchor="middle" y="-10">check</text><text class="n-text" text-anchor="middle" y="8">Within the limit?</text></g>
+<g class="k-agent" transform="translate(108,188)"><rect class="box" x="-88" y="-24" width="176" height="48" rx="10"/><text class="n-sub" text-anchor="middle" y="-10">agent</text><text class="n-text" text-anchor="middle" y="8">Pays the invoice</text></g>
+<g class="k-wait" transform="translate(300,188)"><rect class="box" x="-88" y="-24" width="176" height="48" rx="10"/><text class="n-sub" text-anchor="middle" y="-10">approval</text><text class="n-text" text-anchor="middle" y="8">Waits for your OK</text></g>
 </svg>

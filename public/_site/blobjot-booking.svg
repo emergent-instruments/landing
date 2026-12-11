@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -45 448 297" role="group" aria-label="Dog-walking app booking rules"><style>
-svg { background: #303030; font-family: system-ui, sans-serif; }
+svg { background: #303030; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.title { fill: #a29b96; font-size: 9.5px; }
 .mv-edge { fill: none; stroke: #abacad; stroke-width: 1.4; }
 .mv-arrow { fill: #abacad; }
 .mv-box { stroke-width: 1.5; }
@@ -24,7 +25,7 @@ svg { background: #303030; font-family: system-ui, sans-serif; }
   <circle cx="12" cy="-14" r="3" fill="#e6af8b"/>
   <circle cx="22" cy="-14" r="3" fill="#847c78"/>
   <circle cx="32" cy="-14" r="3" fill="#847c78"/>
-  <rect x="182" y="-16.5" width="44" height="5" rx="2.5" fill="#655e5b"/>
+  <text class="title" x="204" y="-10.5" text-anchor="middle">Booking rules</text>
 </g>
 <rect aria-hidden="true" x="-2" y="-28" width="412" height="261" rx="13" fill="none" stroke="#56514e"/>
 <g><path class="mv-edge" data-from="form" data-to="save" d="M204,68 Q204,80 204,86 L204,92" marker-end="url(#mv-a_R_0_)"></path></g><g><path class="mv-edge" data-from="save" data-to="requested" d="M140,140 Q108,152 108,158 L108,164" marker-end="url(#mv-a_R_0_)"></path></g><g><path class="mv-edge" data-from="save" data-to="error" d="M268,140 Q300,152 300,158 L300,164" marker-end="url(#mv-a_R_0_)"></path></g><g class="mv-node k-screen" transform="translate(204,44)" data-node="form" data-kind="screen" role="img" aria-label="screen Booking form"><rect class="mv-box" x="-88" y="-24" width="176" height="48" rx="10"></rect><g class="mv-n-sub-g"><title>screen</title><text class="mv-n-sub" text-anchor="middle" x="0" y="-10">screen</text></g><text class="mv-n-text" text-anchor="middle" y="8">Booking form</text></g><g class="mv-node k-sequence" transform="translate(204,116)" data-node="save" data-kind="sequence" role="img" aria-label="sequence Save a booking"><rect class="mv-box" x="-105" y="-24" width="210" height="48" rx="10"></rect><rect class="mv-seq-accent" x="-102" y="-21" width="204" height="42" rx="7.5"></rect><g class="mv-seq-glyph" transform="translate(-95,-15)" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="8"></line><line x1="5" y1="0" x2="5" y2="8"></line><line x1="10" y1="0" x2="10" y2="8"></line><path d="M0,2.5 H5 M5,5.5 H10"></path></g><g class="mv-n-sub-g"><title>sequence</title><text class="mv-n-sub" text-anchor="middle" x="6" y="-10">sequence</text></g><text class="mv-n-text" text-anchor="middle" y="8">Save a booking</text></g><g class="mv-node k-screen" transform="translate(108,188)" data-node="requested" data-kind="screen" role="img" aria-label="screen Walk requested"><rect class="mv-box" x="-88" y="-24" width="176" height="48" rx="10"></rect><g class="mv-n-sub-g"><title>screen</title><text class="mv-n-sub" text-anchor="middle" x="0" y="-10">screen</text></g><text class="mv-n-text" text-anchor="middle" y="8">Walk requested</text></g><g class="mv-node k-error" transform="translate(300,188)" data-node="error" data-kind="error" role="img" aria-label="error Too soon to book"><rect class="mv-box" x="-88" y="-24" width="176" height="48" rx="10"></rect><g class="mv-n-sub-g"><title>error</title><text class="mv-n-sub" text-anchor="middle" x="0" y="-10">error</text></g><text class="mv-n-text" text-anchor="middle" y="8">Too soon to book</text></g></svg>

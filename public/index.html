@@ -114,7 +114,7 @@
   --panel-edge: transparent;
   --radius: 16px;
   --wrap: 1160px;
-  /* One height for the two diagrams; on phones the specimen panels use it too */
+  /* One height for every product example window */
   --plate: clamp(220px, 23vw, 275px);
   /* Type scale. Display (h1) and Section keep their own sizes; Label and Eyebrow are Inter caps. */
   --t-title: clamp(18px, 1.6vw, 22px); /* "If you" lines, card headlines, the Why statement */
@@ -158,7 +158,7 @@ a { color: inherit; }
 .caps { font-family: Inter, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
 /* Even line lengths, so no word is left alone on its own line */
 h1, .who, .headline, .section-title, .why blockquote { text-wrap: balance; }
-.lede, .what .desc, .logic-preview figcaption, .readout, .card-foot > span { text-wrap: pretty; }
+.lede, .what .desc, .logic-preview figcaption, .card-foot > span, .card .for { text-wrap: pretty; }
 
 /* ---------- Header ---------- */
 .top { border-bottom: 1px solid var(--line); }
@@ -250,29 +250,17 @@ h1 em { font-style: normal; color: var(--accent); }
   .card-foot { margin-top: auto; }
   /* Two-line headlines everywhere, so the plates start on one line across the row */
   .headline { min-height: 2lh; }
-  /* The two specimen panels share a row: both take the height of the one with more content */
-  .specimen { flex: 1 0 auto; }
 }
 /* Where some card subtitles and footers wrap and others don't, all of them take two lines */
 @media (min-width: 681px) and (max-width: 1099px) {
   .card .for, .card-foot > span { min-height: 2lh; }
 }
 
-/* Specimens: one real example per product, laid out on a grid so no arrow points at nothing */
-.specimen { container-type: inline-size; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; font-size: var(--t-small); line-height: 1.4; display: flex; flex-direction: column; justify-content: center; }
-.specimen .cap { margin: 0 0 12px; color: var(--ink-2); }
+/* Examples: every product shows a window of its real surface, drawn on one shared frame
+   (same window size, title bar, dotted canvas and text sizes), each on a plate of the same height. */
 .logic-preview { margin: 0; }
-/* One frame for both diagrams. Each SVG leaves the same margin around its app window, so the windows match in size. */
 .logic-preview img { display: block; width: 100%; height: var(--plate); object-fit: contain; border-radius: 10px; background: var(--ryugu); }
 .logic-preview figcaption { color: var(--ink-2); font-size: var(--t-small); line-height: 1.4; margin-top: 8px; }
-.dots { display: grid; grid-template-columns: repeat(24, 1fr); gap: 5px; max-width: 330px; }
-.dots i { aspect-ratio: 1; border-radius: 50%; background: var(--ink-2); opacity: 0.25; }
-.dots i.s { background: var(--accent); opacity: 1; box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 2.5px var(--accent); }
-.readout { margin: 12px 0 0; color: var(--ink-2); }
-.appraise { display: grid; grid-template-columns: auto auto; gap: 5px 14px; justify-content: start; margin: 0; }
-.appraise dt { color: var(--ink); }
-.appraise dd { margin: 0; color: var(--ink-2); display: flex; gap: 10px; }
-.appraise dd::before { content: "→"; flex: none; }
 code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; background: var(--bg); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; color: var(--ink); white-space: nowrap; }
 .start code { background: var(--panel-2); border-color: var(--panel-line); color: var(--panel-ink); display: inline-block; margin-top: 3px; }
 
@@ -310,16 +298,6 @@ footer a:hover { color: var(--ink); }
 /* ---------- Up to 680: the stacked selector, one-column cards ---------- */
 @media (max-width: 680px) {
   :root { --plate: 230px; }
-  .specimen { min-height: var(--plate); }
-}
-/* Small phones: Kernle's list wraps to two lines per row, so the plates grow with it */
-@media (max-width: 374px) {
-  :root { --plate: 252px; }
-}
-@media (max-width: 343px) {
-  :root { --plate: 292px; }
-}
-@media (max-width: 680px) {
   .route { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .route .who { grid-column: 1; grid-row: 1; }
   .route .what { grid-column: 1; grid-row: 2; }
@@ -455,7 +433,7 @@ footer a:hover { color: var(--ink); }
             <div class="card-body">
               <p class="headline">See where each job stands and what needs your call.</p>
               <figure class="logic-preview ready">
-                <img src="/_site/ready-room-workflow-dark.svg" alt="Ready Room’s illustrated workflow map with connected steps and decision branches." />
+                <img src="/_site/ready-room-workflow-dark.svg" alt="Ready Room workflow map: an invoice arrives and is checked against the limit. If it is within the limit, the agent pays it; if not, it waits for your OK." />
                 <figcaption>Freight invoices within the limit go to payment. Over-limit invoices wait for approval.</figcaption>
               </figure>
               <div class="card-foot">
@@ -498,11 +476,10 @@ footer a:hover { color: var(--ink); }
             </summary>
             <div class="card-body">
               <p class="headline">See where buyers interpret your site differently.</p>
-              <div class="specimen" role="img" aria-label="Example from Coevolent: a grid of simulated readers. Sixteen of them, marked with a ring, read one line differently.">
-                <p class="cap caps">Where readings split</p>
-                <div class="dots" aria-hidden="true" id="dots"></div>
-                <p class="readout">Each ringed reader took a line differently. You get a written readout of which lines, and why.</p>
-              </div>
+              <figure class="logic-preview">
+                <img src="/_site/coevolent-reactions.svg" alt="A Coevolent report card: three simulated buyers on a catering order page. On the first draft Dana, an office manager, asks first; Luis, an event planner, waits; Grace, a finance lead, leaves. On the second draft Dana and Luis order and Grace asks first, so 2 of 3 are ready to order, up from 0." />
+                <figcaption>Three simulated buyers read a catering order page, then a second draft.</figcaption>
+              </figure>
               <div class="card-foot">
                 <span>Fixed fee from $450, back in 2–4 working days.</span>
                 <a href="https://coevolent.com/">coevolent.com</a>
@@ -521,15 +498,10 @@ footer a:hover { color: var(--ink); }
             </summary>
             <div class="card-body">
               <p class="headline">Keep what your agent learns between sessions.</p>
-              <div class="specimen">
-                <p class="cap caps">How Kernle stores experiences</p>
-                <dl class="appraise">
-                  <dt>Alarm</dt><dd>Guardrail, checked before risky actions</dd>
-                  <dt>Correction</dt><dd>Preference, or a guardrail</dd>
-                  <dt>Relief</dt><dd>Playbook for a repeatable task</dd>
-                  <dt>Surprise</dt><dd>Revises the belief it contradicted</dd>
-                </dl>
-              </div>
+              <figure class="logic-preview">
+                <img src="/_site/kernle-log.svg" alt="Kernle's memory log in a terminal after one night's run: a guardrail to ask before force-pushing, filed from alarm; a preference to use pnpm, from a correction; a release playbook, from relief; and an updated belief about an API, from surprise." />
+                <figcaption>One night's memory log: what Kernle kept, and the emotion behind each memory.</figcaption>
+              </figure>
               <div class="card-foot">
                 <span>Your agent controls its own memory. <code>pip install kernle</code></span>
                 <a href="https://github.com/emergent-instruments/kernle">Kernle on GitHub</a>
@@ -567,16 +539,6 @@ footer a:hover { color: var(--ink); }
 </footer>
 
 <script>
-  // Coevolent example: a fixed pattern of readers, a few of whom read a line differently.
-  (function () {
-    var el = document.getElementById("dots");
-    if (!el) return;
-    var split = [5, 11, 30, 41, 52, 58, 77, 83, 99, 106, 117, 130, 138, 153, 166, 171];
-    var html = "";
-    for (var i = 0; i < 168; i++) html += split.indexOf(i) > -1 ? '<i class="s"></i>' : "<i></i>";
-    el.innerHTML = html;
-  })();
-
   // The examples are open on wide screens and fold to one line each on phones.
   // Without script they stay open everywhere.
   (function () {
