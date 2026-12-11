@@ -45,3 +45,20 @@ uses the outreach workbench and private D1 binding. Investor records and sent
 flags are scoped to their operator account. Connection notes distinguish
 LinkedIn degree from a potential introduction. Published check figures retain
 their attribution to an investor, fund, accelerator, or angel network.
+
+### Admin agents over MCP
+
+Add `https://emergentinstruments.com/mcp/workbench` to a remote MCP client using Streamable HTTP and OAuth. Staging uses `https://site-staging.emergentinstruments.com/mcp/workbench`. Connect, sign in with the admin email code, choose a product on the consent screen, and select **Allow access**. Each connection acts for the signing admin and one product. Create a separate connection to authorize another product. Under **Ei → Admins → Agent connections**, each admin can review and revoke their connections.
+
+The server advertises the tools for the selected product through `tools/list`.
+
+| Product | Agent operations |
+| --- | --- |
+| Ei | List, create and edit the signing admin’s outreach contacts, including drafts, list and edit investor outreach drafts and notes, and set or clear sent status |
+| Ready Room | List campaign prospects, update sent status, inspect releases and record onboarding check results |
+| Blobjot | List outreach prospects and update sent status |
+| Coevolent | List outreach messages, record delivery or engagement activity, and list or edit inquiries and simulation run records |
+
+Contact edits accept the stable record ID and a partial fields object. For example, call `edit_contact` with `{"id":"<contact id>","fields":{"proposed_message":"Updated draft"}}`. Use `list_contacts` to find the ID. Status tools record changes in the workbench. Sending outreach and granting admin access are separate human actions.
+
+The workbench uses its own OAuth issuer and KV namespace per environment. The MCP challenge supplies resource metadata and the authorization server supports dynamic client registration, client ID metadata documents, PKCE and refresh tokens. Each authenticated request rechecks the Ei admin role against the product identity database.

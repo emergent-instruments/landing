@@ -1,4 +1,5 @@
 """Bundle only the selected operator campaign data; never place it in public/."""
+import csv
 import json
 import os
 import re
@@ -48,3 +49,10 @@ for line in plan.read_text().splitlines():
 if not rows:
     raise ValueError("No Blobjot prospects found")
 (snapshot / "blobjot-prospects.js").write_text("export default " + json.dumps(rows, ensure_ascii=False, indent=2) + ";\n")
+
+rr_prospects = []
+for filename in files[:3]:
+    with (austin / filename).open(newline="") as source:
+        for row in csv.DictReader(source):
+            rr_prospects.append({"key": row["name"], "name": row["name"], "website": row["website"], "list": filename})
+(snapshot / "rr-prospects.js").write_text("export default " + json.dumps(rr_prospects) + ";\n")

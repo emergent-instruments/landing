@@ -328,9 +328,9 @@ export async function workspace(request, env, user) {
     );
   if (!products.has(product)) return null;
   if (product === 'ei') {
-    if (tab === 'admins') return section(product, tab, 'Workbench admins', await adminsView(env.BJ, user, url));
     if (tab === 'investors')
       return section(product, tab, 'Austin investor connections', await investorsView(url, env.EI_OUTREACH, user.accountId));
+    if (tab === 'admins') return section(product, tab, 'Workbench admins', (await adminsView(env.BJ, user, url)) + (env.oauth ? await env.oauth.connections(user) : ''));
     if (tab !== 'outreach') return null;
     return section(
       product, tab, 'Outreach', await outreachView(url, env.EI_OUTREACH, user.accountId),

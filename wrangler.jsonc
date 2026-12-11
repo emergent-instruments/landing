@@ -9,6 +9,7 @@
     { "type": "Text", "globs": ["**/*.csv", "**/*.txt"], "fallthrough": true },
     { "type": "Data", "globs": ["**/*.png"], "fallthrough": true }
   ],
+  "compatibility_flags": ["global_fetch_strictly_public", "nodejs_compat"],
   "compatibility_date": "2026-10-05",
   "workers_dev": false,
   "assets": {
@@ -20,6 +21,7 @@
   "env": {
     "staging": {
       "name": "emergent-instruments-site-staging",
+      "kv_namespaces":[{"binding":"OAUTH_KV","id":"71a32bfb979144c8a1ffd898ec3790a4"}],
       "routes": [
         { "pattern": "staging.blobjot.com/operator*", "zone_name": "blobjot.com" },
         { "pattern": "staging.readyroom.dev/admin*", "zone_name": "readyroom.dev" },
@@ -45,6 +47,7 @@
     },
     "production": {
       "name": "emergent-instruments-site-production",
+      "kv_namespaces":[{"binding":"OAUTH_KV","id":"28aebdb0677f4c948a2c429841ba5945"}],
       "routes": [
         { "pattern": "blobjot.com/operator*", "zone_name": "blobjot.com" },
         { "pattern": "runreadyroom.com/admin*", "zone_name": "runreadyroom.com" },

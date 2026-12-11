@@ -1,3 +1,5 @@
+import { workbenchOAuth } from './agent/oauth.js';
+import rrProspects from '../.admin-data/rr-prospects.js';
 import coAdmin from '../.admin-data/coevolent-admin.js';
 import coevolentjs from '../.admin-data/coevolent-client.js.txt';
 import coevolentcss from '../.admin-data/coevolent-client.css.txt';
@@ -11,10 +13,43 @@ import view from './outreach/view.txt';
 import script from './outreach/research.js.txt';
 import styles from './outreach/research.css.txt';
 
-const toolAssets={coevolent:{'client.js':coevolentjs,'client.css':coevolentcss},blobjot:{'client.js':blobjotjs,'client.css':blobjotcss}};
-const research = new Map([...campaigns, ['view.txt', view], ['research.js', script], ['research.css', styles]]);
+const toolAssets = {
+  coevolent: { 'client.js': coevolentjs, 'client.css': coevolentcss },
+  blobjot: { 'client.js': blobjotjs, 'client.css': blobjotcss },
+};
+const research = new Map([
+  ...campaigns,
+  ['view.txt', view],
+  ['research.js', script],
+  ['research.css', styles],
+]);
 export default {
-  fetch(request, env) {
-    return worker.fetch(request, { ...env, research, prospects, readyRoomOperator, coAdmin, toolAssets });
+  async fetch(request, env, ctx) {
+    const bindings = {
+      ...env,
+      research,
+      prospects,
+      rrProspects,
+      readyRoomOperator,
+      coAdmin,
+      toolAssets,
+    };
+    const url = new URL(request.url);
+    const agentRoute =
+      url.pathname === '/mcp/workbench' ||
+      url.pathname.startsWith('/oauth/workbench/') ||
+      url.pathname ===
+        '/.well-known/oauth-authorization-server/oauth/workbench' ||
+      url.pathname === '/.well-known/oauth-protected-resource/mcp/workbench' ||
+      ['/admin/agent-revoke', '/admin/agent-consent'].includes(url.pathname) ||
+      (['/admin', '/admin/'].includes(url.pathname) &&
+        (url.searchParams.has('agent_authorize') ||
+          url.searchParams.get('tab') === 'admins'));
+    if (!agentRoute) return worker.fetch(request, bindings);
+    const oauth = workbenchOAuth(bindings);
+    return (
+      (await oauth.route(request, ctx)) ||
+      worker.fetch(request, { ...bindings, oauth })
+    );
   },
 };

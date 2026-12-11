@@ -9,7 +9,7 @@ const tabs = {
 const versionPattern = /^v\d{2}\.\d{2}\.\d{2}$/;
 // These routes execute inside the Ei Worker. Only the already verified Ei
 // principal reaches them, and the UI supplies the path from a fixed set.
-async function runOperator(env, user, path, method = 'GET', body) {
+export async function runOperator(env, user, path, method = 'GET', body) {
   if (user?.isOperator !== true || !user.accountId)
     return new Response(null, { status: 403 });
   let accountId = 'ei:' + user.accountId;
