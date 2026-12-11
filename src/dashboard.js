@@ -1,0 +1,223 @@
+export const escape = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        c
+      ],
+  );
+const fmt = new Intl.NumberFormat('en-US');
+const date = (value, options) =>
+  new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(
+    new Date(value),
+  );
+const styles = `
+@font-face { font-family: Rajdhani; font-weight: 700; font-display: swap; src: url(/_site/fonts/rajdhani-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Saira; font-weight: 400; font-display: swap; src: url(/_site/fonts/saira-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Saira; font-weight: 600; font-display: swap; src: url(/_site/fonts/saira-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(/_site/fonts/inter-latin-wght-normal.woff2) format("woff2"); }
+
+/* Cloud · Rust · Ryugu, Sky on dark (ei/brand/README.md). Pairs are measured in RATIONALE.md. */
+:root {
+  --cloud: #edeae7; --rust: #8f5b41; --ryugu: #303030; --sky: #e6af8b;
+  --bg: var(--cloud);
+  --surface: #f7f5f3;
+  --ink: var(--ryugu);
+  --ink-2: #5d5955;
+  --line: #d9d4cf;
+  --accent: var(--rust);
+  --mark: var(--rust);
+  /* The selector is a dark instrument face on both pages */
+  --panel: var(--ryugu);
+  --panel-2: #3d3c3b;
+  --panel-ink: var(--cloud);
+  --panel-ink-2: #c4c0bc;
+  --panel-line: #5a5754;
+  --panel-accent: var(--sky);
+  --tick: #6a6663;
+  --radius: 16px;
+  --wrap: 1160px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--ryugu);
+    --surface: #3a3a3a;
+    --ink: var(--cloud);
+    --ink-2: #c4c0bc;
+    --line: #4f4d4b;
+    --accent: var(--sky);
+    --mark: var(--sky);
+    /* Raised, not sunk: the panel sits above the page */
+    --panel: #3a3a3a;
+    --panel-2: #454443;
+    --panel-line: #5a5754;
+    --tick: rgba(230, 175, 139, 0.38);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 Saira, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+
+/* ---------- Header ---------- */
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; min-height: 44px; }
+.brand svg { width: 28px; height: 28px; flex: none; color: var(--mark); }
+.ei-name { font-family: Rajdhani, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1; font-size: 21px; white-space: nowrap; }
+
+
+main.wrap { padding-bottom: 64px; font-variant-numeric: tabular-nums; }
+.title,.pair { display:flex; align-items:baseline; justify-content:space-between; gap:16px; }
+.title { margin:clamp(28px,4vw,52px) 0 24px; }
+h1,h2,p,dl,dd,figure { margin:0; }
+h1 { font-size:clamp(38px,4.9vw,64px); line-height:1.02; letter-spacing:-.015em; font-weight:600; }
+.muted { color:var(--ink-2); font-size:15px; }
+.instrument { background:var(--panel); color:var(--panel-ink); border:1px solid var(--panel-line); border-radius:var(--radius); overflow:hidden; }
+.scale { height: 18px; border-bottom: 1px solid var(--panel-line);
+  background:
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 80px) 0 0 / 100% 100%,
+    repeating-linear-gradient(90deg, var(--panel-line) 0 1px, transparent 1px 16px) 0 100% / 100% 45% no-repeat;
+}
+.product { display:grid; grid-template-columns:.85fr 1.5fr 1.5fr; gap:32px; margin:0 28px; padding:24px 0; }
+.product + .product,.pair + .pair { border-top:1px solid var(--panel-line); }
+.product h2 { font:700 15px/1.35 Inter,sans-serif; text-transform:uppercase; letter-spacing:.12em; }
+.pair { padding:4px 0; }
+.pair:first-child { padding-top:0; }
+dd,figcaption { font-weight:600; }
+figcaption { font-size:16px; }
+.instrument .muted,.barcol,.bar.zero b { color:var(--panel-ink-2); }
+.bars { height:5.5rem; display:flex; padding:0; list-style:none; margin:1.75rem 0 0; }
+.barcol { flex:1; display:grid; grid-template-rows:1fr auto; text-align:center; font-size:14px; }
+.track { display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid var(--panel-line); }
+.bar { position:relative; display:block; width:68%; max-width:28px; background:var(--panel-accent); }
+.bar b { position:absolute; bottom:calc(100% + 2px); left:50%; transform:translateX(-50%); color:var(--panel-ink); font-weight:600; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+.login { max-width:440px; margin:clamp(28px,4vw,52px) 0; }
+.login h1 { margin-bottom:24px; }
+.login form { padding:24px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); }
+.login p { overflow-wrap:anywhere; margin-bottom:16px; }
+.login a { display:inline-block; margin-top:16px; color:var(--accent); }
+label,input { display:block; }
+input { width:100%; margin:8px 0 16px; padding:10px 12px; border:1px solid var(--ink-2); border-radius:8px; font:inherit; background:var(--bg); color:var(--ink); }
+button { font:inherit; cursor:pointer; min-height:44px; border:0; border-radius:8px; }
+.submit { background:var(--accent); color:var(--bg); padding:8px 16px; font-weight:600; }
+.plain { color:var(--ink-2); font-size:15px; background:transparent; padding:10px 12px; }
+.plain:hover { background:var(--surface); color:var(--ink); }
+.error { color:var(--accent); font-weight:600; }
+@media(max-width:800px) {
+.product { grid-template-columns:1fr 1fr; gap:16px 32px; }
+.product h2 { grid-column:1/-1; }
+.title { display:block; }
+.title p { margin-top:8px; }
+}
+@media(max-width:680px) {
+body { font-size:16px; }
+.wrap { padding:0 16px; }
+.brand { gap:9px; }
+.brand svg { width:22px; height:22px; }
+.ei-name { font-size:17px; }
+h1 { font-size:34px; }
+.product { margin:0 16px; }
+}
+@media(max-width:520px) { .product { grid-template-columns:1fr; } }
+`;
+export function layout(title, content, signedIn = false) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${title} | Emergent Instruments</title><style>${styles}.workspace-label{margin-right:auto;border-left:1px solid var(--line);padding-left:1rem;color:var(--ink-2);font:600 .9rem Saira,sans-serif}@media(max-width:520px){.workspace-label{display:none}}
+:root{--select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2357534e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root{--select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23d6d3d1' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")}}
+@media(forced-colors:none){
+  :is(.work,.research) select {
+    appearance:none;
+    padding-inline-end:38px;
+    background-image:var(--select-chevron);
+    background-position:right 12px center;
+    background-repeat:no-repeat;
+    background-size:16px;
+  }
+  :is(.work,.research) select:dir(rtl) {background-position:left 12px center}
+}
+.workspace-nav,.view-nav,.pager,.actions,.filterbar {display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem}
+.workspace-nav,.view-nav {border-bottom:1px solid var(--line);padding:.8rem 0}
+.workspace-nav a,.view-nav a {color:var(--ink-2);text-decoration:none;padding:.35rem 0}.workspace-nav [aria-current],.view-nav [aria-current]{color:var(--accent);box-shadow:0 2px var(--accent);font-weight:600}
+.work h1 {margin:.7rem 0 1rem}.work {padding:1rem 0 3rem}.work table {border-collapse:collapse;width:100%;font-size:.94rem}.work td,.work th {padding:.7rem;text-align:left;border-bottom:1px solid var(--line)}.scroll-table {overflow-x:auto}.work button,.work select,.work input {font:inherit;padding-block:.4rem;padding-inline-start:.65rem}
+.work :is(button,input){padding-inline-end:.65rem}.work a {color:var(--accent)}.work aside,.work details {background:var(--surface);border:1px solid var(--line);padding:1rem;margin:1rem 0}.work dt {color:var(--ink-2)}.work dd {margin:0 0 .7rem;overflow-wrap:anywhere}.counts {display:flex;gap:2.5rem;flex-wrap:wrap;margin:1rem 0}.counts dd {font:600 1.8rem Saira,sans-serif;margin:0}.work .pager,.work .actions {margin:1rem 0}.work .filterbar input {width:auto}.work th {font-weight:600}.research {max-width:none;margin:0}.research .counts {padding:1rem;border-block:1px solid var(--line)}@media(max-width:640px){.work .counts{gap:1rem}}
+</style></head><body><header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Emergent Instruments, home"><svg aria-hidden="true" viewBox="0 0 240 240"><path fill="currentColor" d="M0 0H80V40H40V100H68V140H40V200H120V240H0ZM240 240H160V200H200V140H172V100H200V40H120V0H240ZM100 116H140V184H100ZM96 80a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/></svg><span class="ei-name">Emergent Instruments</span></a>${signedIn ? '<span class="workspace-label">Admin workspace</span>' : ''}${signedIn ? '<form method="post" action="/admin/logout"><button class="plain">Sign out</button></form>' : ''}</div></header><main class="wrap">${content}</main></body></html>`;
+}
+export function signIn(email, error = '', next = '/admin') {
+  const field = email
+    ? `<p>If ${escape(email)} has admin access, check your inbox for a code from Blobjot.</p><input type="hidden" name="email" value="${escape(email)}"><label for="code">Six-digit code</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>`
+    : '<label for="email">Admin email</label><input id="email" type="email" name="email" autocomplete="email" required>';
+  return layout(
+    'Admin sign-in',
+    `<div class="login"><h1>Admin sign-in</h1><form method="post" action="/admin/${email ? 'verify' : 'code'}"><input type="hidden" name="next" value="${escape(next)}">${field}${error ? '<p role="alert" class="error">' + error + '</p>' : ''}<button class="submit">${email ? 'Sign in' : 'Email a code'}</button></form>${email ? '<a href="/admin">Request another code</a>' : ''}</div>`,
+  );
+}
+function plot(product, max, now) {
+  const bars = product.days
+    .map(({ day, n }, index) => {
+      const today = index === product.days.length - 1;
+      const weekday = today ? 'Today' : date(day, { weekday: 'short' });
+      const cutoff = today
+        ? ', through ' +
+          date(now, { hour: 'numeric', minute: '2-digit' }) +
+          ' UTC'
+        : '';
+      const label =
+        date(day, { month: 'short', day: 'numeric' }) +
+        ': ' +
+        fmt.format(n) +
+        cutoff;
+      return `<li class="barcol"><span class="sr-only">${label}</span><div class="track" aria-hidden="true"><span class="bar${n === 0 ? ' zero' : ''}" style="height:${(100 * n) / max}%"><b aria-hidden="true">${fmt.format(n)}</b></span></div><span aria-hidden="true">${weekday}</span></li>`;
+    })
+    .join('');
+  return `<figure><figcaption>${product.series} <span class="muted">· ${date(product.days[0].day, { month: 'short', day: 'numeric' })}–${date(product.days[6].day, { month: 'short', day: 'numeric' })}</span></figcaption><ol class="bars" role="list">${bars}</ol></figure>`;
+}
+export function dashboard(products, now, navigation = '', heading = 'Product activity') {
+  const max = Math.max(
+    1,
+    ...products.flatMap((p) => (p.days || []).map((d) => d.n)),
+  );
+  const asOf = date(now, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  const start = date(now.getTime() - 6 * 86400000, {
+    month: 'short',
+    day: 'numeric',
+  });
+  const sections = products
+    .map(
+      (product) =>
+        `<section class="product" aria-labelledby="product-${product.name.replaceAll(' ', '')}"><h2 id="product-${product.name.replaceAll(' ', '')}">${product.name}</h2>${
+          product.error
+            ? '<p>' + product.error + '</p>'
+            : '<dl>' +
+              product.metrics
+                .map(
+                  ([k, v]) =>
+                    '<div class="pair"><dt>' +
+                    k.replace(', 7 days', ' since ' + start) +
+                    '</dt><dd>' +
+                    fmt.format(v) +
+                    '</dd></div>',
+                )
+                .join('') +
+              '</dl>' +
+              plot(product, max, now)
+        }</section>`,
+    )
+    .join('');
+  return layout(
+    heading,
+    `${navigation}<div class="title"><h1>${escape(heading)}</h1><p class="muted">Through ${asOf} UTC</p></div><div class="instrument"><div class="scale" aria-hidden="true"></div>${sections}</div>`,
+    true,
+  );
+}

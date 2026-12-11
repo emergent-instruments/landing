@@ -1,0 +1,135 @@
+<header>
+    <h1>Austin top 100 for Ready Room</h1>
+    <p class="lede">Austin-area small businesses ranked by how well Ready Room fits them: a solo or very small office that runs many different repeat workflows, which change often or branch a lot. Researched by web search on 6 December 2026. No business was contacted.</p>
+  </header><dl class="counts" id="outreach-counts" aria-label="Outreach metrics"></dl>
+
+  <p class="caveat" id="caveat"><strong>Evidence is partial.</strong> Loading the figures.</p>
+
+  <nav class="tabs" aria-label="Lists" id="tabs">
+    <a href="#top-100" data-view="top-100">Top 100 <span class="n" data-n="top-100"></span></a>
+    <a href="#room-priorities" data-view="room-priorities">Top 10 room builds</a>
+    <a href="#runners-up" data-view="runners-up">Runners-up <span class="n" data-n="runners-up"></span></a>
+    <a href="#ruled-out" data-view="ruled-out">Ruled out <span class="n" data-n="ruled-out"></span></a>
+    <a href="#fit-profile" data-view="fit-profile">Fit profile</a>
+  </nav>
+
+  <section class="panel" id="priorities" aria-labelledby="priority-title" hidden>
+    <h2 id="priority-title">Top 10 room build priorities</h2>
+    <p class="hint" id="priority-hint">Each primary match contributes 101 minus the prospect’s rank. Higher scores indicate stronger combined coverage of highly ranked prospects.</p>
+    <ol class="priority-list" id="priority-list"></ol>
+  </section>
+
+  <article class="panel prose" id="fit" hidden>
+    <p class="hint">Written from the saved product logic at revision 78, release v00.27.00, read on 6 December 2026. The use case and scoring were corrected by the owner the same day, and every candidate was re-scored.</p>
+    <h2>What Ready Room is</h2>
+    <p>A visual playbook, work queue and room library for a solo small-business worker whose own AI agents (ChatGPT, Claude, Gemini) do the work. The person's AI maps a workflow once as a visual map with plain-English rules. Each time the workflow runs (one client, one job, one order) it is a separate instance on a single work queue. The agent does the real work in the person's own tools (Gmail, Outlook, QuickBooks, Excel or Sheets), pauses for the person's OK on exceptions, and posts status. Clients can be given a read-only status link. Pricing: Free, Pro $19 a month. Landing headline: "Stop re-explaining rules in every new AI chat."</p>
+    <h2>Who it is for</h2>
+    <ul>
+      <li>Solo owners and small-business employees, non-technical, working alone or in a very small team (1 to about 10 people; solo to 5 is the sweet spot).</li>
+      <li>People who already use, or plainly could use, a general AI assistant for office work and are tired of re-explaining the same rules and copy-pasting between chats.</li>
+    </ul>
+    <h2>Use case in focus</h2>
+    <p>A business that runs many different repeat workflows (several service lines, client types or procedures, each run again and again) that are also modified often, or have many branching conditions throughout, or both. Change means new services, seasonal or regulatory changes, per-client variations and an owner who keeps adjusting how things are done. This is where Ready Room shines: one library of maps the AI checks, forks for variations, and changes the AI proposes and the owner approves.</p>
+    <p>A business with only one or two fixed procedures, however high the volume, is a weaker fit: the management system it already has covers that, and it has little reason to switch. Fit is weaker still where a single vertical platform already runs its one main procedure.</p>
+    <p>Examples of breadth: a bookkeeper who also does payroll, sales tax, 1099s, cleanup projects, tax prep and advisory, each for different client types; a virtual assistant or operations consultant running a different set of procedures for every client; a property manager with leasing, move-in, maintenance, renewals, owner reporting and turnovers; a small agency with onboarding, campaigns, reporting and retainers that change per client.</p>
+    <h2>Features that matter for fit</h2>
+    <ol>
+      <li>One visual map of steps and rules the AI checks every time (repeatable procedure).</li>
+      <li>Many instances at once on one work queue (volume of concurrent clients or jobs).</li>
+      <li>Approval pauses (exceptions need the owner's judgment).</li>
+      <li>Read-only status links for clients (clients ask for progress).</li>
+      <li>Forks (variations of one procedure per service type).</li>
+      <li>Work happens in ordinary tools through the person's own AI, and it is cheap ($0 to $19 a month).</li>
+    </ol>
+    <h2>What rules a business out or lowers fit</h2>
+    <ul>
+      <li><strong>Out:</strong> more than about 20 staff; franchises, chains, national brands and private-equity roll-ups; companies with an IT or operations department; software or developer shops (a separate product serves them); businesses not in the Austin area or not currently operating.</li>
+      <li><strong>Lower:</strong> work that is almost all physical with little repeat office procedure; walk-in retail or restaurants with no per-client process; firms already run end to end by a heavy vertical platform; team-coordination needs (Ready Room is solo-first, not a team workspace); practices where client data rules make AI assistants unlikely (still eligible, lower score).</li>
+      <li>Ready Room does not connect to their tools, import documents, take intake forms or store client files. Fit must not depend on any of those.</li>
+    </ul>
+    <h2>Scoring method (0 to 100)</h2>
+    <ul>
+      <li><strong>Different repeat workflows (0 to 25):</strong> one fixed procedure 0 to 5; two 6 to 10; three or four 11 to 16; five to seven 17 to 21; eight or more, or a different set per client, 22 to 25.</li>
+      <li><strong>Change or branching (0 to 20):</strong> the workflows are modified often, or have many branching conditions throughout. Either one earns the score. Branching means different paths by client type, case, eligibility, exception or jurisdiction. A single-path offer unchanged for years scores 0 to 5.</li>
+      <li><strong>Size fit (0 to 15):</strong> solo 15, 2 to 5 people 13, 6 to 10 people 9, 11 to 20 people 4.</li>
+      <li><strong>Office share of the work (0 to 15):</strong> the part an AI assistant can do in ordinary tools.</li>
+      <li><strong>Clients want status, approvals matter (0 to 5).</strong></li>
+      <li><strong>AI-readiness signals (0 to 10):</strong> owner-run online presence, modern online tools, mentions of AI or automation, a tech-comfortable niche.</li>
+      <li><strong>Evidence confidence (0 to 10):</strong> own website live, recent activity, size confirmed by a source.</li>
+      <li><strong>Platform already in use (subtract 0 to 10):</strong> a single vertical platform named on the site already runs their main procedure.</li>
+    </ul>
+    <p>Where no own site could be read, the first two scores were held low (8 or less, and 5 or less), and the entry says so.</p>
+  </article>
+
+  <section class="panel" id="groups-panel" aria-labelledby="groups-h">
+    <div class="panel-head">
+      <h2 id="groups-h">Places in the top 100 by kind of business</h2>
+      <span class="hint">Select a row to show only that kind</span>
+    </div>
+    <div class="groups" id="groups"></div>
+  </section>
+
+  <section class="filters" id="filters" aria-label="Filters">
+    <label class="field grow" for="q">Search name, room, work or reason
+      <input type="search" id="q" placeholder="bookkeeper, wedding, Round Rock">
+    </label>
+    <label class="field" for="group">Kind of business
+      <select id="group"><option value="">All kinds</option></select>
+    </label>
+    <label class="field" for="size">Size
+      <select id="size">
+        <option value="">Any size</option>
+        <option value="solo">Solo</option>
+        <option value="2-5">2 to 5</option>
+        <option value="6-10">6 to 10</option>
+        <option value="11-20">11 to 20</option>
+        <option value="unknown">Unknown</option>
+      </select>
+    </label>
+    <label class="field" for="sort">Sort by
+      <select id="sort">
+        <option value="rank">Rank</option>
+        <option value="s_breadth">Different repeat workflows</option>
+        <option value="s_change_or_branching">Change or branching</option>
+        <option value="moved">Biggest rise in rank</option>
+        <option value="s_size">Size fit</option>
+        <option value="s_office">Office share of the work</option>
+        <option value="s_status">Clients want status</option>
+        <option value="s_ai">AI-readiness</option>
+        <option value="s_evidence">Evidence</option>
+        <option value="name">Name</option>
+      </select>
+    </label>
+    <label class="check" for="site"><input type="checkbox" id="site"> Own site checked</label>
+    <label class="check" for="sized"><input type="checkbox" id="sized"> Size confirmed</label>
+    <label class="check" for="hasout"><input type="checkbox" id="hasout"> Has pitch drafts</label>
+    <button type="button" class="clear" id="clear">Clear filters</button>
+  </section>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="list" id="list"></div>
+
+  <footer>
+    Score out of 100: different repeat workflows (25), change or branching (20), size fit (15), office share of the work (15), clients want status or approvals (5), AI-readiness signals (10), evidence confidence (10), minus up to 10 where one platform already runs the main procedure. Workflow breadth and change are read from each business’s website; where no own site could be read, both were held low. “Was” shows the rank under the earlier scoring. Five reviewers scored different kinds of business, so a few points between kinds may be reviewer habit. Nothing confirms that any business here uses an AI assistant today. Outreach options exist for the top 20 only; they are drafts, and nothing has been sent.
+  </footer>
+
+
+<div id="scrim" hidden></div>
+<aside id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-name" hidden>
+  <div class="drawer-head">
+    <div class="panel-top">
+      <div class="panel-title">
+        <h2 id="panel-name"></h2>
+        <span class="seg" id="panel-seg"></span>
+      </div>
+      <div class="panel-actions">
+        <button type="button" id="panel-prev">Previous</button>
+        <button type="button" id="panel-next">Next</button>
+        <button type="button" id="panel-close">Close</button>
+      </div>
+    </div>
+    <div class="panel-meta" id="panel-meta"></div>
+    <div class="ptabs" role="tablist" id="ptabs" aria-label="Prospect details"></div>
+  </div>
+  <div class="panel-body" id="panel-body" role="tabpanel" tabindex="0"></div>
+</aside>

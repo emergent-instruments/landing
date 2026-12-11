@@ -1,0 +1,320 @@
+
+(function () {
+  var FILES = { 'top-100': 'austin-top-100.csv', 'runners-up': 'austin-runners-up.csv', 'ruled-out': 'austin-ruled-out.csv' };
+  var PARTS = [
+    ['s_breadth', 'Different repeat workflows', 25], ['s_change_or_branching', 'Change or branching', 20],
+    ['s_size', 'Size fit', 15], ['s_office', 'Office share of the work', 15],
+    ['s_status', 'Clients want status', 5], ['s_ai', 'AI-readiness', 10], ['s_evidence', 'Evidence', 10]
+  ];
+  var SIZE_WORDS = { solo: 'Solo', '2-5': '2 to 5 people', '6-10': '6 to 10 people', '11-20': '11 to 20 people', unknown: 'Size unknown' };
+  var data = {}, outreach = {}, shown = [];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function parseCsv(text) {
+    var rows = [], row = [], cell = '', quoted = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (quoted) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+        else cell += c;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = '';
+        if (row.length > 1 || row[0] !== '') rows.push(row);
+        row = [];
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    var head = rows.shift();
+    return rows.map(function (r) { var o = {}; head.forEach(function (h, j) { o[h] = r[j] || ''; }); return o; });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function link(url, words) {
+    if (!/^https?:\/\//i.test(url)) return '';
+    return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(words) + '</a>';
+  }
+  function host(url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; } }
+
+  function view() {
+    var h = location.hash.slice(1);
+    return FILES[h] || h === 'fit-profile' || h === 'room-priorities' ? h : 'top-100';
+  }
+
+  function drawGroups() {
+    var top = data['top-100'], all = top.concat(data['runners-up']);
+    var names = [];
+    all.forEach(function (r) { if (names.indexOf(r.group) < 0) names.push(r.group); });
+    var stats = names.map(function (g) {
+      return { g: g, top: top.filter(function (r) { return r.group === g; }).length, all: all.filter(function (r) { return r.group === g; }).length };
+    }).sort(function (a, b) { return b.top - a.top || a.g.localeCompare(b.g); });
+    var max = Math.max.apply(null, stats.map(function (s) { return s.top; }));
+    var chosen = $('group').value;
+    $('groups').innerHTML = stats.map(function (s) {
+      return '<button type="button" class="group-row" data-group="' + esc(s.g) + '" aria-pressed="' + (chosen === s.g) + '">' +
+        '<span>' + esc(s.g) + '</span>' +
+        '<span class="group-track"><span class="group-fill" style="display:block;width:' + (s.top / max * 100) + '%"></span></span>' +
+        '<span class="group-num"><b>' + s.top + '</b> of ' + s.all + ' scored</span></button>';
+    }).join('');
+    if (!$('group').options[1]) {
+      names.sort().forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; $('group').appendChild(o); });
+    }
+  }
+
+  function pillsHtml(r) {
+    var sizeOk = r.size_confirmed === 'True', siteOk = r.site_checked === 'True';
+    var sizeWords = SIZE_WORDS[r.size] || r.size;
+    return '<span class="pill ' + (r.size === 'unknown' ? 'unsure' : sizeOk ? 'ok' : 'plain') + '">' + esc(sizeWords) + (r.size !== 'unknown' ? (sizeOk ? ', confirmed' : ', inferred') : '') + '</span>' +
+      '<span class="pill ' + (siteOk ? 'ok' : 'unsure') + '">' + (siteOk ? 'Own site checked' : 'Listing only') + '</span>' +
+      (Number(r.platform_penalty) ? '<span class="pill unsure">Platform −' + Number(r.platform_penalty) + '</span>' : '') +
+      ((outreach[r.name] || r.primary_room) ? '<span class="pill go">Outreach options</span>' : '');
+  }
+  function barHtml(r) {
+    return PARTS.map(function (p) { return '<i style="width:' + Number(r[p[0]]) + '%" title="' + esc(p[1]) + ' ' + esc(r[p[0]]) + ' of ' + p[2] + '"></i>'; }).join('');
+  }
+  function bizRow(r, i) {
+    return '<tr><td>' + esc(r.rank) + '</td><td><button type="button" class="biz" data-i="' + i + '" aria-haspopup="dialog">' +
+      esc(r.name) + '</button><span class="seg">' + esc(r.segment) + '</span></td><td>' + esc(r.primary_room || '—') +
+      '</td><td>' + esc(r.total) + '</td><td>' + (outreach[r.name]?.prepared_pitch ? 'Pitch prepared' : outreach[r.name] ? 'Options drafted' : 'Research') + '</td></tr>';
+
+  }
+  function roomTitle(r, title) {
+    return ((r.room_status === 'Public' || r.room_status === 'Adapt') && link(r.public_url, title)) || esc(title);
+  }
+
+  function roomFit(r) {
+    if (!r.primary_room) return '';
+    return '<section class="room-fit"><span class="seg">Recommended room · ' + esc(r.room_status === 'Adapt' ? 'Adapt a public room' : r.room_status) + '</span>' +
+      '<h2>' + roomTitle(r, r.primary_room) + '</h2><p><strong>' + esc(r.room_workflow) + '</strong></p>' +
+      '<p>' + esc(r.room_rationale) + '</p>' +
+      (r.public_workflow ? '<p>Available public workflow · ' + esc(r.public_workflow) + '</p>' : '') +
+      (r.secondary_room ? '<p>Additional room · ' + esc(r.secondary_room) + '</p>' : '') + '</section>';
+  }
+
+  function drawPriorities(rows) {
+    $('priority-list').innerHTML = rows.map(function (r) {
+      return '<li value="' + Number(r.priority) + '"><strong>' + roomTitle(r, r.room) + '</strong> · ' + esc(r.room_status) +
+        '<p class="seg">' + esc(r.prospect_count) + ' matched prospect' + (Number(r.prospect_count) === 1 ? '' : 's') +
+        ' · rank' + (Number(r.prospect_count) === 1 ? '' : 's') + ' ' + esc(r.prospect_ranks) + ' · score ' + esc(r.score) + '</p></li>';
+    }).join('');
+  }
+
+  function fitHtml(r) {
+    var parts = PARTS.map(function (p) {
+      var v = Number(r[p[0]]);
+      return '<div class="part"><span>' + esc(p[1]) + '</span><span>' + v + ' / ' + p[2] + '</span><span class="track"><i style="width:' + (v / p[2] * 100) + '%"></i></span></div>';
+    }).join('');
+    var site = link(r.website, host(r.website)), source = link(r.source_url, host(r.source_url));
+    return roomFit(r) + '<div class="detail"><dl>' +
+      '<div><dt>What they do</dt><dd>' + esc(r.what_they_do) + '</dd></div>' +
+      '<div><dt>Different workflows seen</dt><dd>' + esc(r.workflows_seen || 'None found: no own site could be read.') + '</dd></div>' +
+      '<div><dt>How they change or branch</dt><dd>' + esc(r.change_evidence || 'No evidence found.') + '</dd></div>' +
+      '<div><dt>Main procedure</dt><dd>' + esc(r.recurring_workflow) + '</dd></div>' +
+      (r.platform_seen ? '<div><dt>Platform already in use</dt><dd>' + esc(r.platform_seen) + '</dd></div>' : '') +
+      '<div><dt>Why it fits, and the doubt</dt><dd>' + esc(r.reason) + '</dd></div>' +
+      '<div><dt>Not verified</dt><dd>' + esc(r.not_verified) + '</dd></div>' +
+      '<div><dt>Kind of business</dt><dd>' + esc(r.group) + '</dd></div>' +
+      '<div><dt>Location</dt><dd>' + esc(r.location) + '</dd></div>' +
+      '<div><dt>Links</dt><dd>' + [site && 'Website: ' + site, source && 'Source: ' + source].filter(Boolean).join(' · ') + '</dd></div>' +
+      '</dl><div class="parts">' + parts +
+      (Number(r.platform_penalty) ? '<div class="part"><span>Platform already in use</span><span>−' + Number(r.platform_penalty) + '</span></div>' : '') +
+      '<div class="part"><span>Total</span><span>' + esc(r.total) + '</span></div>' +
+      '<div class="part"><span>Earlier ranking</span><span>#' + esc(r.previous_rank) + '</span></div>' +
+      '</div></div>' +
+      (outreach[r.name] ? '' : '<p class="note">Outreach options were written for the top 20 only.</p>');
+  }
+
+  function outRow(r) {
+    var l = link(r.source_url, host(r.source_url));
+    return '<div class="out"><span class="name">' + esc(r.name) + '</span><span class="seg">' + esc(r.segment) + '</span><span>' + esc(r.out_reason) + '</span>' + (l ? '<span class="seg">Source: ' + l + '</span>' : '') + '</div>';
+  }
+
+  function draw() {
+    var v = view(), isOut = v === 'room-priorities', isFit = v === 'fit-profile', rows = data[v] || [], scored = v !== 'ruled-out' && !isFit && !isOut;
+    document.querySelectorAll('#tabs a').forEach(function (a) {
+      if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    ['group', 'size', 'sort', 'site', 'sized', 'hasout'].forEach(function (id) { $(id).closest('label').hidden = !scored; });
+    $('groups-panel').hidden = !scored;
+    $('fit').hidden = !isFit;
+    $('priorities').hidden = !isOut;
+    closePanel();
+    ['filters', 'count', 'list'].forEach(function (id) { $(id).hidden = isFit || isOut; });
+    if (isFit || isOut) return;
+
+    var q = $('q').value.trim().toLowerCase(), g = $('group').value, s = $('size').value;
+    shown = rows.filter(function (r) {
+      if (q && Object.keys(r).map(function (k) { return r[k]; }).join(' ').toLowerCase().indexOf(q) < 0) return false;
+      if (!scored) return true;
+      if (g && r.group !== g) return false;
+      if (s && r.size !== s) return false;
+      if ($('site').checked && r.site_checked !== 'True') return false;
+      if ($('sized').checked && r.size_confirmed !== 'True') return false;
+      if ($('hasout').checked && !outreach[r.name]) return false;
+      return true;
+    });
+    if (scored) {
+      var key = $('sort').value;
+      shown.sort(function (a, b) {
+        if (key === 'name') return a.name.localeCompare(b.name);
+        if (key === 'rank') return a.rank - b.rank;
+        if (key === 'moved') return (b.previous_rank - b.rank) - (a.previous_rank - a.rank);
+        return b[key] - a[key] || a.rank - b.rank;
+      });
+      drawGroups();
+    }
+    $('count').textContent = 'Showing ' + shown.length + ' of ' + rows.length + (scored ? '. Select a business to open its details' + (Object.keys(outreach).length ? ' and outreach options.' : '.') : ' removed from the ranking.');
+    $('list').innerHTML = shown.length ? (scored ? '<table class="prospects"><thead><tr><th>Rank</th><th>Business</th><th>Recommended room</th><th>Fit</th><th>Outreach</th></tr></thead><tbody>' + shown.map(bizRow).join('') + '</tbody></table>' : shown.map(outRow).join('')) : '<p class="empty">Nothing matches these filters. Clear the filters to see the whole list.</p>';
+  }
+
+  function optHtml(o, first) {
+    var rows = [['Channel', o.channel], ['Lead with', o.angle], ['Show them', o.show_them], ['Follow-up', o.follow_up], ['Likely to fail if', o.risk]];
+    if (o.came_from) rows.push(['Built from', o.came_from]);
+    return '<div class="opt' + (first ? ' first' : '') + '"><div class="opt-head"><h3>' + esc(o.title) + '</h3>' + (first ? '<span class="pill ok">Try first</span>' : '') + '</div><dl>' +
+      '<dt>First message</dt><dd><div class="msg">' + esc(o.opening_message) + '</div><button type="button" class="copy" data-copy="' + esc(o.opening_message) + '">Copy message</button></dd>' +
+      rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1] || '') + '</dd>'; }).join('') + '</dl></div>';
+  }
+  function recommendedWorkflows(r) {
+    if (!r.primary_room) return '';
+    var status = { Public: 'Public · ready to share', Adapt: 'Public · adapt for this prospect', Draft: 'Private draft', Proposed: 'Proposed room' };
+    var items = '<li><strong>' + roomTitle(r, r.primary_room) + '</strong> · ' + esc(status[r.room_status] || r.room_status) +
+      '<p>' + esc(r.room_workflow) + '</p><p>' + esc(r.room_rationale) + '</p>' +
+      (r.public_workflow && r.public_workflow !== r.room_workflow ? '<p>Available public workflow · ' + esc(r.public_workflow) + '</p>' : '') + '</li>';
+    if (r.secondary_room) {
+      var additional = data['top-100'].find(function (row) { return row.primary_room === r.secondary_room; });
+      items += '<li><strong>' + (additional ? roomTitle(additional, r.secondary_room) : esc(r.secondary_room)) + '</strong>' +
+        (additional ? ' · ' + esc(additional.public_url ? 'Public room' : status[additional.room_status]) : '') + '</li>';
+    }
+    return '<section class="room-fit"><h2>Recommended public workflows</h2><ul>' + items + '</ul></section>';
+  }
+  function pitchMessage(p) {
+    var parts = p.message.split(p.public_url);
+    if (!p.preview_image || parts.length !== 2) return esc(p.message);
+    var preview = '<a class="pitch-preview" href="' + esc(p.public_url) + '" target="_blank" rel="noopener noreferrer"><img width="1200" height="630" src="' + esc('/admin/research/' + p.preview_image) + '" alt="' + esc(p.workflow) + ' workflow preview"></a>';
+    return esc(parts[0]) + preview + link(p.public_url, p.workflow) + esc(parts[1]);
+  }
+  function preparedPitch(p) {
+    if (!p) return '';
+    return '<section class="opt"><h2>Prepared public workflow pitch</h2><p>' + esc(p.status) + '</p>' +
+      '<p><strong>To</strong> · ' + esc(p.channel) + '</p><p><strong>Subject</strong> · ' + esc(p.subject) + '</p>' +
+      '<div class="msg">' + pitchMessage(p) + '</div><button type="button" class="copy" data-copy="' + esc(p.message) + '">Copy message text</button>' +
+      '<p>' + link(p.public_url, p.workflow) + ' · ' + link(p.contact_source, 'Contact source') + '</p>' +
+      '<details class="sub"><summary>Prospect brief and plain introduction</summary><p>' + esc(p.role) + ' · ' + esc(p.observed) +
+      ' ' + link(p.evidence_source, 'Business source') + '</p><p>Example to explore · ' + esc(p.proposed_case) + '</p><div class="msg">' +
+      esc(p.baseline) + '</div><p class="note">' + esc(p.version) + '</p></details></section>';
+  }
+  function outreachHtml(r, p) {
+    var rooms = recommendedWorkflows(r);
+    if (!p) return rooms;
+    var f = p.final, best = String(f.best_option || '');
+    return rooms + preparedPitch(p.prepared_pitch) + '<p class="note">Earlier pitch options to choose from, agreed by Opus, Astra and Gemini Neon after discussing this prospect. Nothing has been sent.</p>' +
+      '<div class="callout"><b>Try first</b>' + esc(best) + '</div>' +
+      (f.caution ? '<div class="callout warn"><b>Caution</b>' + esc(f.caution) + '</div>' : '') +
+      f.options.map(function (o) { return optHtml(o, best.toLowerCase().indexOf(String(o.title).toLowerCase()) === 0); }).join('') +
+      (f.what_changed ? '<div class="callout"><b>What the discussion changed</b>' + esc(f.what_changed) + '</div>' : '') +
+      (f.open_disagreement ? '<div class="callout warn"><b>Not agreed</b>' + esc(f.open_disagreement) + '</div>' : '');
+  }
+  function talkHtml(p) {
+    var counts = {}; p.messages.forEach(function (m) { counts[m.who] = (counts[m.who] || 0) + 1; });
+    var talk = p.messages.map(function (m) { return '<div class="say ' + esc(m.who) + '"><span class="who-tag">' + esc(m.who) + '<small>message ' + m.n + '</small></span><p>' + esc(m.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') + '</p></div>'; }).join('');
+    var signs = Object.keys(p.signoff || {}).map(function (w) {
+      var t = String(p.signoff[w]).trim();
+      return '<div class="say ' + esc(w) + '"><span class="who-tag">' + esc(w) + '<small>sign-off</small></span><p>' + (t === 'AGREE' ? 'Agreed with the written result.' : esc(t) + (p.revised ? '\n(The written result was revised after this objection.)' : '')) + '</p></div>';
+    }).join('');
+    return '<p class="note">' + ['Opus', 'Astra', 'Neon'].map(function (w) { return w + ' ' + (counts[w] || 0); }).join(', ') + ' messages, in the order they were written, then the sign-off on the written result.</p><div class="talk">' + talk + signs + '</div>';
+  }
+  function draftsHtml(p) {
+    return '<p class="note">What each model wrote alone, before the discussion.</p>' + Object.keys(p.first || {}).map(function (w, i) {
+      return '<details class="sub"' + (i ? '' : ' open') + '><summary>' + esc(w) + '’s first draft</summary><div class="drafts">' + (p.first[w].options || []).map(function (o) { return optHtml(o, false); }).join('') + '</div></details>';
+    }).join('');
+  }
+
+  var open = { i: -1, tab: 'fit', from: null };
+  function panelTabs(r) {
+    var tabs = [['fit', 'Fit and evidence']];
+    var p = outreach[r.name];
+    if (p || r.primary_room) tabs.push(['outreach', 'Outreach options']);
+    if (p) tabs.push(['talk', 'Discussion (' + p.messages.length + ')'], ['drafts', 'First drafts']);
+    return tabs;
+  }
+  function drawPanel() {
+    var r = shown[open.i], p = outreach[r.name], tabs = panelTabs(r);
+    if (!tabs.some(function (t) { return t[0] === open.tab; })) open.tab = 'fit';
+    $('panel-name').textContent = '#' + r.rank + '  ' + r.name;
+    $('panel-seg').textContent = r.segment + ' · ' + r.group;
+    $('panel-meta').innerHTML = '<span class="score-num">' + esc(r.total) + ' <small>/ 100</small></span>' + pillsHtml(r) + '<span class="seg">was #' + esc(r.previous_rank) + '</span>' + (link(r.website, host(r.website)) || '');
+    $('ptabs').innerHTML = tabs.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === open.tab) + '">' + t[1] + '</button>'; }).join('');
+    $('panel-body').innerHTML = open.tab === 'fit' ? fitHtml(r) : open.tab === 'outreach' ? outreachHtml(r, p) : open.tab === 'talk' ? talkHtml(p) : draftsHtml(p);
+    $('panel-body').scrollTop = 0;
+    $('panel-prev').disabled = open.i <= 0;
+    $('panel-next').disabled = open.i >= shown.length - 1;
+    document.querySelectorAll('#list .biz').forEach(function (b) { if (Number(b.dataset.i) === open.i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  function openPanel(i, from) {
+    open.i = i; if (from) open.from = from;
+    $('panel').hidden = false; $('scrim').hidden = false;
+    drawPanel();
+    $('panel-close').focus();
+  }
+  function closePanel() {
+    if ($('panel').hidden) return;
+    $('panel').hidden = true; $('scrim').hidden = true;
+    var b = document.querySelector('#list .biz[data-i="' + open.i + '"]');
+    open.i = -1;
+    document.querySelectorAll('#list .biz[aria-current]').forEach(function (x) { x.removeAttribute('aria-current'); });
+    if (b) b.focus();
+  }
+  $('list').addEventListener('click', function (e) { var b = e.target.closest('.biz'); if (b) openPanel(Number(b.dataset.i), b); });
+  $('ptabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) { open.tab = b.dataset.tab; drawPanel(); } });
+  $('panel-close').addEventListener('click', closePanel);
+  $('scrim').addEventListener('click', closePanel);
+  $('panel-prev').addEventListener('click', function () { if (open.i > 0) { open.i--; drawPanel(); } });
+  $('panel-next').addEventListener('click', function () { if (open.i < shown.length - 1) { open.i++; drawPanel(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.copy'); if (!b) return;
+    navigator.clipboard.writeText(b.dataset.copy).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Copy failed: select the text instead'; });
+    setTimeout(function () { b.textContent = 'Copy message'; }, 2000);
+  });
+
+  function start() {
+    var top = data['top-100'];
+    $('outreach-counts').innerHTML = [[top.length,'Ranked prospects'], [Object.keys(outreach).length,'With outreach options'], [Object.values(outreach).filter(p => p.prepared_pitch).length,'Prepared pitches']].map(([n,label]) => '<div><dt>'+label+'</dt><dd>'+n+'</dd></div>').join('');
+    var site = top.filter(function (r) { return r.site_checked === 'True'; }).length;
+    var sized = top.filter(function (r) { return r.size_confirmed === 'True'; }).length;
+    var totals = top.map(function (r) { return Number(r.total); });
+    $('caveat').innerHTML = '<strong>Evidence is partial.</strong> Of the top ' + top.length + ', the business’s own site was read for ' + site + ' and size was confirmed for ' + sized + '. Scores run from ' + Math.max.apply(null, totals) + ' down to ' + Math.min.apply(null, totals) + '. Breadth of workflows and how they change are judged from websites only; nobody was asked. Whether each business is still operating was not checked beyond a live site or listing.';
+    Object.keys(FILES).forEach(function (k) { document.querySelector('[data-n="' + k + '"]').textContent = data[k].length; });
+    ['q', 'group', 'size', 'sort', 'site', 'sized', 'hasout'].forEach(function (id) { $(id).addEventListener('input', draw); });
+    $('clear').addEventListener('click', function () {
+      $('q').value = ''; $('group').value = ''; $('size').value = ''; $('sort').value = 'rank'; $('site').checked = false; $('sized').checked = false; $('hasout').checked = false; draw();
+    });
+    $('groups').addEventListener('click', function (e) {
+      var b = e.target.closest('.group-row'); if (!b) return;
+      $('group').value = $('group').value === b.dataset.group ? '' : b.dataset.group; draw();
+    });
+    window.addEventListener('hashchange', draw);
+    draw();
+    var pitchRank = new URLSearchParams(location.search).get('pitch');
+    var pitchIndex = shown.findIndex(function (r) { return r.rank === pitchRank && outreach[r.name] && outreach[r.name].prepared_pitch; });
+    if (pitchIndex >= 0) { open.tab = 'outreach'; openPanel(pitchIndex); }
+  }
+
+  fetch('/admin/research/room-build-priorities.csv').then(function (res) {
+    if (!res.ok) throw new Error();
+    return res.text();
+  }).then(function (t) { drawPriorities(parseCsv(t)); }).catch(function () {
+    $('priority-hint').textContent = 'The room build priorities could not be loaded. Reload the page to try again.';
+  });
+
+  Promise.all(Object.keys(FILES).map(function (k) {
+    return fetch('/admin/research/' + FILES[k]).then(function (res) { if (!res.ok) throw new Error(FILES[k]); return res.text(); }).then(function (t) { data[k] = parseCsv(t); });
+  }).concat(fetch('/admin/research/outreach.json').then(function (res) { return res.ok ? res.json() : []; }).then(function (d) { d.forEach(function (p) { outreach[p.name] = p; }); }, function () {}))).then(start).catch(function (e) {
+    $('caveat').innerHTML = '<strong>The lists did not load.</strong> The data file ' + esc(e.message) + ' could not be read. Reload the page to try again.';
+  });
+})();
