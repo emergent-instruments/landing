@@ -4,6 +4,7 @@ import { hasTool, toolFrame } from './product-tools.js';
 import { dashboard, layout, escape as e } from './dashboard.js';
 import { loadMetrics } from './metrics.js';
 import { outreachView } from './ei-outreach.js';
+import { investorsView } from './ei-investors.js';
 
 import { readyRoomView } from './rr-operator.js';
 
@@ -33,7 +34,7 @@ function workbench(product, tab, content) {
     [item('/admin', 'All products', !product), ...links].join('') +
     '</nav>';
   if (!product) return top + content;
-  const views = product === 'ei' ? [['outreach', 'Outreach'], ['admins', 'Admins']] : [
+  const views = product === 'ei' ? [['outreach', 'Outreach'], ['investors', 'Investors'], ['admins', 'Admins']] : [
     ['overview', 'Overview'],
     ['users', 'Users'],
     ['outreach', 'Outreach'],
@@ -328,6 +329,8 @@ export async function workspace(request, env, user) {
   if (!products.has(product)) return null;
   if (product === 'ei') {
     if (tab === 'admins') return section(product, tab, 'Workbench admins', await adminsView(env.BJ, user, url));
+    if (tab === 'investors')
+      return section(product, tab, 'Austin investor connections', await investorsView(url, env.EI_OUTREACH, user.accountId));
     if (tab !== 'outreach') return null;
     return section(
       product, tab, 'Outreach', await outreachView(url, env.EI_OUTREACH, user.accountId),

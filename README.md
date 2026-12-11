@@ -37,3 +37,11 @@ D1 database and keep source data outside Git.
 
 Apply schema changes with `npx wrangler d1 migrations apply EI_OUTREACH --env staging --remote`
 and then with `--env production` for production.
+
+### Ei investor connections
+
+[Ei → Investors](https://emergentinstruments.com/admin?product=ei&tab=investors)
+uses the outreach workbench and private D1 binding. Investor records and sent
+flags are scoped to their operator account. Connection notes distinguish
+LinkedIn degree from a potential introduction. Published check figures retain
+their attribution to an investor, fund, accelerator, or angel network.

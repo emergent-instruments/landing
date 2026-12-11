@@ -21,21 +21,23 @@ export async function saveSent(request, env, user, page) {
     key = form.get('key'),
     sent = form.get('sent');
   if (
-    !['ei', 'ready-room', 'blobjot'].includes(product) ||
+    !['ei', 'ei-investors', 'ready-room', 'blobjot'].includes(product) ||
     typeof key !== 'string' ||
     !key ||
     key.length > 500 ||
     !['1', '0'].includes(sent)
   )
     return page(null, 400);
+  const table = product === 'ei-investors' ? 'ei_outreach_investor'
+    : product === 'ei' ? 'ei_outreach_contact' : null;
   const db = env.EI_OUTREACH,
-    owner = product === 'ei' ? user.accountId : '';
-  if (product === 'ei') {
+    owner = table ? user.accountId : '';
+  if (table) {
     if (!owner) return page(null, 403);
     if (
       !(await db
         .prepare(
-          'SELECT 1 FROM ei_outreach_contact WHERE owner_account_id=? AND id=?',
+          'SELECT 1 FROM ' + table + ' WHERE owner_account_id=? AND id=?',
         )
         .bind(owner, key)
         .first())

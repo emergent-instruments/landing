@@ -11,10 +11,13 @@ const migration = await readFile(new URL('../migrations/ei-outreach/0001_contact
 
 const sentMigration = await readFile(new URL('../migrations/ei-outreach/0002_sent.sql', import.meta.url), 'utf8');
 
+const investorMigration = await readFile(new URL('../migrations/ei-outreach/0003_investors.sql', import.meta.url), 'utf8');
+
 function fixture() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(migration);
   sqlite.exec(sentMigration);
+  sqlite.exec(investorMigration);
   const insert = sqlite.prepare('INSERT INTO ei_outreach_contact VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
   for (let rank = 1; rank <= 21; rank++) {
     const name = 'Contact ' + String(rank).padStart(2, '0');
@@ -23,6 +26,18 @@ function fixture() {
   }
   insert.run('another', 'private', 1, 'Private contact', 'Lakeway',
     'Another area', 'Direct', 'Email', 'Context', 'Topic', 'Private draft', 'Draft', null);
+  const addInvestor = sqlite.prepare('INSERT INTO ei_outreach_investor VALUES (' + Array(20).fill('?').join(',') + ')');
+  for (let rank = 1; rank <= 21; rank++) {
+    addInvestor.run('owner', String(rank), rank, 'Investor ' + String(rank).padStart(2, '0'), 'Austin Capital',
+      'VC firm', 'Downtown Austin', 'Public office', 2, '2nd-degree', 'Possible intro via Example Person',
+      'Apple Contacts checked', rank === 1 ? null : rank * 10000,
+      rank === 1 ? 'Undisclosed' : '$' + rank * 10000, 'Published firm range',
+      rank === 2 ? 'Pre-seed' : 'Seed|Series A', 'AI workflows', 'Investor draft for ' + rank,
+      'https://example.com/investor', '[{"url":"https://example.com/firm","label":"Firm thesis"}]');
+  }
+  addInvestor.run('another', 'private', 1, 'Private investor', 'Private fund', 'VC firm', 'Lakeway',
+    'Private area', 1, '1st-degree', 'Private path', 'Private note', 10000, '$10000', 'Firm range',
+    'Seed', 'Private focus', 'Private investor draft', null, '[]');
   let dbReads = 0;
   const env = {
     SITE_HOST: new URL(origin).hostname,
@@ -44,10 +59,10 @@ function fixture() {
   };
   return {
     readCount: () => dbReads,
-    mark:(id,sent,session='owner')=>worker.fetch(new Request(origin+'/admin/outreach-sent',{method:'POST',
-      headers:{Cookie:'__Host-ei_operator='+session,Origin:origin},body:new URLSearchParams({product:'ei',key:id,sent})}),env),
-    visit: (params = '', session = 'owner', method = 'GET') => worker.fetch(
-      new Request(origin + route + params, {
+    mark:(id,sent,session='owner',product='ei')=>worker.fetch(new Request(origin+'/admin/outreach-sent',{method:'POST',
+      headers:{Cookie:'__Host-ei_operator='+session,Origin:origin},body:new URLSearchParams({product,key:id,sent})}),env),
+    visit: (params = '', session = 'owner', method = 'GET', tab = 'outreach') => worker.fetch(
+      new Request(origin + route.replace('tab=outreach', 'tab=' + tab) + params, {
         headers: session ? { Cookie: '__Host-ei_operator=' + session } : {}, method,
       }), env,
     ),
@@ -112,4 +127,34 @@ test('sent flags persist, filter before paging, and stay within the contact owne
  assert.equal((await mark('private','1')).status,404);
  assert.equal((await mark('1','0')).status,204);
  assert.match(await (await visit('&hideSent=1')).text(),/21 contacts/);
+});
+
+test('Ei investors filters full round tags, searches introducers and sorts numeric checks', async () => {
+  const { visit } = fixture();
+  const html = async (params, owner = 'owner') => (await visit(params, owner, 'GET', 'investors')).text();
+  const first = await html('&rounds=Seed&q=Example+Person&sort=check_min&dir=desc');
+  assert.match(first, /20 investors/);
+  assert.ok(first.indexOf('Investor 21') < first.indexOf('Investor 20'));
+  assert.doesNotMatch(first, /Investor 02|Investor 01|Private investor/);
+  assert.match(first, /data-next-page href="[^"]*rounds=Seed[^"]*page=1/);
+  const next = await html('&rounds=Seed&sort=check_min&dir=desc&page=1');
+  assert.match(next, /2nd-degree/);
+  assert.ok(next.indexOf('Investor 03') < next.indexOf('Investor 01'));
+  const detail = await html('&id=1');
+  assert.match(detail, /Investor draft for 1/);
+  assert.match(detail, /Apple Contacts checked/);
+  assert.match(detail, /Firm thesis/);
+  assert.doesNotMatch(await html('&id=private'), /Private investor draft/);
+  assert.doesNotMatch(await html('&id=1', 'another'), /Investor draft for 1/);
+  assert.equal((await visit('&id=1', 'non-operator', 'GET', 'investors')).status, 401);
+});
+
+test('Ei investor sent flags remain scoped and independent of general outreach', async () => {
+  const { mark, visit } = fixture();
+  assert.equal((await mark('1', '1', 'owner', 'ei-investors')).status, 204);
+  assert.equal((await mark('private', '1', 'owner', 'ei-investors')).status, 404);
+  const investors = await (await visit('&hideSent=1', 'owner', 'GET', 'investors')).text();
+  assert.match(investors, /20 investors/);
+  assert.doesNotMatch(investors, /data-sent-key="1"/);
+  assert.match(await (await visit('&hideSent=1')).text(), /21 contacts/);
 });
