@@ -216,7 +216,7 @@ export async function readyRoomView(request, env, user, tab) {
     body =
       '<form class="filterbar"><input type="hidden" name="product" value="ready-room"><input type="hidden" name="tab" value="users"><label>Search <input name="q" value="' +
       e(q) +
-      '" type="search"></label><label>Access <select name="access">' +
+      '" type="search"></label><label>Access <span class="admin-select"><select name="access">' +
       options(
         [
           ['', 'All accounts'],
@@ -225,7 +225,7 @@ export async function readyRoomView(request, env, user, tab) {
         ],
         access,
       ) +
-      '</select></label><label>Sort <select name="sort">' +
+      '</select></span></label><label>Sort <span class="admin-select"><select name="sort">' +
       options(
         [
           ['recent', 'Newest first'],
@@ -233,7 +233,7 @@ export async function readyRoomView(request, env, user, tab) {
         ],
         sort,
       ) +
-      '</select></label><button>Apply</button></form>';
+      '</select></span></label><button>Apply</button></form>';
     const detail = people.find((r) => r.accountId === p.get('id'));
     const milestones = (r) => [
       ['Signed up', r.signedUp],

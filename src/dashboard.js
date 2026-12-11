@@ -128,18 +128,31 @@ h1 { font-size:34px; }
 `;
 export function layout(title, content, signedIn = false) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${title} | Emergent Instruments</title><style>${styles}.workspace-label{margin-right:auto;border-left:1px solid var(--line);padding-left:1rem;color:var(--ink-2);font:600 .9rem Saira,sans-serif}@media(max-width:520px){.workspace-label{display:none}}
-:root{--select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2357534e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")}
-@media(prefers-color-scheme:dark){:root{--select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23d6d3d1' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")}}
 @media(forced-colors:none){
-  :is(.work,.research) select {
-    appearance:none;
-    padding-inline-end:38px;
-    background-image:var(--select-chevron);
-    background-position:right 12px center;
-    background-repeat:no-repeat;
-    background-size:16px;
+  .admin-select {
+    display:inline-grid;
+    grid-template-columns:minmax(0,1fr);
+    align-items:center;
   }
-  :is(.work,.research) select:dir(rtl) {background-position:left 12px center}
+  .admin-select > select {
+    grid-area:1/1;
+    appearance:none;
+    min-width:0;
+    padding-inline-end:38px;
+  }
+  .admin-select::after {
+    content:'';
+    grid-area:1/1;
+    justify-self:end;
+    width:7px;
+    height:7px;
+    margin-inline-end:15px;
+    margin-block-start:-4px;
+    border-right:1.5px solid var(--ink-2);
+    border-bottom:1.5px solid var(--ink-2);
+    transform:rotate(45deg);
+    pointer-events:none;
+  }
 }
 .workspace-nav,.view-nav,.pager,.actions,.filterbar {display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem}
 .workspace-nav,.view-nav {border-bottom:1px solid var(--line);padding:.8rem 0}
