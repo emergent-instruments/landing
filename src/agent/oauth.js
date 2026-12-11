@@ -123,7 +123,7 @@ export function workbenchOAuth(env) {
             <form method="post" action="/admin/agent-consent"><input type="hidden" name="handle" value="${e(tx.handle)}">
             <fieldset class="agent-products"><legend>Choose products</legend>${[...products].map(([id, name]) => `<label><input type="checkbox" name="product" value="${id}"> ${name}</label>`).join('')}</fieldset>
             <p>Allow the checked products, or grant access to all four. You can revoke this connection under Ei → Admins.</p>
-            <button name="decision" value="allow">Allow selected products</button> <button name="decision" value="allow-all">Allow all four products</button> <button name="decision" value="deny">Decline</button></form></section>`;
+            <div class="card-actions"><button class="submit" name="decision" value="allow">Allow selected products</button> <button name="decision" value="allow-all">Allow all four products</button> <button name="decision" value="deny">Decline</button></div></form></section>`;
           const response = page(layout('Connect an admin agent', body));
           for (const [k, v] of tx.headers) response.headers.set(k, v);
           return response;
@@ -170,8 +170,8 @@ export function workbenchOAuth(env) {
         grants.push(...result.items);
         cursor = result.cursor;
       } while (cursor);
-      return `<section><h2>Agent connections</h2>
-        ${grants.length ? '<ul>' + grants.map((g) => `<li>${e(g.metadata?.name || g.clientId)} · ${e(grantedProducts(g.metadata).map(id => products.get(id)).join(', ') || 'Unknown products')} <form method="post" action="/admin/agent-revoke"><input type="hidden" name="grant" value="${e(g.id)}"><button>Revoke connection</button></form></li>`).join('') + '</ul>' : '<p>No connected agents.</p>'}</section>`;
+      return `<section class="admin-card"><h2>Agent connections</h2>
+        ${grants.length ? '<ul class="grant-list">' + grants.map((g) => `<li><span>${e(g.metadata?.name || g.clientId)} · ${e(grantedProducts(g.metadata).map(id => products.get(id)).join(', ') || 'Unknown products')}</span> <form method="post" action="/admin/agent-revoke"><input type="hidden" name="grant" value="${e(g.id)}"><button>Revoke connection</button></form></li>`).join('') + '</ul>' : '<p>No connected agents.</p>'}</section>`;
     },
     async revoke(request, user, page) {
       const grant = (await request.formData()).get('grant');

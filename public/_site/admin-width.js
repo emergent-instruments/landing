@@ -10,14 +10,18 @@
     // The toggle also works when the browser disables persistent storage.
   }
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('copy-agent-prompt')?.addEventListener('click', async (event) => {
-      const prompt = event.currentTarget.closest('section').querySelector('textarea');
+    document.getElementById('copy-agent-prompt')?.addEventListener('click', async () => {
+      const prompt = document.getElementById('agent-prompt');
       const status = document.getElementById('agent-copy-status');
       try {
-        await navigator.clipboard.writeText(prompt.value);
+        await navigator.clipboard.writeText(prompt.textContent);
         status.textContent = 'Setup prompt copied.';
       } catch {
-        prompt.select();
+        const range = document.createRange();
+        range.selectNodeContents(prompt);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
         status.textContent = 'Prompt selected. Use your device’s copy command.';
       }
     });

@@ -29,7 +29,7 @@ export async function adminsView(db, user, url) {
         : `<form method="post" action="/admin/access"><input type="hidden" name="action" value="revoke"><input type="hidden" name="accountId" value="${e(account.account_id)}"><button aria-label="Remove admin access for ${e(account.email)}">Remove access</button></form>`;
     return `<tr><td>${e(account.email)}</td><td>${action}</td></tr>`;
   });
-  return `<p>Workbench admins can manage all Ei products and change who has admin access.</p>
+  return `<section class="admin-card"><h2>Admin access</h2><p>Workbench admins can manage all Ei products and change who has admin access.</p>
     ${typeof notice === 'string' ? '<p role="status">' + e(notice) + '</p>' : ''}
     <form method="post" action="/admin/access" class="filterbar">
       <input type="hidden" name="action" value="grant">
@@ -37,7 +37,7 @@ export async function adminsView(db, user, url) {
       <button type="submit">Grant admin access</button>
     </form>
     <div class="scroll-table"><table><thead><tr><th scope="col">Admin email</th><th scope="col">Access</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
-    ${results.length > 50 ? '<a data-next-page href="' + destination.replace('&', '&amp;') + '&amp;page=' + (page + 1) + '">Load more</a>' : ''}`;
+    ${results.length > 50 ? '<a data-next-page href="' + destination.replace('&', '&amp;') + '&amp;page=' + (page + 1) + '">Load more</a>' : ''}</section>`;
 }
 
 export async function changeAdmin(request, db, user, page) {

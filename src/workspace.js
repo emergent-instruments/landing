@@ -318,9 +318,9 @@ async function records(product, tab, env, url) {
 function agentSetup(origin) {
   const endpoint = origin + '/mcp/workbench';
   const prompt = `Connect to the Emergent Instruments admin workbench at ${endpoint} using Streamable HTTP and OAuth. Give me the authorization link so I can sign in and choose which products you can access. Once connected, list the workbench tools available to you.`;
-  return `<section class="agent-setup"><h2>Connect an AI agent</h2><p>Paste this prompt into your agent. Sign in to Ei and choose one, several, or all products for this connection.</p>
-    <textarea readonly aria-label="Agent setup prompt" rows="4">${e(prompt)}</textarea>
-    <button type="button" id="copy-agent-prompt">Copy setup prompt</button> <span role="status" id="agent-copy-status"></span></section>`;
+  return `<section class="admin-card agent-setup"><h2>Connect an AI agent</h2><p>Paste this prompt into your agent. Sign in to Ei and choose one, several, or all products for this connection.</p>
+    <p class="setup-prompt" id="agent-prompt">${e(prompt)}</p>
+    <div class="card-actions"><button class="submit" type="button" id="copy-agent-prompt">Copy setup prompt</button> <span role="status" id="agent-copy-status"></span></div></section>`;
 }
 export async function workspace(request, env, user) {
   const url = new URL(request.url),

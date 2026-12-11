@@ -4,7 +4,7 @@ export const outreachScriptIntegrity =
 export const scrollScriptIntegrity =
   'sha256-nsoPAHI9Ok2UgmMeyK2ebYTvcI/S68+v4iRdzscj0lE=';
 export const widthScriptIntegrity =
-  'sha256-/DmL9xkQGU5/RASPgOxPZz+Gu5CjLpGtassQ6KGoOpQ=';
+  'sha256-pL4CP02dm+HUslj6u/xremLLE5eeph0XZNimiHYgQH8=';
 // The workspace uses the same brand assets as the Ei landing page.
 export const brandHead = `
 <link rel="icon" href="/favicon.ico?v=ei" sizes="48x48">
