@@ -237,7 +237,8 @@ h1 em { font-style: normal; color: var(--accent); }
 .card .for { display: block; font-family: Saira, sans-serif; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: var(--t-small); color: var(--ink-2); margin-top: 3px; line-height: 1.4; }
 .card .toggle { display: none; }
 .card-body { padding: 18px 26px 24px; display: flex; flex-direction: column; gap: 16px; }
-.headline { margin: 0; font-size: var(--t-title); line-height: 1.25; font-weight: 600; }
+/* Every card headline is a balanced two-line stack: the measure is narrower than any one-line headline */
+.headline { margin: 0; font-size: var(--t-title); line-height: 1.25; font-weight: 600; max-width: 26ch; }
 .card-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--t-body); color: var(--ink-2); }
 .card-foot a { color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .card-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -434,7 +435,7 @@ footer a:hover { color: var(--ink); }
               <p class="headline">See where each job stands and what needs your call.</p>
               <figure class="logic-preview ready">
                 <img src="/_site/ready-room-workflow-dark.svg" alt="Ready Room workflow map: an invoice arrives and is checked against the limit. If it is within the limit, the agent pays it; if not, it waits for your OK." />
-                <figcaption>Freight invoices within the limit go to payment. Over-limit invoices wait for approval.</figcaption>
+                <figcaption>Freight invoices: anything over the limit waits for your OK.</figcaption>
               </figure>
               <div class="card-foot">
                 <span>One playbook for ChatGPT, Claude and Gemini. Free to try.</span>
@@ -456,7 +457,7 @@ footer a:hover { color: var(--ink); }
               <p class="headline">Define how your product should behave.</p>
               <figure class="logic-preview booking">
                 <img src="/_site/blobjot-booking.svg" alt="The booking form calls Save a booking, which leads to Walk requested or Too soon to book." />
-                <figcaption>Booking rules for a dog-walking app.</figcaption>
+                <figcaption>Dog-walking bookings: a walk booked too soon gets an error.</figcaption>
               </figure>
               <div class="card-foot">
                 <span>Agents propose changes; nothing goes live until you sign off.</span>
@@ -478,7 +479,7 @@ footer a:hover { color: var(--ink); }
               <p class="headline">See where buyers interpret your site differently.</p>
               <figure class="logic-preview">
                 <img src="/_site/coevolent-reactions.svg" alt="A Coevolent report card: three simulated buyers on a catering order page. On the first draft Dana, an office manager, asks first; Luis, an event planner, waits; Grace, a finance lead, leaves. On the second draft Dana and Luis order and Grace asks first, so 2 of 3 are ready to order, up from 0." />
-                <figcaption>Three simulated buyers read a catering order page, then a second draft.</figcaption>
+                <figcaption>Catering order page: 2 of 3 buyers order on the second draft.</figcaption>
               </figure>
               <div class="card-foot">
                 <span>Fixed fee from $450, back in 2–4 working days.</span>
@@ -500,7 +501,7 @@ footer a:hover { color: var(--ink); }
               <p class="headline">Keep what your agent learns between sessions.</p>
               <figure class="logic-preview">
                 <img src="/_site/kernle-log.svg" alt="Kernle's memory log in a terminal after one night's run: a guardrail to ask before force-pushing, filed from alarm; a preference to use pnpm, from a correction; a release playbook, from relief; and an updated belief about an API, from surprise." />
-                <figcaption>One night's memory log: what Kernle kept, and the emotion behind each memory.</figcaption>
+                <figcaption>Coding agent sessions: each memory is filed with its emotion.</figcaption>
               </figure>
               <div class="card-foot">
                 <span>Your agent controls its own memory. <code>pip install kernle</code></span>
