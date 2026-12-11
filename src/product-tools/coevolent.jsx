@@ -25,6 +25,14 @@ function App() {
   function go(path) {
     const url = new URL(path, location.href),
       next = url.pathname.split('/')[2] || 'overview';
+    if (next === 'personas') {
+      const catalog = new URL('/admin', parent.location.origin);
+      catalog.searchParams.set('product','coevolent');
+      catalog.searchParams.set('tab','personas');
+      if (url.searchParams.has('id')) catalog.searchParams.set('id',url.searchParams.get('id'));
+      parent.location.assign(catalog);
+      return;
+    }
     select(next, url.searchParams.get('id'));
     setView(next);
   }

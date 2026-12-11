@@ -30,12 +30,24 @@ export function toolFrame(product, view, url) {
 const documentPolicy =
   "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; img-src 'self' data: blob: https://avatars.githubusercontent.com; frame-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
 const theme = `
-html {color-scheme:light dark} body {margin:0}
+html {color-scheme:light} html:not([data-theme="light"]) {color-scheme:dark} body {margin:0}
 .admin-shell {display:block!important; min-height:0!important}.admin-main{margin:0!important;width:100%!important}
 .admin-shell .admin-topbar-meta .pill,.product-layout>.product-header {display:none}
 :root,.admin-shell,.product-layout{--bg:#edeae7;--surface:#f7f5f3;--ink:#303030;--accent:#8f5b41;--link:#8f5b41;--border:#d9d4cf}
-@media(prefers-color-scheme:dark){:root,.admin-shell,.product-layout{--bg:#303030;--surface:#383736;--ink:#edeae7;--accent:#e6af8b;--link:#e6af8b;--border:#5a5754}}
+:root:not([data-theme="light"]),:root:not([data-theme="light"]) :is(.admin-shell,.product-layout){--bg:#303030;--surface:#383736;--ink:#edeae7;--accent:#e6af8b;--link:#e6af8b;--border:#5a5754}
+:root[data-admin-theme="dark"] {
+  --surface-subtle:#454443; --ink-muted:#c4c0bc; --border-strong:#77716d;
+  --accent-hover:#f2c5a7; --accent-soft:#483c35; --accent-line:#886e5d;
+}
 body,.admin-main,.admin-shell {background:var(--bg);color:var(--ink)}
+#product-tool .wb-split.has-panel {grid-template-columns:minmax(0,1fr)}
+/* The host column supplies the outer gutter in both embedded clients. */
+#product-tool .page {max-width:none;margin-inline:0;padding:8px 0 40px}
+#product-tool .admin-topbar {padding-inline:0;background:var(--bg)}
+#product-tool .admin-content {padding-inline:0;min-width:0}
+#product-tool .pill:has(code) {max-width:100%;min-width:0;white-space:normal;flex-wrap:wrap}
+#product-tool .pill code {min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+
 `;
 const bjPaths = [
   ['GET', /^session$/],

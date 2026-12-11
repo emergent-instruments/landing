@@ -71,6 +71,26 @@ for (const [name, root] of [
       {
         name: 'ei-workspace-links',
         setup(build) {
+          build.onResolve({ filter: /^ei-detail-portal$/ }, () => ({ path: 'detail-portal', namespace: 'drawer' }));
+          build.onLoad({ filter: /.*/, namespace: 'drawer' }, () => ({
+            contents: readFileSync('src/product-tools/detail-portal.jsx','utf8'), loader: 'jsx', resolveDir: root,
+          }));
+          build.onLoad({ filter: /admin\/shared\.tsx$/ }, (args) => ({
+            loader: 'tsx',
+            contents: 'import {WorkspaceDetailPortal} from "ei-detail-portal";\n' + readFileSync(args.path,'utf8')
+              .replace('<aside className="wb-panel"', '<WorkspaceDetailPortal title={title} onClose={onClose}><aside className="wb-panel"')
+              .replace('</aside>', '</aside></WorkspaceDetailPortal>'),
+          }));
+          build.onLoad({ filter: /Dropdown\.tsx$/ }, (args) => ({
+            loader: 'tsx',
+            contents: readFileSync(args.path,'utf8')
+              .replaceAll('window.innerHeight', 'button.ownerDocument.defaultView!.innerHeight')
+              .replaceAll('document.body', '(buttonRef.current?.ownerDocument ?? document).body')
+              .replaceAll('document.addEventListener', '(buttonRef.current?.ownerDocument ?? document).addEventListener')
+              .replaceAll('document.removeEventListener', '(buttonRef.current?.ownerDocument ?? document).removeEventListener')
+              .replaceAll('window.addEventListener', '(buttonRef.current?.ownerDocument.defaultView ?? window).addEventListener')
+              .replaceAll('window.removeEventListener', '(buttonRef.current?.ownerDocument.defaultView ?? window).removeEventListener'),
+          }));
           build.onResolve({ filter: /^ei-scroll-rows$/ }, () => ({
             path: 'scroll-rows.jsx',
             namespace: 'workspace',
@@ -91,7 +111,7 @@ for (const [name, root] of [
                 readFileSync(args.path, 'utf8'),
                 args.path,
                 root,
-              ),
+              ).replace('<td onClick={(e) => e.stopPropagation()}>','<td data-independent-cell onClick={(e) => e.stopPropagation()}>'),
             }),
           );
           build.onLoad({ filter: /src\/react-app\/lib\/api\.ts$/ }, (args) => ({
@@ -106,7 +126,7 @@ for (const [name, root] of [
             (args) => ({
               loader: 'tsx',
               contents: scrollProductLists(
-                withSentControls(readFileSync(args.path, 'utf8')),
+                withSentControls(readFileSync(args.path, 'utf8')).replace('onClick={()=>{onSelect(null);start("new");}}', 'data-new-message onClick={()=>{onSelect(null);start("new");}}'),
                 args.path,
                 root,
               ).replace('href={`/r/', 'href={`https://coevolent.com/r/'),
@@ -121,6 +141,8 @@ for (const [name, root] of [
               if (start < 0 || end < 0)
                 throw Error('Unrecognized Coevolent workbench shell');
               source = source.slice(0, start) + source.slice(end + 8);
+              // Ei owns the header toggle and sets the embedded client theme.
+              source = source.replace('<AdminThemeToggle />', '');
               source = source
                 .replace(
                   '<div key={run.id} className="row-between">',

@@ -291,7 +291,7 @@ test('migrated API mutations require an Ei operator and a same-origin request', 
   }
 });
 
-for (const scriptName of ['admin-width', 'admin-scroll', 'admin-rows'])
+for (const scriptName of ['theme', 'admin-width', 'admin-scroll', 'admin-rows'])
   test(
     scriptName + ' matches the integrity attribute and content policy',
     async () => {

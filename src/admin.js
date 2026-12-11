@@ -5,6 +5,7 @@ import {
   rowsScriptIntegrity,
   scrollScriptIntegrity,
   widthScriptIntegrity,
+  themeScriptIntegrity,
 } from './admin-brand.js';
 import { productTool, hasTool } from './product-tools.js';
 import { changeAdmin } from './workbench-admins.js';
@@ -22,7 +23,7 @@ const privateHeaders = {
   'Referrer-Policy': 'same-origin',
   'Content-Security-Policy':
     "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; script-src '" +
-    widthScriptIntegrity +
+    themeScriptIntegrity + "' '" + widthScriptIntegrity +
     "' '" +
     scrollScriptIntegrity +
     "' '" +

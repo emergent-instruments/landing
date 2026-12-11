@@ -1,3 +1,4 @@
+import { recordPanel } from './record-panel.js';
 import { escape as e } from './dashboard.js';
 import { section, link, fields, table, counts } from './workspace.js';
 const endpoint = '/admin/ready-room-action';
@@ -74,7 +75,7 @@ function form(tab, action, label, params = {}, controls = '') {
   return (
     '<form method="post" action="' +
     endpoint +
-    '">' +
+    (controls ? '" class="filterbar">' : '">') +
     hidden +
     controls +
     ' <button>' +
@@ -219,9 +220,10 @@ export async function readyRoomView(request, env, user, tab) {
       ['First job', r.firstJobUnavailable ? 'Unavailable' : r.firstJob],
       ['Plan', r.complimentary ? 'Complimentary' : r.paid ? 'Paid' : 'Free'],
     ];
+    let panel = '';
     if (detail)
-      body +=
-        '<aside id="detail"><h2>' +
+      panel =
+        '<aside aria-labelledby="record-name"><h2 id="record-name" tabindex="-1">' +
         e(detail.name || detail.email || 'Unnamed account') +
         '</h2>' +
         fields([
@@ -240,7 +242,8 @@ export async function readyRoomView(request, env, user, tab) {
         ) +
         '<a href="' +
         target(params) +
-        '">Close details</a></aside>';
+        '" data-close-outreach>Close details</a></aside>';
+    body += recordPanel(panel);
     body += table(
       [
         'Person',
@@ -255,7 +258,7 @@ export async function readyRoomView(request, env, user, tab) {
       people.map((r) => [
         '<a href="' +
           target({ ...params, id: r.accountId }) +
-          '#detail" data-open-detail>' +
+          '#outreach-panel" data-open-detail>' +
           e(r.name || r.email || 'Unnamed account') +
           '</a>',
         e(r.access),
