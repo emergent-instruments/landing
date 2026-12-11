@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -45 448 297"><style>
 svg { background: #303030; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.title { fill: #a29b96; font-size: 9.5px; }
+.title { fill: #b8b1ac; font-size: 9.5px; }
 .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; }
-.prompt { fill: #847c78; }
+.prompt { fill: #a29b96; }
 .cmd { fill: #edeae7; }
 .meta { fill: #a29b96; }
-.h { fill: #847c78; }
+.h { fill: #a29b96; }
 .kind { fill: #edeae7; }
 .memory { fill: #c4c0bc; }
 .why { fill: #e6af8b; }

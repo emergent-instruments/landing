@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -45 448 297" role="group" aria-label="Dog-walking app booking rules"><style>
 svg { background: #303030; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.title { fill: #a29b96; font-size: 9.5px; }
+.title { fill: #b8b1ac; font-size: 9.5px; }
 .mv-edge { fill: none; stroke: #abacad; stroke-width: 1.4; }
 .mv-arrow { fill: #abacad; }
 .mv-box { stroke-width: 1.5; }
