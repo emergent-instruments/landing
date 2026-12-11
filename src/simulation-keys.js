@@ -4,7 +4,7 @@ const back = '/admin?product=ei&tab=simulation-keys';
 const endpoint = 'https://coevolent.com/api/v1/simulations';
 const instructions = `Configure Coevolent for my Ei outreach work. Read COEVOLENT_API_KEY from your secret store. Keep the token out of chat, URLs and Ready Room. When using Ready Room, choose “Compare page or message versions” and include the same outreach object on the provider request. Use Authorization: Bearer on calls to ${endpoint} only.
 
-GET /pools under that endpoint. Match the decision and intended audience to the eligibility screen. Select an available poolId and exact rosterVersion. Use "full" for full-roster studies. A "seed" version is a pilot: ask me before using it. If no suitable version exists, report the missing roster. Never substitute preview buyers. A prospect's customers and the recipient of our pitch can be different audiences.
+Start with GET /personas. Filter with q or repeated tag parameters, then read GET /personas/{id} to verify each candidate against the target. Check buying role, context and authority. Record why each fits and report gaps. GET /pools lists existing study rosters. To freeze a new selection, POST /rosters with {poolId, members:[{id,revision}]} using exact revisions from discovery. Use neutral-library for a custom audience or a named pool when its eligibility and size apply. Use the returned poolId, rosterVersion and purpose in the study. Reuse a frozen roster for matched comparisons. Ask before using a seed roster.
 
 POST to the endpoint with requestKey (a new UUID, retained for retries), title, targetUrl (HTTPS), brief, and outreach: {poolId, rosterVersion, purpose, channel, variants, control}. Use channel "email", "dm", or "inmail". Supply two actual variants in order, each with {preview, body}. The preview is the subject or inbox snippet visible before opening. Supply an unpersuasive calibration control in the same format and on the same topic. The target URL is context, never opened by this text-only study. Use only approved message copy.
 
@@ -36,7 +36,7 @@ export async function keyView(env, user) {
     ${rosters ? `<div class="scroll-table"><table><thead><tr><th>Customer pool</th><th>Study type</th><th>Buyers / target</th><th>Roster version</th></tr></thead><tbody>${rosters}</tbody></table></div>` : '<p>No published rosters yet.</p>'}
     <details class="simulation-details"><summary>Publish an approved full roster</summary>
       <form class="roster-form" method="post" action="/admin/simulation-key"><label>Customer pool<select name="poolId" required>${pools.map(p => `<option value="${e(p.id)}">${e(p.name)}${p.target ? ' · '+Number(p.target)+' required' : ''}</option>`).join('')}</select></label>
-      <label>Approved roster JSON<textarea required rows="5" name="members" placeholder='[{"id":"C01","name":"…","background":"…"}]'></textarea></label>
+      <label>Persona IDs from the <a href="/admin?product=ei&amp;tab=personas">shared library</a><textarea required rows="5" name="members" placeholder="One ID per line"></textarea></label>
       <label class="roster-confirm"><input type="checkbox" required name="approved" value="yes"> I verified eligibility, distinct personas, and permission to use this roster for Ei outreach.</label>
       <div class="card-actions"><button name="action" value="publish">Publish immutable roster version</button></div></form></details>
   </section>`;
@@ -54,37 +54,12 @@ export async function keyAction(request, env, user, page) {
         'Select a qualified pool and confirm its roster approval.',
         400,
       );
-    let members;
-    try {
-      members = JSON.parse(String(data.get('members')));
-    } catch {
-      return page('Invalid roster JSON.', 400);
-    }
-    if (
-      !Array.isArray(members) ||
-      members.length < 1 ||
-      (pool.target && members.length !== pool.target) ||
-      members.length > 2000 ||
-      members.some(
-        (m) =>
-          !m ||
-          typeof m.id !== 'string' ||
-          !/^[a-zA-Z0-9_-]{1,100}$/.test(m.id) ||
-          typeof m.name !== 'string' ||
-          !m.name.trim() ||
-          typeof m.background !== 'string' ||
-          !m.background.trim(),
-      ) ||
-      new Set(members.map((m) => m.id)).size !== members.length
-    )
-      return page(
-        'Use the approved number of unique profiles, each with an id, name and background.',
-        400,
-      );
-    members.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-    const json = JSON.stringify(members);
-    if (new TextEncoder().encode(json).length > 750000)
-      return page('Roster exceeds the supported document size.', 413);
+    const ids=String(data.get('members')||'').trim().split(/[\s,]+/).filter(Boolean).sort();
+    if (!ids.length || ids.length>500 || new Set(ids).size!==ids.length || (pool.target && ids.length!==pool.target))
+      return page('Select distinct library IDs matching the required roster size.',400);
+    const {results:members}=await env.CO.prepare("SELECT id,revision FROM persona_catalog WHERE scope='shared' AND id IN (SELECT value FROM json_each(?)) ORDER BY id").bind(JSON.stringify(ids)).all();
+    if(members.length!==ids.length)return page('One or more persona IDs are unavailable in the shared library.',400);
+    const json=JSON.stringify(members.map(({id,revision})=>({id,revision})));
     const hash = Array.from(
       new Uint8Array(
         await crypto.subtle.digest('SHA-256', new TextEncoder().encode(json)),
@@ -94,7 +69,7 @@ export async function keyAction(request, env, user, page) {
     await env.CO.prepare(
       "INSERT OR IGNORE INTO ei_pool_versions(pool_id,version,purpose,member_count,members) VALUES(?,?,'full',?,?)",
     )
-      .bind(pool.id, 'approved-' + hash.slice(0, 24), members.length, json)
+      .bind(pool.id, 'catalog-' + hash.slice(0, 24), members.length, json)
       .run();
     return page(null, 303, { Location: back });
   }
