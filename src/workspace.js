@@ -36,7 +36,7 @@ function workbench(product, tab, content) {
     [item('/admin', 'All products', !product), ...links].join('') +
     '</nav>';
   if (!product) return top + content;
-  const views = product === 'ei' ? [['outreach', 'Outreach'], ['investors', 'Investors'], ['admins', 'Admins'], ['personas','Persona library'], ['simulation-keys','Simulation API keys']] : [
+  const views = product === 'ei' ? [['outreach', 'Outreach'], ['investors', 'Investors'], ['admins', 'Admins'], ['simulation-keys','Simulation API keys']] : [
     ['overview', 'Overview'],
     ['users', 'Users'],
     ['outreach', 'Outreach'],
@@ -337,7 +337,6 @@ export async function workspace(request, env, user) {
     );
   if (!products.has(product)) return null;
   if (product === 'ei') {
-    if (tab === 'personas') return section(product,tab,'Persona library',await personaLibrary(env,url));
     if (tab === 'simulation-keys') return section(product,tab,'Simulation API keys',await keyView(env,user));
     if (tab === 'investors')
       return section(product, tab, 'Austin investor connections', await investorsView(url, env.EI_OUTREACH, user.accountId, env.rrProspects));
@@ -347,6 +346,7 @@ export async function workspace(request, env, user) {
       product, tab, 'Outreach', await outreachView(url, env.EI_OUTREACH, user.accountId, env.rrProspects),
     );
   }
+  if (product === 'coevolent' && tab === 'personas') return section(product, tab, 'Personas', await personaLibrary(env, url));
   if (hasTool(product, tab))
     return layout(
       products.get(product) + ' · ' + tab,

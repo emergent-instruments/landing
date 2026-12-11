@@ -36,7 +36,7 @@ export async function keyView(env, user) {
     ${rosters ? `<div class="scroll-table"><table><thead><tr><th>Customer pool</th><th>Study type</th><th>Buyers / target</th><th>Roster version</th></tr></thead><tbody>${rosters}</tbody></table></div>` : '<p>No published rosters yet.</p>'}
     <details class="simulation-details"><summary>Publish an approved full roster</summary>
       <form class="roster-form" method="post" action="/admin/simulation-key"><label>Customer pool<select name="poolId" required>${pools.map(p => `<option value="${e(p.id)}">${e(p.name)}${p.target ? ' · '+Number(p.target)+' required' : ''}</option>`).join('')}</select></label>
-      <label>Persona IDs from the <a href="/admin?product=ei&amp;tab=personas">shared library</a><textarea required rows="5" name="members" placeholder="One ID per line"></textarea></label>
+      <label>Persona IDs from the <a href="/admin?product=coevolent&amp;tab=personas">shared library</a><textarea required rows="5" name="members" placeholder="One ID per line"></textarea></label>
       <label class="roster-confirm"><input type="checkbox" required name="approved" value="yes"> I verified eligibility, distinct personas, and permission to use this roster for Ei outreach.</label>
       <div class="card-actions"><button name="action" value="publish">Publish immutable roster version</button></div></form></details>
   </section>`;
@@ -57,7 +57,7 @@ export async function keyAction(request, env, user, page) {
     const ids=String(data.get('members')||'').trim().split(/[\s,]+/).filter(Boolean).sort();
     if (!ids.length || ids.length>500 || new Set(ids).size!==ids.length || (pool.target && ids.length!==pool.target))
       return page('Select distinct library IDs matching the required roster size.',400);
-    const {results:members}=await env.CO.prepare("SELECT id,revision FROM persona_catalog WHERE scope='shared' AND id IN (SELECT value FROM json_each(?)) ORDER BY id").bind(JSON.stringify(ids)).all();
+    const {results:members}=await env.CO.prepare("SELECT id,revision FROM persona_catalog WHERE id IN (SELECT value FROM json_each(?)) ORDER BY id").bind(JSON.stringify(ids)).all();
     if(members.length!==ids.length)return page('One or more persona IDs are unavailable in the shared library.',400);
     const json=JSON.stringify(members.map(({id,revision})=>({id,revision})));
     const hash = Array.from(

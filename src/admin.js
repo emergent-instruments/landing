@@ -162,6 +162,13 @@ export async function admin(request, env) {
     if (pathname==='/admin/agent-revoke')return await env.oauth.revoke(request,user,page);
     const authorizeQuery=new URL(request.url).searchParams.get('agent_authorize');
     if(pathname==='/admin/agent-consent'||(pathname==='/admin' && request.method==='GET' && authorizeQuery))return await env.oauth.consent(request,user,authorizeQuery,page);
+    const personaUrl = new URL(request.url);
+    if ((['/admin','/admin/'].includes(pathname) && personaUrl.searchParams.get('product') === 'ei' && personaUrl.searchParams.get('tab') === 'personas') || pathname === '/admin/tools/coevolent/view/personas') {
+      personaUrl.pathname = '/admin';
+      personaUrl.searchParams.set('product','coevolent');
+      personaUrl.searchParams.set('tab','personas');
+      return page(null,302,{Location:personaUrl.pathname + personaUrl.search});
+    }
     if (keyRegistration) return await keyAction(request,env,user,page);
     if (tool) return await productTool(request, env, user, token);
     if (sent) return await saveSent(request, env, user, page);
