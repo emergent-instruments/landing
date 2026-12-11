@@ -21,17 +21,25 @@ export async function keyView(env, user) {
   const { results: versions } = await env.CO.prepare(
     'SELECT p.name,v.version,v.member_count,v.purpose,p.target FROM ei_pool_versions v JOIN ei_pools p ON p.id=v.pool_id WHERE p.qualified=1 ORDER BY p.name,v.version',
   ).all();
-  return `<p>Register a key for each agent that will run Ei outreach studies. Ei agents share access to Ei study references.</p>
-  <form method="post" action="/admin/simulation-key"><label>Agent name <input name="label" required maxlength="80"></label><button name="action" value="register">Register API key</button></form>
-  ${results.map((r) => `<p>${e(r.label)} · ${e(r.created_at)} UTC · ${r.revoked_at ? 'Revoked' : `Active</p><form method="post" action="/admin/simulation-key"><input type="hidden" name="id" value="${e(r.id)}"><button name="action" value="revoke">Revoke ${e(r.label)}</button></form><p>`}</p>`).join('')}
-  <h2>Available rosters</h2>
-  <ul>${versions.map((v) => `<li>${e(v.name)} · ${e(v.purpose)} · ${Number(v.member_count)} buyers${v.target ? ' of ' + Number(v.target) + ' planned' : ''} · <code>${e(v.version)}</code></li>`).join('')}</ul>
-  <h2>Agent setup prompt</h2><label>Copy into your agent after saving the key in its secret store.<textarea readonly rows="14" style="width:100%">${e(instructions)}</textarea></label>
-  <details><summary>Publish an approved full roster</summary>
-  <form method="post" action="/admin/simulation-key"><label>Customer pool<select name="poolId" required>${pools.map((p) => `<option value="${e(p.id)}">${e(p.name)}${p.target ? ' · ' + Number(p.target) + ' required' : ''}</option>`).join('')}</select></label>
-  <label>Approved roster JSON<textarea required rows="5" name="members" placeholder='[{"id":"C01","name":"…","background":"…"}]'></textarea></label>
-  <label><input type="checkbox" required name="approved" value="yes"> I verified eligibility, distinct personas, and permission to use this roster for Ei outreach.</label>
-  <button name="action" value="publish">Publish immutable roster version</button></form></details>`;
+  const keys = results.map(r => `<tr><td>${e(r.label)}</td><td>${e(r.created_at)} UTC</td><td>${r.revoked_at ? 'Revoked' : 'Active'}</td><td>${r.revoked_at ? '' : `<form method="post" action="/admin/simulation-key"><input type="hidden" name="id" value="${e(r.id)}"><button name="action" value="revoke" aria-label="Revoke ${e(r.label)}">Revoke</button></form>`}</td></tr>`).join('');
+  const rosters = versions.map(v => `<tr><td>${e(v.name)}</td><td>${e(v.purpose)}</td><td>${Number(v.member_count)}${v.target ? ' / ' + Number(v.target) : ''}</td><td><code>${e(v.version)}</code></td></tr>`).join('');
+  return `<section class="admin-card"><h2>Agent keys</h2>
+    <p>Register one key per agent. Ei agents share access to Ei study references.</p>
+    <form class="filterbar" method="post" action="/admin/simulation-key"><label>Agent name<input name="label" required maxlength="80"></label><button class="submit" name="action" value="register">Register API key</button></form>
+    ${keys ? `<div class="scroll-table"><table><thead><tr><th>Agent</th><th>Registered</th><th>Status</th><th>Action</th></tr></thead><tbody>${keys}</tbody></table></div>` : '<p>No agents registered yet.</p>'}
+  </section>
+  <section class="admin-card agent-setup"><h2>Agent setup prompt</h2><p>Save the key in your agent’s secret store, then copy this prompt.</p>
+    <div class="card-actions"><button class="submit" type="button" id="copy-agent-prompt">Copy setup prompt</button><span role="status" id="agent-copy-status"></span></div>
+    <p class="setup-prompt simulation-prompt" tabindex="0" id="agent-prompt">${e(instructions)}</p>
+  </section>
+  <section class="admin-card"><h2>Available rosters</h2>
+    ${rosters ? `<div class="scroll-table"><table><thead><tr><th>Customer pool</th><th>Study type</th><th>Buyers / target</th><th>Roster version</th></tr></thead><tbody>${rosters}</tbody></table></div>` : '<p>No published rosters yet.</p>'}
+    <details class="simulation-details"><summary>Publish an approved full roster</summary>
+      <form class="roster-form" method="post" action="/admin/simulation-key"><label>Customer pool<select name="poolId" required>${pools.map(p => `<option value="${e(p.id)}">${e(p.name)}${p.target ? ' · '+Number(p.target)+' required' : ''}</option>`).join('')}</select></label>
+      <label>Approved roster JSON<textarea required rows="5" name="members" placeholder='[{"id":"C01","name":"…","background":"…"}]'></textarea></label>
+      <label class="roster-confirm"><input type="checkbox" required name="approved" value="yes"> I verified eligibility, distinct personas, and permission to use this roster for Ei outreach.</label>
+      <div class="card-actions"><button name="action" value="publish">Publish immutable roster version</button></div></form></details>
+  </section>`;
 }
 export async function keyAction(request, env, user, page) {
   const data = await request.formData();
@@ -125,7 +133,7 @@ export async function keyAction(request, env, user, page) {
   return page(
     layout(
       'Coevolent API key',
-      `<section class="work"><h1>Key for ${e(label)}</h1><p>Save this one-time value in your agent’s secret store as <code>COEVOLENT_API_KEY</code>.</p><input aria-label="One-time API key" readonly value="${key}" style="width:100%"><p><a href="${e(back)}">Return to keys and agent setup</a></p></section>`,
+      `<section class="work"><div class="admin-card"><h1>Key for ${e(label)}</h1><p>Save this one-time value in your agent’s secret store as <code>COEVOLENT_API_KEY</code>.</p><input aria-label="One-time API key" readonly value="${key}" style="width:100%"><p><a href="${e(back)}">Return to keys and agent setup</a></p></div></section>`,
       true,
     ),
     201,

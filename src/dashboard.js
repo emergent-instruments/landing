@@ -190,6 +190,7 @@ export function layout(title, content, signedIn = false) {
 ${workbenchTypography}
 .admin-card {display:grid;gap:1rem;min-width:0;padding:clamp(1rem,2vw,1.75rem);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 .instrument + .admin-card,.admin-card + .admin-card {margin-top:clamp(1.25rem,2.5vw,2rem)}
+.work .simulation-details {margin:0;border:0;border-top:1px solid var(--line);padding:1rem 0 0}.simulation-details summary {cursor:pointer}.simulation-prompt {white-space:pre-wrap;max-height:14rem;overflow:auto}.roster-form,.roster-form label {display:grid;gap:.5rem;min-width:0}.roster-form {gap:1rem;padding-top:1rem}.roster-form :is(textarea,select){width:100%;box-sizing:border-box}.roster-form textarea {padding:.65rem;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);resize:vertical}.roster-form .roster-confirm {display:flex;align-items:baseline}.roster-confirm input {width:auto}
 .admin-card > p {max-width:78ch}
 .admin-card .setup-prompt {padding:1rem 1.25rem;background:var(--bg);border-inline-start:3px solid var(--accent);border-radius:4px;overflow-wrap:anywhere;user-select:all}
 .card-actions,.grant-list li {display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
