@@ -9,6 +9,15 @@
  * callbacks, Stripe's webhook, the demo's agent address): see
  * app/src/shared/hosts.ts and KEEP_ON_OLD_HOST in app/src/worker/api.ts.
  */
+import { admin } from './admin.js';
+
+const ADMIN_PATHS = new Set([
+  '/admin',
+  '/admin/',
+  '/admin/code',
+  '/admin/verify',
+  '/admin/logout',
+]);
 const OWN = new Set([
   '/',
   '/favicon.ico',
@@ -22,7 +31,9 @@ const OWN = new Set([
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const own = OWN.has(url.pathname) || url.pathname.startsWith('/_site/');
+    const adminPath = ADMIN_PATHS.has(url.pathname) || url.pathname.startsWith('/admin/research/') || url.pathname === '/admin/ready-room-action';
+    const own =
+      adminPath || OWN.has(url.pathname) || url.pathname.startsWith('/_site/');
     if (!own) return env.APP.fetch(request);
 
     // www and the .org domain show the page at the one address.
@@ -31,6 +42,7 @@ export default {
       url.host = env.SITE_HOST;
       return Response.redirect(url.href, 301);
     }
+    if (adminPath) return admin(request, env);
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return new Response('Method not allowed', {
         status: 405,

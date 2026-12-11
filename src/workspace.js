@@ -1,0 +1,316 @@
+import { dashboard, layout, escape as e } from './dashboard.js';
+import { loadMetrics } from './metrics.js';
+
+import { readyRoomView } from './rr-operator.js';
+
+const products = new Map([
+  ['ready-room', 'Ready Room'],
+  ['blobjot', 'Blobjot'],
+  ['coevolent', 'Coevolent'],
+]);
+export function link(product, tab, params = {}) {
+  return '/admin?' + new URLSearchParams({ product, tab, ...params });
+}
+function nav(product, tab) {
+  const item = (href, label, active) =>
+    '<a href="' +
+    e(href) +
+    '"' +
+    (active ? ' aria-current="page"' : '') +
+    '>' +
+    e(label) +
+    '</a>';
+  const links = [...products].map(([id, name]) =>
+    item(link(id, 'overview'), name, id === product),
+  );
+  let html =
+    '<nav class="workspace-nav" aria-label="Products">' +
+    [item('/admin', 'All products', !product), ...links].join('') +
+    '</nav>';
+  if (product) {
+    const tabs = [
+      ['overview', 'Overview'],
+      ['users', 'Users'],
+      ['outreach', 'Outreach'],
+    ];
+    if (product === 'ready-room')
+      tabs.push(['onboarding', 'Onboarding tests'], ['waitlist', 'Waitlist']);
+    html +=
+      '<nav class="view-nav" aria-label="' +
+      products.get(product) +
+      ' sections">' +
+      tabs
+        .map(([id, name]) => item(link(product, id), name, id === tab))
+        .join('') +
+      '</nav>';
+  }
+  return html;
+}
+export function section(product, tab, heading, body) {
+  return layout(
+    products.get(product) + ' · ' + heading,
+    nav(product, tab) +
+      '<section class="work"><h1>' +
+      e(heading) +
+      '</h1>' +
+      body +
+      '</section>',
+    true,
+  );
+}
+export function counts(items) {
+  return (
+    '<dl class="counts">' +
+    items
+      .map(
+        ([label, n]) =>
+          '<div><dt>' + e(label) + '</dt><dd>' + e(n) + '</dd></div>',
+      )
+      .join('') +
+    '</dl>'
+  );
+}
+export function fields(items) {
+  return (
+    '<dl>' +
+    items
+      .map(
+        ([label, value]) =>
+          '<dt>' + e(label) + '</dt><dd>' + e(value ?? '—') + '</dd>',
+      )
+      .join('') +
+    '</dl>'
+  );
+}
+export function table(labels, rows) {
+  return (
+    '<div class="scroll-table"><table><thead><tr>' +
+    labels.map((label) => '<th scope="col">' + e(label) + '</th>').join('') +
+    '</tr></thead><tbody>' +
+    rows
+      .map(
+        (cells) =>
+          '<tr>' +
+          cells.map((cell) => '<td>' + cell + '</td>').join('') +
+          '</tr>',
+      )
+      .join('') +
+    '</tbody></table></div>'
+  );
+}
+function emailAction(email) {
+  return email
+    ? '<a href="mailto:' + e(encodeURIComponent(email)) + '">Compose email</a>'
+    : '';
+}
+const sources = {
+  bjUsers:
+    "SELECT account_id id, coalesce(nullif(github_login,''),email) name, email, access status, created_at created FROM ei_account",
+  coUsers:
+    'SELECT id,name,contact_email email,segment status,created_at created FROM clients',
+  coOutreach:
+    'SELECT id,name,email,status,created_at created,company,notes,target_url FROM inquiries',
+};
+async function records(product, tab, env, url) {
+  const p = url.searchParams,
+    outreach = tab === 'outreach',
+    bj = product === 'blobjot',
+    staticList = bj && outreach;
+  const db = bj ? env.BJ : env.CO;
+  const heading = outreach
+    ? bj
+      ? 'Blobjot prospects'
+      : 'Coevolent inquiries'
+    : bj
+      ? 'Blobjot users'
+      : 'Coevolent client organizations';
+  if (!staticList && !db)
+    return section(
+      product,
+      tab,
+      heading,
+      '<p>No data source is connected in this environment.</p>',
+    );
+  const q = (p.get('q') || '').trim().slice(0, 160),
+    page = Math.max(0, Math.min(100000, parseInt(p.get('page'), 10) || 0)),
+    size = 25;
+  const urlFor = (params) =>
+    e(link(product, tab, { q, page: String(page), ...params }));
+  const filter = (r) =>
+    [r.name, r.channel, r.tier, r.context].some((v) =>
+      v?.toLowerCase().includes(q.toLowerCase()),
+    );
+  let rows, total, metrics, selected;
+  if (staticList) {
+    const prospects = env.prospects;
+    const all = prospects
+      .map((r, i) => ({ ...r, id: String(i + 1), status: r.tier }))
+      .filter(filter);
+    total = all.length;
+    rows = all.slice(size * page, size * (page + 1));
+    selected = all.find((r) => r.id === p.get('id'));
+    metrics = counts([
+      ['Prospects', prospects.length],
+      ...['Farcaster', 'LinkedIn'].map((c) => [
+        c,
+        prospects.filter((r) => r.channel === c).length,
+      ]),
+    ]);
+  } else {
+    const sql = outreach
+      ? sources.coOutreach
+      : bj
+        ? sources.bjUsers
+        : sources.coUsers;
+    const base =
+      ' FROM (' +
+      sql +
+      ") WHERE instr(lower(coalesce(name,'') || ' ' || coalesce(email,'') || ' ' || coalesce(status,'')),lower(?))>0";
+    const result = await db.batch([
+      db.prepare('SELECT count(*) n' + base).bind(q),
+      db
+        .prepare(
+          'SELECT *' + base + ' ORDER BY created DESC,id LIMIT ? OFFSET ?',
+        )
+        .bind(q, size, page * size),
+    ]);
+    total = result[0].results[0].n;
+    rows = result[1].results;
+    selected = rows.find((r) => r.id === p.get('id'));
+    metrics = '';
+    if (outreach) {
+      const statuses = await db
+        .prepare(
+          'SELECT status,count(*) n FROM inquiries GROUP BY status ORDER BY status',
+        )
+        .all();
+      metrics = counts([
+        ['Inquiries', statuses.results.reduce((n, r) => n + r.n, 0)],
+        ...statuses.results.map((r) => [r.status, r.n]),
+      ]);
+    }
+  }
+  const filterForm =
+    '<form class="filterbar" method="get"><input type="hidden" name="product" value="' +
+    product +
+    '"><input type="hidden" name="tab" value="' +
+    tab +
+    '"><label>Search <input type="search" name="q" value="' +
+    e(q) +
+    '"></label><button>Search</button></form>';
+  const contact =
+    staticList && selected
+      ? selected.channel === 'Farcaster' && /^@[\w.-]+$/.test(selected.name)
+        ? '<a href="https://farcaster.xyz/' +
+          e(selected.name.slice(1)) +
+          '">Open Farcaster profile</a>'
+        : selected.channel === 'LinkedIn'
+          ? '<a href="https://www.linkedin.com/search/results/people/?keywords=' +
+            e(encodeURIComponent(selected.name)) +
+            '">Find on LinkedIn</a>'
+          : ''
+      : emailAction(selected?.email);
+  const detail = selected
+    ? '<aside id="detail"><h2>' +
+      e(selected.name) +
+      '</h2>' +
+      fields(
+        staticList
+          ? [
+              ['Channel', selected.channel],
+              ['Priority', selected.tier],
+              ['Context', selected.context],
+              ['Pitch angle', selected.angle || '—'],
+            ]
+          : [
+              ['Email', selected.email],
+              ['Status', selected.status],
+              ['Created', selected.created],
+              ...(outreach
+                ? [
+                    ['Company', selected.company],
+                    ['Inquiry', selected.notes],
+                    ['Target', selected.target_url],
+                  ]
+                : []),
+            ],
+      ) +
+      '<div class="actions">' +
+      contact +
+      '<a href="' +
+      urlFor({}) +
+      '">Close details</a></div></aside>'
+    : '';
+  const list = table(
+    [
+      'Name',
+      staticList ? 'Channel' : 'Email',
+      staticList ? 'Priority' : outreach || bj ? 'Status' : 'Segment',
+    ],
+    rows.map((r) => [
+      '<a href="' +
+        urlFor({ id: r.id }) +
+        '#detail">' +
+        e(r.name || 'Unnamed') +
+        '</a>',
+      e((staticList ? r.channel : r.email) || '—'),
+      e(r.status || '—'),
+    ]),
+  );
+  const pager =
+    '<nav class="pager" aria-label="Pages">' +
+    (page ? '<a href="' + urlFor({ page: page - 1 }) + '">Previous</a>' : '') +
+    (total > (page + 1) * size
+      ? '<a href="' + urlFor({ page: page + 1 }) + '">Next</a>'
+      : '') +
+    '</nav>';
+  return section(
+    product,
+    tab,
+    heading,
+    metrics +
+      filterForm +
+      '<p>' +
+      total +
+      ' matching records</p>' +
+      detail +
+      list +
+      pager,
+  );
+}
+export async function workspace(request, env, user) {
+  const url = new URL(request.url),
+    product = url.searchParams.get('product'),
+    tab = url.searchParams.get('tab') || 'overview';
+  const now = new Date();
+  if (!product)
+    return dashboard(await loadMetrics(env, now), now, nav(null, null));
+  if (!products.has(product)) return null;
+  if (tab === 'overview')
+    return dashboard(
+      await loadMetrics(env, now, products.get(product)),
+      now,
+      nav(product, tab),
+      products.get(product) + ' overview',
+    );
+  if (product === 'ready-room') {
+    if (tab === 'outreach') {
+      const body = env.research.get('view.txt'),
+        css = env.research.get('research.css');
+      return layout(
+        'Ready Room outreach',
+        nav(product, tab) +
+          '<style>' +
+          css +
+          '</style><div class="research">' +
+          body +
+          '</div><script src="/admin/research/research.js" defer></script>',
+        true,
+      );
+    }
+    if (['users', 'waitlist', 'onboarding'].includes(tab))
+      return readyRoomView(request, env, user, tab);
+  } else if (['users', 'outreach'].includes(tab))
+    return records(product, tab, env, url);
+  return null;
+}
