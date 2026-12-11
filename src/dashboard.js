@@ -1,4 +1,8 @@
-import { brandHead, widthScriptIntegrity } from './admin-brand.js';
+import {
+  brandHead,
+  widthScriptIntegrity,
+  scrollScriptIntegrity,
+} from './admin-brand.js';
 export const escape = (value) =>
   String(value).replace(
     /[&<>"']/g,
@@ -128,7 +132,7 @@ h1 { font-size:34px; }
 @media(max-width:520px) { .product { grid-template-columns:1fr; } }
 `;
 export function layout(title, content, signedIn = false) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">${brandHead}${signedIn ? `<script src="/_site/admin-width.js" integrity="${widthScriptIntegrity}"></script>` : ''}<title>${title} | Emergent Instruments</title><style>${styles}html[data-full-width] .top .wrap,html[data-full-width] main.wrap,html[data-full-width] .research {max-width:none}
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">${brandHead}${signedIn ? `<script src="/_site/admin-width.js" integrity="${widthScriptIntegrity}"></script><script defer src="/_site/admin-scroll.js" integrity="${scrollScriptIntegrity}"></script>` : ''}<title>${title} | Emergent Instruments</title><style>${styles}html[data-full-width] .top .wrap,html[data-full-width] main.wrap,html[data-full-width] .research {max-width:none}
 .header-actions {display:flex;align-items:center;gap:1rem;margin-inline-start:auto}
 .header-actions .width-control {display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap;cursor:pointer;font-size:.9rem;color:var(--ink-2);margin:0}
 .width-control input {width:1rem;height:1rem;padding:0;margin:0;accent-color:var(--accent)}

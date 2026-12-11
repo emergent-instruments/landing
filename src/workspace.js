@@ -287,7 +287,9 @@ async function records(product, tab, env, url) {
     '<nav class="pager" aria-label="Pages">' +
     (page ? '<a href="' + urlFor({ page: page - 1 }) + '">Previous</a>' : '') +
     (total > (page + 1) * size
-      ? '<a href="' + urlFor({ page: page + 1 }) + '">Next</a>'
+      ? '<a data-next-page href="' +
+        urlFor({ page: page + 1 }) +
+        '">Load more</a>'
       : '') +
     '</nav>';
   return section(

@@ -133,7 +133,12 @@
     return '<div class="out"><span class="name">' + esc(r.name) + '</span><span class="seg">' + esc(r.segment) + '</span><span>' + esc(r.out_reason) + '</span>' + (l ? '<span class="seg">Source: ' + l + '</span>' : '') + '</div>';
   }
 
+  var scrollObserver;
+  var appendProspects;
+  var displayed = 0;
   function draw() {
+    if (scrollObserver) scrollObserver.disconnect();
+    appendProspects = null;
     var v = view(), isOut = v === 'room-priorities', isFit = v === 'fit-profile', rows = data[v] || [], scored = v !== 'ruled-out' && !isFit && !isOut;
     document.querySelectorAll('#tabs a').forEach(function (a) {
       if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -167,8 +172,34 @@
       });
       drawGroups();
     }
-    $('count').textContent = 'Showing ' + shown.length + ' of ' + rows.length + (scored ? '. Select a business to open its details' + (Object.keys(outreach).length ? ' and outreach options.' : '.') : ' removed from the ranking.');
-    $('list').innerHTML = shown.length ? (scored ? '<table class="prospects"><thead><tr><th>Rank</th><th>Business</th><th>Recommended room</th><th>Fit</th><th>Outreach</th></tr></thead><tbody>' + shown.map(bizRow).join('') + '</tbody></table>' : shown.map(outRow).join('')) : '<p class="empty">Nothing matches these filters. Clear the filters to see the whole list.</p>';
+    var list = $('list');
+    list.innerHTML = !shown.length ? '<p class="empty">Nothing matches these filters. Clear the filters to see the whole list.</p>' : scored ? '<table class="prospects"><thead><tr><th>Rank</th><th>Business</th><th>Recommended room</th><th>Fit</th><th>Outreach</th></tr></thead><tbody></tbody></table>' : '';
+    var dest = list.querySelector('tbody') || list;
+    var more = document.createElement('button');
+    more.type = 'button';
+    more.textContent = 'Load more prospects';
+    list.append(more);
+    displayed = 0;
+    appendProspects = function () {
+      var start = displayed;
+      displayed = Math.min(start + 30, shown.length);
+      var content = shown.slice(start, displayed).map(function(row,i){ return scored ? bizRow(row,start+i) : outRow(row); }).join('');
+      if (dest === list) more.insertAdjacentHTML('beforebegin',content);
+      else dest.insertAdjacentHTML('beforeend',content);
+      $('count').textContent = 'Showing ' + displayed + ' of ' + shown.length + ' matching prospects.';
+      if (displayed === shown.length) {
+        if (scrollObserver) scrollObserver.disconnect();
+        more.remove();
+      }
+    };
+    more.onclick = appendProspects;
+    if (window.IntersectionObserver) {
+      scrollObserver = new IntersectionObserver(function(entries){
+        if(entries.some(function(entry){return entry.isIntersecting;})) appendProspects();
+      },{rootMargin:'0px 0px 160px 0px'});
+      scrollObserver.observe(more);
+    }
+    appendProspects();
   }
 
   function optHtml(o, first) {
@@ -263,6 +294,7 @@
   function closePanel() {
     if ($('panel').hidden) return;
     $('panel').hidden = true; $('scrim').hidden = true;
+    while (appendProspects && open.i >= displayed && displayed < shown.length) appendProspects();
     var b = document.querySelector('#list .biz[data-i="' + open.i + '"]');
     open.i = -1;
     document.querySelectorAll('#list .biz[aria-current]').forEach(function (x) { x.removeAttribute('aria-current'); });

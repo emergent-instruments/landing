@@ -290,24 +290,28 @@ test('migrated API mutations require an Ei operator and a same-origin request', 
   }
 });
 
-test('workspace width script matches the integrity attribute and content policy', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const { createHash } = await import('node:crypto');
-  const script = await readFile(
-    new URL('../public/_site/admin-width.js', import.meta.url),
+for (const scriptName of ['admin-width', 'admin-scroll'])
+  test(
+    scriptName + ' matches the integrity attribute and content policy',
+    async () => {
+      const { readFile } = await import('node:fs/promises');
+      const { createHash } = await import('node:crypto');
+      const script = await readFile(
+        new URL('../public/_site/' + scriptName + '.js', import.meta.url),
+      );
+      const integrity =
+        'sha256-' + createHash('sha256').update(script).digest('base64');
+      const result = await visit(environment(), '/admin', {
+        headers: operatorHeaders,
+      });
+      const html = await result.text();
+      assert.ok(html.includes('integrity="' + integrity + '"'));
+      assert.ok(
+        result.headers
+          .get('Content-Security-Policy')
+          .includes("'" + integrity + "'"),
+      );
+      assert.match(html, /rel="icon" href="\/favicon.svg/);
+      assert.match(html, /id="workspace-width"/);
+    },
   );
-  const integrity =
-    'sha256-' + createHash('sha256').update(script).digest('base64');
-  const result = await visit(environment(), '/admin', {
-    headers: operatorHeaders,
-  });
-  const html = await result.text();
-  assert.ok(html.includes('integrity="' + integrity + '"'));
-  assert.ok(
-    result.headers
-      .get('Content-Security-Policy')
-      .includes("'" + integrity + "'"),
-  );
-  assert.match(html, /rel="icon" href="\/favicon.svg/);
-  assert.match(html, /id="workspace-width"/);
-});

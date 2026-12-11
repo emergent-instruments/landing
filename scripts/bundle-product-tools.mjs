@@ -1,3 +1,8 @@
+import { pageIndexes, readIndexes } from './page-coevolent-indexes.mjs';
+import {
+  scrollProductLists,
+  scrollRowsSource,
+} from './scroll-product-lists.mjs';
 // Pin product UI and admin handlers so a product checkout can change independently.
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -65,9 +70,32 @@ for (const [name, root] of [
       {
         name: 'ei-workspace-links',
         setup(build) {
+          build.onResolve({ filter: /^ei-scroll-rows$/ }, () => ({
+            path: 'scroll-rows.jsx',
+            namespace: 'workspace',
+          }));
+          build.onLoad({ filter: /.*/, namespace: 'workspace' }, () => ({
+            contents: scrollRowsSource,
+            loader: 'jsx',
+            resolveDir: root,
+          }));
+          build.onLoad(
+            {
+              filter:
+                /\/(Users|Activation|RunsView|PersonasView|ArtifactsView)\.tsx$/,
+            },
+            (args) => ({
+              loader: 'tsx',
+              contents: scrollProductLists(
+                readFileSync(args.path, 'utf8'),
+                args.path,
+                root,
+              ),
+            }),
+          );
           build.onLoad({ filter: /src\/react-app\/lib\/api\.ts$/ }, (args) => ({
             loader: 'ts',
-            contents: readFileSync(args.path, 'utf8').replaceAll(
+            contents: readIndexes(readFileSync(args.path, 'utf8')).replaceAll(
               '/api/admin/',
               '/admin/tools/coevolent/api/',
             ),
@@ -76,10 +104,11 @@ for (const [name, root] of [
             { filter: /src\/react-app\/admin\/OutreachView\.tsx$/ },
             (args) => ({
               loader: 'tsx',
-              contents: readFileSync(args.path, 'utf8').replace(
-                'href={`/r/',
-                'href={`https://coevolent.com/r/',
-              ),
+              contents: scrollProductLists(
+                readFileSync(args.path, 'utf8'),
+                args.path,
+                root,
+              ).replace('href={`/r/', 'href={`https://coevolent.com/r/'),
             }),
           );
           build.onLoad(
@@ -105,7 +134,16 @@ for (const [name, root] of [
                   'onNavigate(`/admin/${target}`);\n\t\t\twindow.history.replaceState(null, "", `/admin/${target}?id=${encodeURIComponent(id)}`);',
                   'onNavigate(`/admin/${target}?id=${encodeURIComponent(id)}`);',
                 );
-              return { loader: 'tsx', contents: source };
+              source = source
+                .replace(
+                  'Object.values(loaders).map((load) => load())',
+                  "(section === 'overview' ? ['me','overview','meta'] : ['me',section,...(['runs','artifacts','personas'].includes(section)?['meta']:[])]).map(key=>loaders[key]())",
+                )
+                .replace('}, [loaders]);', '}, [loaders,section]);');
+              return {
+                loader: 'tsx',
+                contents: scrollProductLists(source, args.path, root),
+              };
             },
           );
         },
@@ -115,6 +153,20 @@ for (const [name, root] of [
 }
 await build({
   ...shared,
+  plugins: [
+    {
+      name: 'bounded-indexes',
+      setup(build) {
+        build.onLoad(
+          { filter: /worker\/routes\/(admin|workbench)\.ts$/ },
+          (args) => ({
+            loader: 'ts',
+            contents: pageIndexes(readFileSync(args.path, 'utf8')),
+          }),
+        );
+      },
+    },
+  ],
   format: 'esm',
   stdin: {
     resolveDir: co,

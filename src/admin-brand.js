@@ -1,3 +1,5 @@
+export const scrollScriptIntegrity =
+  'sha256-nsoPAHI9Ok2UgmMeyK2ebYTvcI/S68+v4iRdzscj0lE=';
 export const widthScriptIntegrity =
   'sha256-sAF0uP/IKCJNlkxyrE9vdDEppo2+dGIqShOrWaXbYZM=';
 // The workspace uses the same brand assets as the Ei landing page.

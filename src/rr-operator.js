@@ -153,6 +153,16 @@ export async function readyRoomView(request, env, user, tab) {
     if (!response.ok) throw Error('Ready Room operator service unavailable');
     return response.json();
   }
+  const listPage = Math.max(0, parseInt(p.get('page'), 10) || 0);
+  const batch = 50;
+  const visible = (items) =>
+    items.slice(listPage * batch, (listPage + 1) * batch);
+  const moreLink = (items, params = {}) =>
+    items.length > (listPage + 1) * batch
+      ? '<a data-next-page href="' +
+        target({ ...params, page: listPage + 1 }) +
+        '">Load more</a>'
+      : '';
   let body = '';
   if (tab === 'users') {
     const q = (p.get('q') || '').slice(0, 160),
@@ -261,10 +271,10 @@ export async function readyRoomView(request, env, user, tab) {
           target({ ...filters, page: page - 1 }) +
           '">Previous</a>'
         : '') +
-      'Page ' +
-      (page + 1) +
       (hasMore
-        ? '<a href="' + target({ ...filters, page: page + 1 }) + '">Next</a>'
+        ? '<a data-next-page href="' +
+          target({ ...filters, page: page + 1 }) +
+          '">Load more</a>'
         : '') +
       '</nav><p>Room and job milestones use the personal workspace. Agent milestones reflect current connections.</p>';
   } else if (tab === 'waitlist') {
@@ -282,7 +292,7 @@ export async function readyRoomView(request, env, user, tab) {
       ]) +
       table(
         ['Account', 'Email', 'Access', 'Action'],
-        accounts.map((r) => [
+        visible(accounts).map((r) => [
           e(r.githubLogin || '—'),
           e(r.email || '—'),
           e(r.access),
@@ -290,7 +300,8 @@ export async function readyRoomView(request, env, user, tab) {
             ? form(tab, 'activate', 'Activate and email', { id: r.accountId })
             : form(tab, 'retry', 'Retry activation email', { id: r.accountId }),
         ]),
-      );
+      ) +
+      moreLink(accounts);
   } else {
     const { versions } = await get('dashboard/releases'),
       version = p.get('version') || versions[0];
@@ -302,11 +313,12 @@ export async function readyRoomView(request, env, user, tab) {
         {},
         '<label>Release <input required name="version" pattern="v[0-9]{2}\\.[0-9]{2}\\.[0-9]{2}" placeholder="v00.00.00"></label>',
       ) +
-      '<nav class="pager" aria-label="Releases">' +
-      versions
+      '<nav class="pager" data-append-list aria-label="Releases">' +
+      visible(versions)
         .map((v) => '<a href="' + target({ version: v }) + '">' + e(v) + '</a>')
         .join('') +
-      '</nav>';
+      '</nav>' +
+      moreLink(versions, { version });
     if (version && versions.includes(version) && versionPattern.test(version)) {
       const { checks } = await get('dashboard/releases/' + version);
       body +=
