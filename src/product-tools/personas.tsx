@@ -150,8 +150,14 @@ export function PersonasView({
 		<div className={`wb-split ${selectedId ? "has-panel" : ""}`}>
 			<div className="wb-list-col">
 				<div className="wb-filters">
-					<label>Collection <select value={collection} onChange={e=>setCollection(e.target.value)}><option value="general">General personas</option><option value="history">Historical snapshots</option></select></label>
-          <FilterSelect
+					<FilterSelect
+						label="Collection"
+						allLabel="General personas"
+						value={collection === "general" ? "" : collection}
+						onChange={value => setCollection(value || "general")}
+						options={[{ value: "history", label: "Historical snapshots" }]}
+					/>
+					<FilterSelect
 						label="Kind"
 						value={kind}
 						onChange={setKind}

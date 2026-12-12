@@ -33,6 +33,7 @@ const documentPolicy =
 const theme = `
 ${workbenchCorners}
 .admin-content {--wb-r-sm:var(--ei-radius-sm);--wb-r-md:var(--ei-radius-lg)}
+.admin-content :is(.dd-field,.wb-search-input,select,textarea,input:not([type=checkbox],[type=radio],[type=hidden])) {border-radius:var(--ei-radius-sm)}
 .wb-table {border-radius:var(--ei-radius-md)}
 
 html {color-scheme:light} html:not([data-theme="light"]) {color-scheme:dark} body {margin:0}
