@@ -11,7 +11,7 @@
     }
   }
   function apply(value) {
-    const theme = value === 'light' ? 'light' : 'dark';
+    const theme = value === 'dark' ? 'dark' : 'light';
     root.dataset.theme = theme;
     root.dataset.adminTheme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -21,7 +21,7 @@
   let initial;
   try {
     initial = window.parent !== window ? window.parent.document.documentElement.dataset.theme : localStorage.getItem(key);
-  } catch { /* Dark is the default when storage is unavailable. */ }
+  } catch { /* Light is the default when storage is unavailable. */ }
   apply(initial);
   document.addEventListener('DOMContentLoaded', updateButton);
   document.addEventListener('click', event => {

@@ -5,7 +5,7 @@ export const workbenchCorners = `:root {
   --ei-radius-md: 10px;
   --ei-radius-lg: 14px;
 }`;
-export const themeScriptIntegrity = 'sha256-nJMjUfnPkjmHXGMCrE87tamddxGUp6Obwg7NQz/Pcv8=';
+export const themeScriptIntegrity = 'sha256-VkB8NnxBDLArGbxon6iHLDcCwFnX+RKrFuk1DBCBny0=';
 export const rowsScriptIntegrity = 'sha256-Xeo5h7fHXO3hfafD0fLIkNLQDViK8lcgW/PD5CxGSvc=';
 export const outreachScriptIntegrity =
   'sha256-SIEeiiiuW5I2h+kdUqNfdgmtPUqMLu4BVRcfGPETCec=';
@@ -17,8 +17,8 @@ export const brandHead = `
 <link rel="icon" href="/favicon.ico?v=ei" sizes="48x48">
 <link rel="icon" href="/favicon.svg?v=ei" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#303030">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#edeae7">
 <script src="/_site/theme.js" integrity="${themeScriptIntegrity}"></script>
 <meta property="og:site_name" content="Emergent Instruments">
 <meta property="og:title" content="Emergent Instruments admin workspace">

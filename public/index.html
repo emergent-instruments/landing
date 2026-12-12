@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#303030">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#edeae7">
 <script src="/_site/theme.js"></script>
 <title>Emergent Instruments | Precise tools for the age of agents</title>
 <meta name="description" content="Emergent Instruments makes software for working with AI: Ready Room for running workflows with agents, Blobjot for defining how software products behave, Coevolent for simulated buyers and Kernle for agent memory." />
@@ -122,7 +122,7 @@
   --t-body: 15px;
   --t-small: 14px;
 }
-:root:not([data-theme="light"]) {
+:root[data-theme="dark"] {
     --bg: var(--ryugu);
     --surface: #3a3a3a;
     --ink: var(--cloud);
@@ -140,7 +140,7 @@
 
 
 :root {color-scheme:light}
-:root:not([data-theme="light"]) {color-scheme:dark}
+:root[data-theme="dark"] {color-scheme:dark}
 .header-icon {display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px}
 .header-icon:hover {background:var(--surface);border-color:var(--accent)}
 .header-icon svg {width:20px;height:20px}
@@ -352,7 +352,7 @@ footer a:hover { color: var(--ink); }
       <a href="#find" class="wide">Products</a>
       <a href="#why" class="wide">Why we build</a>
       <a href="mailto:support@emergentinstruments.com">Contact</a>
-    <button type="button" class="header-icon" data-theme-toggle aria-label="Dark mode" aria-pressed="true" title="Switch to light mode"><svg class="when-on" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="when-off" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.7 13.1A8.8 8.8 0 0 1 10.9 3.3a8.8 8.8 0 1 0 9.8 9.8Z"/></svg></button></nav>
+    <button type="button" class="header-icon" data-theme-toggle aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode"><svg class="when-on" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="when-off" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.7 13.1A8.8 8.8 0 0 1 10.9 3.3a8.8 8.8 0 1 0 9.8 9.8Z"/></svg></button></nav>
   </div>
 </header>
 

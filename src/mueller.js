@@ -21,9 +21,11 @@ const invite = [
   ['What I’d like to hear', 'Tell me when you could walk with me, which tools you’re comfortable teaching and one repetitive task you’ve made easier. We can talk through a first session and compensation together before scheduling anything.'],
 ];
 
+const themeIcons = `<svg class="when-on" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="when-off" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.7 13.1A8.8 8.8 0 0 1 10.9 3.3a8.8 8.8 0 1 0 9.8 9.8Z"/></svg>`;
+
 const handout = `
 <figure>
-  <div class="faces" data-card-theme="dark">
+  <div class="faces" data-card-theme="light">
     <article class="front">
       <div class="row"><span class="brand-lockup">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="4" r="1.75" /> <path d="M12 5.75v14.5M9.25 8h5.5M3.25 15.35v-1.6L12 20.25l8.75-6.5v1.6" /> </svg>
@@ -57,7 +59,19 @@ const handout = `
       <p class="why">We build Ready Room and want to learn how you work. No purchase or signup required.</p>
     </article>
   </div>
-  <figcaption><button id="card-theme" aria-label="Dark card" aria-pressed="true">Light card</button><button id="flip">View back ↻</button><button onclick="window.print()">Print both sides</button></figcaption>
+  <figcaption>
+    <button class="header-icon" id="card-theme" aria-label="Dark card" aria-pressed="false" title="Switch card to dark mode">${themeIcons}</button>
+    <button class="header-icon" id="flip" aria-label="Show back of card" title="Show back of card">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v18M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M16 5h4a2 2 0 0 1 2 2v2m0 6v2a2 2 0 0 1-2 2h-4M6 12h14m-3-3 3 3-3 3"/>
+      </svg>
+    </button>
+    <button class="header-icon" aria-label="Print both sides" title="Print both sides" onclick="window.print()">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+        <path d="M6 8V3h12v5M6 17H3a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3M6 14h12v7H6zM17 11h2"/>
+      </svg>
+    </button>
+  </figcaption>
 </figure>`;
 
 export function proposalPage(audience) {
@@ -71,11 +85,15 @@ export function proposalPage(audience) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>${title} · ${label} · Emergent Instruments</title>
+<meta name="theme-color" content="#edeae7">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/_site/mueller.css">
 <script src="/_site/theme.js"></script></head>
 <body><div class="wrap">
-<header class="row"><a href="/"><img width="34" height="34" src="/favicon.svg" alt="">Emergent Instruments</a>
-<button class="header-icon" data-theme-toggle aria-label="Dark mode"><span class="when-on">☀</span><span class="when-off">☾</span></button></header>
+<header class="row"><a class="brand" href="/" aria-label="Emergent Instruments, home">
+      <svg aria-hidden="true" viewBox="0 0 240 240"><path fill="currentColor" d="M0 0H80V40H40V100H68V140H40V200H120V240H0ZM240 240H160V200H200V140H172V100H200V40H120V0H240ZM100 116H140V184H100ZM96 80a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/></svg>
+      <span class="ei-name">Emergent Instruments</span>
+    </a>
+<button type="button" class="header-icon" data-theme-toggle aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">${themeIcons}</button></header>
 <main><section class="hero"><div>
 <small>${label} &nbsp; / &nbsp; Austin, TX</small><h1>${title}</h1>
 <p>${internal ? 'I’d like to offer Mueller residents a free hour of hands-on AI help. We’ll see which everyday tasks people want to repeat in Ready Room and which they can already handle with the tools they have.' : 'I’m inviting a few people I know to knock on doors with me and help neighbors use AI at work. I’m proposing paid consulting sessions plus equity in Ready Room.'}</p>
@@ -94,16 +112,27 @@ ${(internal ? team : invite).map(([heading, copy]) => `<div class="detail"><h3>$
 <script>
 const theme = document.querySelector('#card-theme');
 const faces = document.querySelector('.faces');
-theme.onclick = () => {
-  const dark = faces.dataset.cardTheme === 'light';
+const preference = 'ei.mueller.card.theme';
+function applyCardTheme(value) {
+  const dark = value === 'dark';
   faces.dataset.cardTheme = dark ? 'dark' : 'light';
   theme.setAttribute('aria-pressed', String(dark));
-  theme.textContent = dark ? 'Light card' : 'Dark card';
+  theme.title = dark ? 'Switch card to light mode' : 'Switch card to dark mode';
+}
+try { applyCardTheme(localStorage.getItem(preference)); } catch { /* Start in light mode. */ }
+theme.onclick = () => {
+  applyCardTheme(faces.dataset.cardTheme === 'light' ? 'dark' : 'light');
+  try { localStorage.setItem(preference, faces.dataset.cardTheme); } catch { /* Session only. */ }
 };
+window.addEventListener('storage', event => {
+  if (event.key === preference || event.key === null) applyCardTheme(event.newValue);
+});
 const flip = document.querySelector('#flip');
 flip.onclick = () => {
   const back = faces.classList.toggle('reverse');
-  flip.textContent = back ? 'View front ↻' : 'View back ↻';
+  flip.classList.toggle('showing-back', back);
+  flip.title = back ? 'Show front of card' : 'Show back of card';
+  flip.setAttribute('aria-label', flip.title);
 };
 </script></body></html>`;
 }

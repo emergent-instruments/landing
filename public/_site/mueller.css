@@ -33,7 +33,7 @@
   --t-body: 15px;
   --t-small: 14px;
 }
-:root:not([data-theme="light"]) {
+:root[data-theme="dark"] {
     --bg: var(--ryugu);
     --surface: #3a3a3a;
     --ink: var(--cloud);
@@ -51,7 +51,7 @@
 
 
 :root {color-scheme:light}
-:root:not([data-theme="light"]) {color-scheme:dark}
+:root[data-theme="dark"] {color-scheme:dark}
 .header-icon {display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px}
 .header-icon:hover {background:var(--surface);border-color:var(--accent)}
 .header-icon svg {width:20px;height:20px}
@@ -67,8 +67,14 @@ a { color: inherit; }
 .wrap{max-width:1130px}
 .row,figcaption,.strip{display:flex;align-items:center;justify-content:space-between}
 header{height:84px;border-bottom:1px solid var(--line)}
-header a{display:flex;align-items:center;gap:10px;font:700 21px Rajdhani,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-decoration:none}
-.header-icon{font:24px system-ui}
+.brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; min-height: 44px; }
+.brand svg { width: 28px; height: 28px; flex: none; color: var(--mark); }
+.ei-name { font-family: Rajdhani, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1; font-size: 21px; white-space: nowrap; }
+@media(max-width:680px){
+  .ei-name {font-size:17px}
+  .brand {gap:9px}
+  .brand svg {width:22px;height:22px}
+}
 .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;padding:76px 0}
 small{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--accent)}
 h1,h2,h3,p,figure,blockquote{margin:0}
@@ -182,10 +188,8 @@ article>svg{width:100%;display:block}
 .request a{font-size:4cqw;font-weight:600}
 .request img{width:22cqw;height:auto}
 .why{font-size:3.05cqw}
-figcaption{gap:16px;margin-top:14px}
-#card-theme{border:1px solid var(--line);border-radius:8px;padding:7px 12px}
-figcaption button{background:none;font:600 14px Saira,sans-serif;border:0;color:var(--accent);cursor:pointer;padding:8px 0}
-figcaption button:hover{text-decoration:underline}
+figcaption{justify-content:center;gap:10px;margin-top:14px}
+#flip.showing-back svg{transform:scaleX(-1)}
 #plan,.closing{border-top:1px solid var(--line);padding:52px 0}
 #plan:before{content:'';display:block;height:12px;background:repeating-linear-gradient(90deg,var(--ink-2) 0 1px,transparent 1px 12px);margin:-52px 0 42px;opacity:.45}
 #plan h2{font-size:clamp(36px,4vw,52px);margin:10px 0 36px}
@@ -201,11 +205,8 @@ footer span{font-weight:400;font-size:14px}
 .hero{padding:40px 0}
 .detail{gap:12px}
 header{height:70px}
-header a{font-size:clamp(14px,4.6vw,20px);gap:5px}
 h1{font-size:clamp(47px,12vw,64px)}
 .hero>div>p{font-size:18px}
-figcaption{gap:10px}
-figcaption button{font-size:clamp(12px,3.5vw,14px)}
 footer{gap:16px;flex-wrap:wrap}
 }
 @page{size:5.5in 4.25in;margin:0}
