@@ -81,7 +81,7 @@ export async function loadMetrics(env, now, productName) {
         if (
           !db &&
           binding === 'CO' &&
-          env.SITE_HOST === 'site-staging.emergentinstruments.com'
+          env.SITE_HOST === 'staging.emergentinstruments.com'
         )
           return { name, error: 'No staging data source.' };
         const totals = metrics

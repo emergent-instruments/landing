@@ -41,6 +41,11 @@ export default {
       toolAssets,
     };
     const url = new URL(request.url);
+    if (url.hostname === 'site-staging.emergentinstruments.com' &&
+        env.SITE_HOST === 'staging.emergentinstruments.com') {
+      url.hostname = env.SITE_HOST;
+      return Response.redirect(url.href, 308);
+    }
     const agentRoute =
       url.pathname === '/mcp/workbench' ||
       url.pathname.startsWith('/oauth/workbench/') ||

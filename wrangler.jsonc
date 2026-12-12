@@ -27,6 +27,10 @@
         { "pattern": "staging.readyroom.dev/admin*", "zone_name": "readyroom.dev" },
         { "pattern": "staging.readyroom.dev/operator/waitlist*", "zone_name": "readyroom.dev" },
         {
+          "pattern": "staging.emergentinstruments.com/*",
+          "zone_name": "emergentinstruments.com"
+        },
+        {
           "pattern": "site-staging.emergentinstruments.com",
           "custom_domain": true,
         },
@@ -43,7 +47,7 @@
         {"binding":"CO","database_name":"ei-coevolent-admin-staging","database_id":"42a6b2f1-c09e-4870-886a-8b4e802d40c7"},
       ],
       "r2_buckets": [{ "binding":"CO_FILES", "bucket_name":"ei-coevolent-admin-staging" }],
-      "vars": { "SITE_HOST": "site-staging.emergentinstruments.com" },
+      "vars": { "SITE_HOST": "staging.emergentinstruments.com" },
     },
     "production": {
       "name": "emergent-instruments-site-production",
