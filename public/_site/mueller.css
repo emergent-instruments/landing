@@ -96,14 +96,15 @@ figure{min-width:0;container-type:inline-size}
   --tint:#dce5f2;
   --wall:#fcfaf5;
 }
+/* Ready Room landing page, dark "How it works" band. */
 .faces[data-card-theme="dark"]{
-  --paper:#0e1626;
-  --fg:#f3eee3;
-  --fg-2:#cdd4e0;
-  --fg-3:#a6b1c5;
-  --ion:#e8edf8;
-  --tint:#283a5c;
-  --wall:#162136;
+  --paper:#111a2b;
+  --fg:#f4efe4;
+  --fg-2:color-mix(in srgb,var(--fg) 86%,var(--paper));
+  --fg-3:color-mix(in srgb,var(--fg) 72%,var(--paper));
+  --ion:var(--fg);
+  --tint:color-mix(in srgb,var(--fg) 16%,var(--paper));
+  --wall:color-mix(in srgb,var(--fg) 6%,var(--paper));
 }
 article>svg {stroke:var(--ion)}
 article p{color:var(--fg-2)}
