@@ -1,6 +1,6 @@
 import { personaWorkbench } from './persona-library.js';
 import { workbenchTypography } from './admin-typography.js';
-import { brandHead } from './admin-brand.js';
+import { brandHead, workbenchCorners } from './admin-brand.js';
 import { escape as e } from './dashboard.js';
 
 export const coViews = [
@@ -31,6 +31,10 @@ export function toolFrame(product, view, url) {
 const documentPolicy =
   "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; img-src 'self' data: blob: https://avatars.githubusercontent.com; frame-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
 const theme = `
+${workbenchCorners}
+.admin-content {--wb-r-sm:var(--ei-radius-sm);--wb-r-md:var(--ei-radius-lg)}
+.wb-table {border-radius:var(--ei-radius-md)}
+
 html {color-scheme:light} html:not([data-theme="light"]) {color-scheme:dark} body {margin:0}
 .admin-shell {display:block!important; min-height:0!important}.admin-main{margin:0!important;width:100%!important}
 .admin-shell .admin-topbar-meta .pill,.product-layout>.product-header {display:none}

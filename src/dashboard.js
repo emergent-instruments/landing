@@ -1,6 +1,7 @@
 import { workbenchTypography } from './admin-typography.js';
 import {
   brandHead,
+  workbenchCorners,
   widthScriptIntegrity,
   scrollScriptIntegrity,
   rowsScriptIntegrity,
@@ -19,6 +20,7 @@ const date = (value, options) =>
     new Date(value),
   );
 const styles = `
+${workbenchCorners}
 
 /* Cloud · Rust · Ryugu, Sky on dark (ei/brand/README.md). Pairs are measured in RATIONALE.md. */
 :root {
@@ -38,7 +40,7 @@ const styles = `
   --panel-line: #5a5754;
   --panel-accent: var(--sky);
   --tick: #6a6663;
-  --radius: 16px;
+  --radius: var(--ei-radius-lg);
   --wrap: 1160px;
 }
 :root:not([data-theme="light"]) {
@@ -59,7 +61,7 @@ const styles = `
 
 :root {color-scheme:light}
 :root:not([data-theme="light"]) {color-scheme:dark}
-.header-icon {display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px}
+.header-icon {display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:var(--ei-radius-sm)}
 .header-icon:hover {background:var(--surface);border-color:var(--accent)}
 .header-icon svg {width:20px;height:20px}
 .header-icon[aria-pressed="true"] .when-off,.header-icon[aria-pressed="false"] .when-on {display:none}
@@ -108,8 +110,8 @@ h1,h2,p,dl,dd,figure { margin:0; }
 .login p { overflow-wrap:anywhere; margin-bottom:16px; }
 .login a { display:inline-block; margin-top:16px; color:var(--accent); }
 label,.login input { display:block; }
-.login input:not([type=hidden]) { width:100%; margin:8px 0 16px; padding:10px 12px; border:1px solid var(--ink-2); border-radius:8px; background:var(--bg); color:var(--ink); }
-button { cursor:pointer; min-height:44px; border:0; border-radius:8px; }
+.login input:not([type=hidden]) { width:100%; margin:8px 0 16px; padding:10px 12px; border:1px solid var(--ink-2); border-radius:var(--ei-radius-sm); background:var(--bg); color:var(--ink); }
+button { cursor:pointer; min-height:44px; border:0; border-radius:var(--ei-radius-sm); }
 .submit { background:var(--accent); color:var(--bg); padding:8px 16px; }
 .plain { color:var(--ink-2); background:transparent; padding:10px 12px; }
 .plain:hover { background:var(--surface); color:var(--ink); }
@@ -201,7 +203,7 @@ ${workbenchTypography}
 .instrument + .admin-card,.admin-card + .admin-card {margin-top:clamp(1.25rem,2.5vw,2rem)}
 .work .simulation-details {margin:0;border:0;border-top:1px solid var(--line);padding:1rem 0 0}.simulation-details summary {cursor:pointer}.simulation-prompt {white-space:pre-wrap;max-height:14rem;overflow:auto}.roster-form,.roster-form label {display:grid;gap:.5rem;min-width:0}.roster-form {gap:1rem;padding-top:1rem}.roster-form :is(textarea,select){width:100%;box-sizing:border-box}.roster-form textarea {padding:.65rem;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);resize:vertical}.roster-form .roster-confirm {display:flex;align-items:baseline}.roster-confirm input {width:auto}
 .admin-card > p {max-width:78ch}
-.admin-card .setup-prompt {padding:1rem 1.25rem;background:var(--bg);border-inline-start:3px solid var(--accent);border-radius:4px;overflow-wrap:anywhere;user-select:all}
+.admin-card .setup-prompt {padding:1rem 1.25rem;background:var(--bg);border-inline-start:3px solid var(--accent);border-radius:var(--ei-radius-xs);overflow-wrap:anywhere;user-select:all}
 .card-actions,.grant-list li {display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
 .admin-card button,.login .card-actions button {padding:.55rem 1rem}
 .admin-card .filterbar {align-items:end}
@@ -209,7 +211,7 @@ ${workbenchTypography}
 .grant-list {list-style:none;padding:0;margin:0}
 .grant-list li {justify-content:space-between;overflow-wrap:anywhere;padding:.75rem 0}
 .grant-list li + li {border-top:1px solid var(--line)}
-.agent-products {display:grid;gap:.45rem;margin:0 0 1rem;border:1px solid var(--line);border-radius:8px;padding:.75rem 1rem}
+.agent-products {display:grid;gap:.45rem;margin:0 0 1rem;border:1px solid var(--line);border-radius:var(--ei-radius-sm);padding:.75rem 1rem}
 .agent-products label {display:flex;align-items:center;gap:.5em}
 .agent-products input[type=checkbox] {width:1rem;min-height:0;margin:0}
 .outreach-count {margin:1rem 0 .75rem}
@@ -223,7 +225,7 @@ ${workbenchTypography}
 .work :is(input:not([type=hidden],[type=checkbox],[type=radio]),select,textarea) {
   box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;margin:0;
   padding:.5rem .75rem;color:var(--ink);background:var(--surface);
-  border:1px solid var(--ink-2);border-radius:8px;
+  border:1px solid var(--ink-2);border-radius:var(--ei-radius-sm);
 }
 .work .admin-select {min-width:0;max-width:100%}
 .work .admin-select select {width:100%;padding-inline-end:38px}
@@ -242,7 +244,11 @@ ${workbenchTypography}
 .work td,.work th {vertical-align:top}
 .work th:first-child,.work td:first-child {padding-inline-start:0}
 .work td:last-child,.work th:last-child {padding-inline-end:0}
-.work .scroll-table {min-width:0;max-width:100%}
+.work .scroll-table {min-width:0;max-width:100%;border:1px solid var(--line);border-radius:var(--ei-radius-md)}
+.work .scroll-table :is(th,td):first-child {padding-inline-start:.7rem}
+.work .scroll-table :is(th,td):last-child {padding-inline-end:.7rem}
+.work .scroll-table tbody tr:last-child td {border-bottom:0}
+.workspace-detail-frame,#outreach-panel {border-radius:var(--ei-radius-lg) 0 0 var(--ei-radius-lg)}
 .work .counts dd {--ei-type:var(--ei-metric)}
 .work .counts dt {--ei-type:var(--ei-caption)}
 .work .counts {align-items:flex-start}

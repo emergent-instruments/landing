@@ -1,3 +1,10 @@
+// Blobjot shape scale, shared by the admin shell and product frames.
+export const workbenchCorners = `:root {
+  --ei-radius-xs: 6px;
+  --ei-radius-sm: 8px;
+  --ei-radius-md: 10px;
+  --ei-radius-lg: 14px;
+}`;
 export const themeScriptIntegrity = 'sha256-nJMjUfnPkjmHXGMCrE87tamddxGUp6Obwg7NQz/Pcv8=';
 export const rowsScriptIntegrity = 'sha256-Xeo5h7fHXO3hfafD0fLIkNLQDViK8lcgW/PD5CxGSvc=';
 export const outreachScriptIntegrity =

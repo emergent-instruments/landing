@@ -20,8 +20,9 @@ export function WorkspaceDetailPortal({ title, onClose, children }) {
         copy.textContent = Array.from(sheet.cssRules, rule => rule.cssText).join('\n');
         doc.head.append(copy);
       }
+      doc.body.classList.add('admin-content');
       const style = doc.createElement('style');
-      style.textContent = 'html,body{margin:0;height:100%}body .wb-panel{position:static;box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0;border:0;border-radius:0}';
+      style.textContent = 'html,body{margin:0;height:100%}body.admin-content{padding:0;max-width:none}body .wb-panel{position:static;box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0;border:0;border-radius:0}';
       doc.head.append(style);
     }
     function theme() {
