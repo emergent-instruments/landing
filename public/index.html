@@ -214,10 +214,10 @@ h1 em { font-style: normal; color: var(--accent); }
 .start .dom { display: block; margin-top: 2px; color: var(--panel-accent); }
 /* The whole row is a link: on hover or focus the domain underlines and an arrow steps in.
    Touch screens have no hover, so the arrow shows there all the time. */
-.start .dom::after { content: "\00a0→"; display: inline-block; opacity: 0; transition: opacity 160ms ease, transform 160ms ease; }
-.route:hover .dom::after, .route:focus-visible .dom::after { opacity: 1; transform: translateX(2px); }
+.start .dom svg { width: 1em; height: 1em; margin-left: .25em; vertical-align: -.14em; opacity: 0; transition: opacity 160ms ease, transform 160ms ease; }
+.route:hover .dom svg, .route:focus-visible .dom svg { opacity: 1; transform: translateX(2px); }
 .route:hover .dom, .route:focus-visible .dom { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-@media (hover: none) { .start .dom::after { opacity: 1; } }
+@media (hover: none) { .start .dom svg { opacity: 1; } }
 /* One tile for all four icons: rounded, with a hairline ring so Blobjot's Ryugu tile shows on the panel */
 .icon { border-radius: 22%; display: block; box-shadow: 0 0 0 1px var(--panel-line); }
 .icon-rr { color: var(--cloud); background: var(--ryugu); padding: 6px; }
@@ -336,6 +336,7 @@ footer a:hover { color: var(--ink); }
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <symbol id="route-arrow" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2 10h16m-6-6 6 6-6 6"/></symbol>
     <symbol id="ei-mark" viewBox="0 0 240 240"><path fill="currentColor" d="M0 0H80V40H40V100H68V140H40V200H120V240H0ZM240 240H160V200H200V140H172V100H200V40H120V0H240ZM100 116H140V184H100ZM96 80a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/></symbol>
     <symbol id="anchor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.25a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0-3.5Z"/><path d="M12 5.75V20.25"/><path d="M9.25 8H14.75"/><path d="M3.25 15.35V13.75L12 20.25L20.75 13.75V15.35"/></g></symbol>
     <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></symbol>
@@ -375,7 +376,7 @@ footer a:hover { color: var(--ink); }
                 <span class="pname" id="r1-name">Ready Room</span>
                 <span class="desc" id="r1-desc">Give each job a playbook. Track handoffs and see what needs your approval.</span>
               </span>
-              <span class="start" id="r1-start"><span class="price">Free · Pro $19/month</span><span class="dom">runreadyroom.com</span></span>
+              <span class="start" id="r1-start"><span class="price">Free · Pro $19/month</span><span class="dom">runreadyroom.com<svg aria-hidden="true"><use href="#route-arrow"/></svg></span></span>
             </a>
           </li>
           <li>
@@ -386,7 +387,7 @@ footer a:hover { color: var(--ink); }
                 <span class="pname" id="r2-name">Blobjot</span>
                 <span class="desc" id="r2-desc">Map what users can do and how the product responds. Give coding agents that map to build from.</span>
               </span>
-              <span class="start" id="r2-start"><span class="price">Free · Pro $19/month</span><span class="dom">blobjot.com</span></span>
+              <span class="start" id="r2-start"><span class="price">Free · Pro $19/month</span><span class="dom">blobjot.com<svg aria-hidden="true"><use href="#route-arrow"/></svg></span></span>
             </a>
           </li>
           <li>
@@ -397,7 +398,7 @@ footer a:hover { color: var(--ink); }
                 <span class="pname" id="r3-name">Coevolent</span>
                 <span class="desc" id="r3-desc">100 to 250 simulated buyers read your site, and we show you where they read it differently.</span>
               </span>
-              <span class="start" id="r3-start"><span class="price">From $450, done for you</span>Back in 2–4 working days<span class="dom">coevolent.com</span></span>
+              <span class="start" id="r3-start"><span class="price">From $450, done for you</span>Back in 2–4 working days<span class="dom">coevolent.com<svg aria-hidden="true"><use href="#route-arrow"/></svg></span></span>
             </a>
           </li>
           <li>
@@ -408,7 +409,7 @@ footer a:hover { color: var(--ink); }
                 <span class="pname" id="r4-name">Kernle</span>
                 <span class="desc" id="r4-desc">AI emotion for more natural memory management.</span>
               </span>
-              <span class="start" id="r4-start"><span class="price">Open source · MIT</span><code>pip install kernle</code><span class="dom">Kernle on GitHub</span></span>
+              <span class="start" id="r4-start"><span class="price">Open source · MIT</span><code>pip install kernle</code><span class="dom">Kernle on GitHub<svg aria-hidden="true"><use href="#route-arrow"/></svg></span></span>
             </a>
           </li>
         </ul>

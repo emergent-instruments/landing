@@ -122,7 +122,7 @@ export function workbenchOAuth(env) {
             <p>Callback destination: ${e(info.redirectHost)}${info.isLoopback ? ' (local application)' : ''}</p>
             <form method="post" action="/admin/agent-consent"><input type="hidden" name="handle" value="${e(tx.handle)}">
             <fieldset class="agent-products"><legend>Choose products</legend>${[...products].map(([id, name]) => `<label><input type="checkbox" name="product" value="${id}"> ${name}</label>`).join('')}</fieldset>
-            <p>Allow the checked products, or grant access to all four. You can revoke this connection under Ei → Admins.</p>
+            <p>Allow the checked products, or grant access to all four. You can revoke this connection in the Admins tab of Ei.</p>
             <div class="card-actions"><button class="submit" name="decision" value="allow">Allow selected products</button> <button name="decision" value="allow-all">Allow all four products</button> <button name="decision" value="deny">Decline</button></div></form></section>`;
           const response = page(layout('Connect an admin agent', body));
           for (const [k, v] of tx.headers) response.headers.set(k, v);

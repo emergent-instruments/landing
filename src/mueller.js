@@ -1,3 +1,4 @@
+import { arrow } from './arrow.js';
 export const proposals = new Map([
   ['/mueller/brief-87d53b69a3', 'team'],
   ['/mueller/invitation-f62c040e95', 'invite'],
@@ -55,7 +56,7 @@ const handout = `
       <h2>Bring a real example.</h2>
       <p>Turn notes into a follow-up email or build a weekly report. Use sample data and try ChatGPT, Claude, Gemini, Ready Room or a tool you choose.</p>
       <div class="request"><img width="96" height="96" src="/_site/mueller-request.svg" alt="Scan to email Emergent Instruments">
-      <div><a href="mailto:support@emergentinstruments.com?subject=Mueller%20AI%20session">Request a free session ↗</a><br>support@emergentinstruments.com</div></div>
+      <div><a href="mailto:support@emergentinstruments.com?subject=Mueller%20AI%20session">Request a free session ${arrow('external')}</a><br>support@emergentinstruments.com</div></div>
       <p class="why">We build Ready Room and want to learn how you work. No purchase or signup required.</p>
     </article>
   </div>
@@ -97,7 +98,7 @@ export function proposalPage(audience) {
 <small>${label} &nbsp; / &nbsp; Austin, TX</small><h1>${title}</h1>
 <p>${internal ? 'I’d like to offer Mueller residents a free hour of hands-on AI help. We’ll see which everyday tasks people want to repeat in Ready Room and which they can already handle with the tools they have.' : 'I’m inviting a few people I know to knock on doors with me and help neighbors use AI at work. I’m proposing paid consulting sessions plus equity in Ready Room.'}</p>
 <p class="note">${internal ? 'I’m sharing the plan for feedback. Nobody on the existing team needs to knock on doors or run sessions.' : 'The first step is a conversation about the work, your availability and what fair compensation looks like.'}</p>
-<a class="cta" href="${internal ? '#plan' : email}">${internal ? 'Read the plan ↓' : 'Talk to Sean ↗'}</a>
+<a class="cta" href="${internal ? '#plan' : email}">${internal ? 'Read the plan' : 'Talk to Sean'} ${arrow(internal ? 'down' : 'external')}</a>
 </div>${handout}</section>
 <section id="plan"><small>${internal ? 'Pilot proposal' : 'Your role'}</small>
 <h2>${internal ? 'Start with 500 doors' : 'A walk and a working session'}</h2>
@@ -106,7 +107,7 @@ ${(internal ? team : invite).map(([heading, copy]) => `<div class="detail"><h3>$
 <section class="closing"><small>At the door</small>
 <blockquote>“Hi, we’re with Emergent Instruments. We make Ready Room, a tool for repeating tasks with AI. We’re offering Mueller neighbors a free hour of help. How do you use AI at work?”</blockquote>
 </section></main>
-<footer class="row"><div>Sean Hart<br><span>Founder, Emergent Instruments</span></div><a class="cta" href="${email}">${action} ↗</a></footer>
+<footer class="row"><div>Sean Hart<br><span>Founder, Emergent Instruments</span></div><a class="cta" href="${email}">${action} ${arrow('external')}</a></footer>
 </div>
 <script>
 const faces = document.querySelector('.faces');

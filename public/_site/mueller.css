@@ -82,6 +82,7 @@ h1,h2{font:700 clamp(54px,6vw,78px)/.98 Rajdhani,sans-serif;letter-spacing:-.035
 .hero>div>p{font-size:20px;line-height:1.48}
 .hero>div>p.note{font-size:16px;color:var(--ink-2);margin:16px 0 26px}
 .cta{display:inline-block;background:var(--accent);color:var(--bg);border-radius:8px;text-decoration:none;font:600 16px Saira,sans-serif;padding:12px 20px}
+.cta svg,.request a svg{vertical-align:-.14em}
 .cta:hover{filter:brightness(1.1)}
 figure{min-width:0;container-type:inline-size}
 .faces{

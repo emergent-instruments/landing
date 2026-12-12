@@ -1,3 +1,4 @@
+import { arrow } from './arrow.js';
 import { sentBox, hideSentField, sentKeys } from './outreach-sent.js';
 import { escape as e } from './dashboard.js';
 import { recordPanel } from './record-panel.js';
@@ -153,7 +154,7 @@ export async function outreachRecords(url, db, accountId, view, prospects = []) 
     const current = key === sort;
     const direction = desc ? 'descending' : 'ascending';
     const sortHref = href({ sort: key, dir: current && !desc ? 'desc' : '', page: '' });
-    return `<th scope="col"${current ? ` aria-sort="${direction}"` : ''}><a href="${e(sortHref)}">${e(label)}${current ? ` <span aria-hidden="true">${desc ? '↓' : '↑'}</span>` : ''}</a></th>`;
+    return `<th scope="col"${current ? ` aria-sort="${direction}"` : ''}><a href="${e(sortHref)}">${e(label)}${current ? ` ${arrow(desc ? 'down' : 'up')}` : ''}</a></th>`;
   }).join('');
   const rows = list.results.map((contact) => `<tr>
     <td>${sentBox(view.sentProduct, contact.id, contact.name, contact.sent)}</td>
