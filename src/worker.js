@@ -10,6 +10,7 @@ import {onProductDomain} from './admin-redirects.js';
  * callbacks, Stripe's webhook, the demo's agent address): see
  * app/src/shared/hosts.ts and KEEP_ON_OLD_HOST in app/src/worker/api.ts.
  */
+import { proposals, proposalPage } from './mueller.js';
 import { admin } from './admin.js';
 
 const ADMIN_PATHS = new Set([
@@ -40,8 +41,9 @@ export default {
     if (legacy) return legacy;
     const url = new URL(request.url);
     const adminPath = ADMIN_PATHS.has(url.pathname) || url.pathname.startsWith('/admin/tools/') || url.pathname.startsWith('/admin/research/') || url.pathname === '/admin/ready-room-action';
+    const audience = proposals.get(url.pathname);
     const own =
-      adminPath || OWN.has(url.pathname) || url.pathname.startsWith('/_site/');
+      audience || adminPath || OWN.has(url.pathname) || url.pathname.startsWith('/_site/');
     if (!own) return env.APP.fetch(request);
 
     // www and the .org domain show the page at the one address.
@@ -57,6 +59,14 @@ export default {
         headers: { Allow: 'GET, HEAD' },
       });
 
+    if (audience) return new Response(request.method === 'HEAD' ? null : proposalPage(audience), {
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+        'X-Robots-Tag': 'noindex, nofollow, noarchive',
+      },
+    });
     const production = env.SITE_HOST === 'emergentinstruments.com';
     if (url.pathname === '/robots.txt')
       return new Response(
