@@ -97,7 +97,7 @@ figure{min-width:0;container-type:inline-size}
   --wall:#fcfaf5;
 }
 /* Ready Room landing page, dark "How it works" band. */
-.faces[data-card-theme="dark"]{
+:root:not([data-theme="dark"]) .faces{
   --paper:#111a2b;
   --fg:#f4efe4;
   --fg-2:color-mix(in srgb,var(--fg) 86%,var(--paper));
@@ -215,6 +215,6 @@ footer{gap:16px;flex-wrap:wrap}
 body,.wrap,.hero{display:block;width:100%;max-width:none;margin:0;padding:0;background:white}
 header.row,footer.row,.hero>div,#plan,.closing,figcaption{display:none}
 .faces{display:block}
-.faces article{visibility:visible;box-shadow:none;border-radius:0;height:4.25in;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.faces article,.faces.reverse .front{visibility:visible;box-shadow:none;border-radius:0;height:4.25in;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .back{break-before:page}
 }

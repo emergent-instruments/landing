@@ -25,7 +25,7 @@ const themeIcons = `<svg class="when-on" viewBox="0 0 24 24" aria-hidden="true" 
 
 const handout = `
 <figure>
-  <div class="faces" data-card-theme="light">
+  <div class="faces">
     <article class="front">
       <div class="row"><span class="brand-lockup">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="4" r="1.75" /> <path d="M12 5.75v14.5M9.25 8h5.5M3.25 15.35v-1.6L12 20.25l8.75-6.5v1.6" /> </svg>
@@ -60,7 +60,6 @@ const handout = `
     </article>
   </div>
   <figcaption>
-    <button class="header-icon" id="card-theme" aria-label="Dark card" aria-pressed="false" title="Switch card to dark mode">${themeIcons}</button>
     <button class="header-icon" id="flip" aria-label="Show back of card" title="Show back of card">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 3v18M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M16 5h4a2 2 0 0 1 2 2v2m0 6v2a2 2 0 0 1-2 2h-4M6 12h14m-3-3 3 3-3 3"/>
@@ -110,23 +109,7 @@ ${(internal ? team : invite).map(([heading, copy]) => `<div class="detail"><h3>$
 <footer class="row"><div>Sean Hart<br><span>Founder, Emergent Instruments</span></div><a class="cta" href="${email}">${action} ↗</a></footer>
 </div>
 <script>
-const theme = document.querySelector('#card-theme');
 const faces = document.querySelector('.faces');
-const preference = 'ei.mueller.card.theme';
-function applyCardTheme(value) {
-  const dark = value === 'dark';
-  faces.dataset.cardTheme = dark ? 'dark' : 'light';
-  theme.setAttribute('aria-pressed', String(dark));
-  theme.title = dark ? 'Switch card to light mode' : 'Switch card to dark mode';
-}
-try { applyCardTheme(localStorage.getItem(preference)); } catch { /* Start in light mode. */ }
-theme.onclick = () => {
-  applyCardTheme(faces.dataset.cardTheme === 'light' ? 'dark' : 'light');
-  try { localStorage.setItem(preference, faces.dataset.cardTheme); } catch { /* Session only. */ }
-};
-window.addEventListener('storage', event => {
-  if (event.key === preference || event.key === null) applyCardTheme(event.newValue);
-});
 const flip = document.querySelector('#flip');
 flip.onclick = () => {
   const back = faces.classList.toggle('reverse');
