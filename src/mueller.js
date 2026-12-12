@@ -23,16 +23,25 @@ const invite = [
 
 const handout = `
 <figure>
-  <div class="faces">
+  <div class="faces" data-card-theme="dark">
     <article class="front">
-      <div class="row"><strong><img src="/_site/rr-anchor.svg" width="28" height="28" alt="">Ready Room</strong><small>Mueller · Austin</small></div>
+      <div class="row"><span class="brand-lockup">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="4" r="1.75" /> <path d="M12 5.75v14.5M9.25 8h5.5M3.25 15.35v-1.6L12 20.25l8.75-6.5v1.6" /> </svg>
+      <span class="brand-lockup-name">Ready Room</span>
+      <span class="brand-lockup-by">
+        <span class="brand-lockup-lead">
+          <span class="brand-lockup-word">by</span> <span>Emergent</span>
+        </span>
+        <span>Instruments</span>
+      </span>
+    </span><small>Mueller · Austin</small></div>
       <h2>What could AI take<br>off your plate?</h2>
       <p>Bring one task you repeat at work. Spend a free hour with us making it easier.</p>
       <svg viewBox="0 0 440 84" aria-hidden="true" fill="none" stroke="#0f1c33" stroke-width="1.7" stroke-linejoin="round">
         <defs>
-          <g id="house"><path fill="#fcfaf5" d="M0 80V32L30 8l30 24v48Z"/><path d="M-4 35 30 8l34 27M0 50h60M6 80V57h14v23m8-22h24v14H28zM40 58v14M14 32h32v11H14zM30 32v11"/><path fill="#0f1c33" d="M9 80V60h8v20"/></g>
-          <g id="tree"><path fill="#dce5f2" d="M0 62C-25 62-12 20 0 20S25 62 0 62Z"/><path d="M0 80V41m0 15-7-8m7 3 6-7"/></g>
-          <g id="flat"><path fill="#dce5f2" d="M0 80V18h68v62Z"/><path d="M-3 18h74M-2 49h72M7 26h54v14H7ZM20 26v14m14-14v14m14-14v14M8 80V56h32v24m-32-9h32M47 80V56h13v24"/></g>
+          <g id="house"><path fill="var(--wall)" d="M0 80V32L30 8l30 24v48Z"/><path d="M-4 35 30 8l34 27M0 50h60M6 80V57h14v23m8-22h24v14H28zM40 58v14M14 32h32v11H14zM30 32v11"/><path fill="var(--ion)" d="M9 80V60h8v20"/></g>
+          <g id="tree"><path fill="var(--tint)" d="M0 62C-25 62-12 20 0 20S25 62 0 62Z"/><path d="M0 80V41m0 15-7-8m7 3 6-7"/></g>
+          <g id="flat"><path fill="var(--tint)" d="M0 80V18h68v62Z"/><path d="M-3 18h74M-2 49h72M7 26h54v14H7ZM20 26v14m14-14v14m14-14v14M8 80V56h32v24m-32-9h32M47 80V56h13v24"/></g>
         </defs>
         <circle cx="352" cy="26" r="21" fill="#ebc883" stroke="none"/>
         <use href="#flat" x="4"/><use href="#house" x="83"/><use href="#tree" x="74"/><use href="#flat" x="174"/><use href="#house" x="252"/><use href="#tree" x="158"/><use href="#tree" x="317"/><use href="#house" x="367"/><path d="M0 80h440"/>
@@ -48,7 +57,7 @@ const handout = `
       <p class="why">We build Ready Room and want to learn how you work. No purchase or signup required.</p>
     </article>
   </div>
-  <figcaption><span>Handout preview</span><button id="flip">View back ↻</button><button onclick="window.print()">Print both sides</button></figcaption>
+  <figcaption><button id="card-theme" aria-label="Dark card" aria-pressed="true">Light card</button><button id="flip">View back ↻</button><button onclick="window.print()">Print both sides</button></figcaption>
 </figure>`;
 
 export function proposalPage(audience) {
@@ -83,9 +92,17 @@ ${(internal ? team : invite).map(([heading, copy]) => `<div class="detail"><h3>$
 <footer class="row"><div>Sean Hart<br><span>Founder, Emergent Instruments</span></div><a class="cta" href="${email}">${action} ↗</a></footer>
 </div>
 <script>
+const theme = document.querySelector('#card-theme');
+const faces = document.querySelector('.faces');
+theme.onclick = () => {
+  const dark = faces.dataset.cardTheme === 'light';
+  faces.dataset.cardTheme = dark ? 'dark' : 'light';
+  theme.setAttribute('aria-pressed', String(dark));
+  theme.textContent = dark ? 'Light card' : 'Dark card';
+};
 const flip = document.querySelector('#flip');
 flip.onclick = () => {
-  const back = document.querySelector('.faces').classList.toggle('reverse');
+  const back = faces.classList.toggle('reverse');
   flip.textContent = back ? 'View front ↻' : 'View back ↻';
 };
 </script></body></html>`;

@@ -67,10 +67,10 @@ a { color: inherit; }
 .wrap{max-width:1130px}
 .row,figcaption,.strip{display:flex;align-items:center;justify-content:space-between}
 header{height:84px;border-bottom:1px solid var(--line)}
-header a,strong{display:flex;align-items:center;gap:10px;font:700 21px Rajdhani,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-decoration:none}
+header a{display:flex;align-items:center;gap:10px;font:700 21px Rajdhani,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-decoration:none}
 .header-icon{font:24px system-ui}
 .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;padding:76px 0}
-small,figcaption span{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--accent)}
+small{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--accent)}
 h1,h2,h3,p,figure,blockquote{margin:0}
 h1,h2{font:700 clamp(54px,6vw,78px)/.98 Rajdhani,sans-serif;letter-spacing:-.035em;margin:18px 0 24px;text-wrap:balance}
 .hero>div>p{font-size:20px;line-height:1.48}
@@ -78,25 +78,112 @@ h1,h2{font:700 clamp(54px,6vw,78px)/.98 Rajdhani,sans-serif;letter-spacing:-.035
 .cta{display:inline-block;background:var(--accent);color:var(--bg);border-radius:8px;text-decoration:none;font:600 16px Saira,sans-serif;padding:12px 20px}
 .cta:hover{filter:brightness(1.1)}
 figure{min-width:0;container-type:inline-size}
-.faces{display:grid}
-article{grid-area:1/1;aspect-ratio:5.5/4.25;width:100%;background:#f5f0e4;color:#0a1322;box-shadow:0 12px 26px #0002;border-radius:6px;font:500 4cqw/1.4 Inter,sans-serif;display:flex;flex-direction:column;overflow:hidden;justify-content:space-between;padding:6cqw 6cqw 0}
+.faces{
+  display:grid;
+  --sans:Inter,sans-serif;
+  --hull:Rajdhani,var(--sans);
+  --paper:#f5f0e4;
+  --fg:#0a1322;
+  --fg-2:#2d3c56;
+  --fg-3:#58677f;
+  --ion:#0f1c33;
+  --tint:#dce5f2;
+  --wall:#fcfaf5;
+}
+.faces[data-card-theme="dark"]{
+  --paper:#0e1626;
+  --fg:#f3eee3;
+  --fg-2:#cdd4e0;
+  --fg-3:#a6b1c5;
+  --ion:#e8edf8;
+  --tint:#283a5c;
+  --wall:#162136;
+}
+article>svg {stroke:var(--ion)}
+article p{color:var(--fg-2)}
+
+article{grid-area:1/1;aspect-ratio:5.5/4.25;width:100%;background:var(--paper);color:var(--fg);box-shadow:0 12px 26px #0002;border-radius:6px;font:400 4cqw/1.5 var(--sans);letter-spacing:-.012em;display:flex;flex-direction:column;overflow:hidden;justify-content:space-between;padding:6cqw 6cqw 0}
 .back,.reverse .front{visibility:hidden}
 .reverse .back{visibility:visible}
-article small{color:#2d3c56;font-size:2.55cqw;letter-spacing:.095em}
-strong{font-size:4.6cqw;gap:1.6cqw}
-strong img{width:6cqw;height:auto}
-article h2{font:780 8.45cqw/1.01 Inter,sans-serif;letter-spacing:-.055em;margin:2cqw 0 0}
-article svg{width:100%;display:block}
-.strip{background:#0f1c33;color:#fcfaf5;font-size:3.2cqw;margin:-1cqw -6cqw 0;padding:2.8cqw 6cqw;font-weight:700}
-.strip span{font-weight:450;font-size:2.9cqw}
+article small{color:var(--fg-3);font:600 2.55cqw/1.3 var(--sans);letter-spacing:.08em}
+.brand-lockup {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  column-gap: 0.4em;
+  row-gap: 0.34em;
+  align-items: center;
+  justify-content: start;
+  font: 700 4.65cqw/1 var(--sans);
+  /* Without this the variable Inter draws the name narrower and the two lines
+     stop matching. */
+  font-optical-sizing: none;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: inherit;
+}
+/* The anchor runs from the top of the name to the endorsement's baseline. Its
+   drawing sits a little above the middle of its box; translate centres it. */
+.brand-lockup > svg {
+  grid-row: 1 / span 2;
+  width: 1.8em;
+  height: 1.8em;
+  margin: -0.166em 0;
+  translate: 0 0.056em;
+}
+.brand-lockup-name {
+  margin-right: -0.12em;
+  text-box: trim-both cap alphabetic;
+}
+/* 0.622 is the size at which the line is as wide as the name; space-between
+   takes up any rounding. */
+.brand-lockup-by {
+  grid-column: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25em;
+  font: 700 0.622em/1 var(--hull);
+  letter-spacing: 0.06em;
+}
+.brand-lockup-by span {
+  text-box: trim-both cap alphabetic;
+}
+.brand-lockup-by > span:last-child {
+  margin-right: -0.06em;
+}
+.brand-lockup-lead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.36em;
+}
+.brand-lockup-word {
+  font: 500 0.78em/1 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg-3);
+}
+/* Where lines cannot be trimmed to the capitals, close the gaps instead. */
+@supports not (text-box: trim-both cap alphabetic) {
+  .brand-lockup {
+    row-gap: 0;
+  }
+  .brand-lockup-name {
+    line-height: 0.9;
+  }
+}
+article h2{font:600 8.45cqw/1.04 var(--sans);letter-spacing:-.035em;margin:2cqw 0 0}
+article>svg{width:100%;display:block}
+.strip{background:var(--ion);color:var(--paper);font-size:3.2cqw;margin:-1cqw -6cqw 0;padding:2.8cqw 6cqw;font-weight:600}
+.strip span{font-weight:400;font-size:2.9cqw}
 .back{padding-bottom:5cqw;font-size:3.55cqw}
 .back h2{font-size:7.3cqw}
-.request{display:flex;align-items:center;gap:3cqw;border-block:1px solid #0f1c3333;padding:2cqw 0;font-size:3cqw}
-.request a{font-size:4cqw;font-weight:750}
+.request{display:flex;align-items:center;gap:3cqw;border-block:1px solid var(--fg-3);padding:2cqw 0;font-size:3cqw}
+.request a{font-size:4cqw;font-weight:600}
 .request img{width:22cqw;height:auto}
 .why{font-size:3.05cqw}
 figcaption{gap:16px;margin-top:14px}
-figcaption span{margin-right:auto;color:var(--ink-2);font-size:10px}
+#card-theme{border:1px solid var(--line);border-radius:8px;padding:7px 12px}
 figcaption button{background:none;font:600 14px Saira,sans-serif;border:0;color:var(--accent);cursor:pointer;padding:8px 0}
 figcaption button:hover{text-decoration:underline}
 #plan,.closing{border-top:1px solid var(--line);padding:52px 0}
@@ -118,7 +205,7 @@ header a{font-size:clamp(14px,4.6vw,20px);gap:5px}
 h1{font-size:clamp(47px,12vw,64px)}
 .hero>div>p{font-size:18px}
 figcaption{gap:10px}
-figcaption span{max-width:80px}
+figcaption button{font-size:clamp(12px,3.5vw,14px)}
 footer{gap:16px;flex-wrap:wrap}
 }
 @page{size:5.5in 4.25in;margin:0}
