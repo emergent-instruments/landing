@@ -300,7 +300,7 @@
     open.i = i; if (from) open.from = from;
     $('panel').hidden = false;
     drawPanel();
-    $('panel-close').focus();
+    $('panel').focus({ preventScroll: true });
   }
   function closePanel(restoreFocus) {
     if ($('panel').hidden) return;
@@ -313,7 +313,6 @@
   }
   $('list').addEventListener('click', function (e) { var b = e.target.closest('.biz'); if (b) openPanel(Number(b.dataset.i), b); });
   $('ptabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) { open.tab = b.dataset.tab; drawPanel(); } });
-  $('panel-close').addEventListener('click', closePanel);
   document.addEventListener('click', function (e) {
     if ($('panel').hidden || e.target.closest('#panel,.biz')) return;
     if (e.target.closest('#list tr')?.querySelector('.biz') && !e.target.closest('a,button,input,label,select')) return;

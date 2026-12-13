@@ -59,12 +59,11 @@ function outreachChannels(value) {
     }).join('')}</ul></dd>`;
 }
 
-function detail(contact, closeHref, view, overlap, readyRoomSent) {
+function detail(contact, view, overlap, readyRoomSent) {
   if (!contact) return '';
   return `<aside class="outreach-detail" aria-labelledby="outreach-name">
     <div class="outreach-detail-heading">
       <h2 id="outreach-name" tabindex="-1">${e(contact.name)}</h2>
-      <a href="${e(closeHref)}" data-close-outreach>Close<span class="outreach-sr"> details</span></a>
     </div>
     <dl>${view.fields(contact).map(([label, value, note]) =>
       `<dt>${e(label)}</dt><dd>${note ? `<strong>${e(value)}</strong><br>${e(note)}` : e(value)}</dd>`
@@ -185,7 +184,7 @@ export async function outreachRecords(url, db, accountId, view, prospects = []) 
         </table></div>${pager}` : `<p>No ${e(view.plural)} match these filters.</p>`}
       </div>
     </div>
-    ${recordPanel(detail(selected, href(), view, overlap, readyRoomSent))}
+    ${recordPanel(detail(selected, view, overlap, readyRoomSent))}
   </div>`;
 }
 

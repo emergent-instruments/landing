@@ -116,7 +116,7 @@
 
 
 
-<aside id="panel" role="dialog" aria-labelledby="panel-name" hidden>
+<aside id="panel" tabindex="-1" role="dialog" aria-labelledby="panel-name" hidden>
   <div class="drawer-head">
     <div class="panel-top">
       <div class="panel-title">
@@ -126,7 +126,6 @@
       <div class="panel-actions">
         <button type="button" id="panel-prev">Previous</button>
         <button type="button" id="panel-next">Next</button>
-        <button type="button" id="panel-close">Close</button>
       </div>
     </div>
     <div class="panel-meta" id="panel-meta"></div>

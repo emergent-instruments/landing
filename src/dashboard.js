@@ -188,6 +188,7 @@ export function layout(title, content, signedIn = false) {
 .outreach-split {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
 .outreach-results {min-width:0}
 .workspace-detail-frame {position:fixed;inset:0 0 0 auto;z-index:30;width:min(42rem,calc(100% - 24px));height:100%;border:0;border-left:1px solid var(--line);background:var(--surface);box-shadow:-8px 0 32px #0003}
+[data-record-panel]:focus, .research #panel:focus, .workspace-detail-frame:focus {outline:none}
 #outreach-panel {position:fixed;inset:0 0 0 auto;z-index:30;width:min(42rem,calc(100% - 24px));overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border-left:1px solid var(--line);box-shadow:-8px 0 32px #0003}
 .work #outreach-panel > aside {border:0;margin:0;padding:clamp(16px,3vw,32px);border-radius:0}
 #outreach-panel > aside > h2 {margin:0 0 1rem}

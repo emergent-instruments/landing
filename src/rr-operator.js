@@ -240,9 +240,7 @@ export async function readyRoomView(request, env, user, tab) {
           { id: detail.accountId },
           '<label>Reason <input name="note"></label>',
         ) +
-        '<a href="' +
-        target(params) +
-        '" data-close-outreach>Close details</a></aside>';
+        '</aside>';
     body += recordPanel(panel);
     body += table(
       [

@@ -270,11 +270,8 @@ async function records(product, tab, env, url) {
                 : []),
             ],
       ) +
-      '<div class="actions">' +
-      contact +
-      '<a href="' +
-      urlFor({}) +
-      '" data-close-outreach>Close details</a></div></aside>'
+      (contact ? '<div class="actions">' + contact + '</div>' : '') +
+      '</aside>'
     : '';
   const list = table(
     [

@@ -25,6 +25,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (restoreFocus && opener?.isConnected) opener.focus({ preventScroll: true });
   }
 
+  function dismiss(restoreFocus) {
+    const url = new URL(location.href);
+    url.searchParams.delete('id');
+    url.hash = '';
+    close(url, !panel.hidden, restoreFocus);
+  }
+
   async function open(url, push) {
     pending?.abort();
     const request = new AbortController();
@@ -48,28 +55,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.addEventListener('click', async (event) => {
-    const link = event.target.closest(links + ', [data-close-outreach]');
+    const link = event.target.closest(links);
     if (link && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
-      if (link.hasAttribute('data-close-outreach')) {
-        const url = new URL(location.href);
-        url.searchParams.delete('id');
-        url.hash = '';
-        close(url, true);
-      } else {
-        opener = link;
-        const url = new URL(link.href);
-        open(url, true);
-      }
+      opener = link;
+      open(new URL(link.href), true);
       return;
     }
     if (!panel.contains(event.target) && (!panel.hidden || pending)) {
       // The delegated row handler activates its link even when a cell was clicked.
       if (event.target.closest('tr')?.querySelector(links) && !event.target.closest('input,button,select,a,label')) return;
-      const url = new URL(location.href);
-      url.searchParams.delete('id');
-      url.hash = '';
-      close(url, !panel.hidden, false);
+      dismiss(false);
     }
     if (!event.target.closest('[data-copy-draft]')) return;
     const draft = panel.querySelector('textarea');
@@ -84,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !panel.hidden) panel.querySelector('[data-close-outreach]').click();
+    if (event.key === 'Escape' && (!panel.hidden || pending)) dismiss(true);
   });
 
   addEventListener('popstate', () => {
