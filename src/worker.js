@@ -46,7 +46,27 @@ export default {
       audience || adminPath || OWN.has(url.pathname) || url.pathname.startsWith('/_site/');
     if (!own) return env.APP.fetch(request);
 
-    // www and the .org domain show the page at the one address.
+    const production = env.SITE_HOST === 'emergentinstruments.com';
+
+    // Route the public root homepage directly to Ready Room in a single hop,
+    // while keeping /admin, unlisted /mueller pages, MCP/OAuth, and APP intact.
+    if (url.pathname === '/') {
+      if (request.method !== 'GET' && request.method !== 'HEAD')
+        return new Response('Method not allowed', {
+          status: 405,
+          headers: { Allow: 'GET, HEAD' },
+        });
+      const target = new URL('https://runreadyroom.com/');
+      target.search = url.search;
+      const headers = new Headers({
+        Location: target.href,
+        'Cache-Control': 'no-cache',
+      });
+      if (!production) headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(null, { status: 302, headers });
+    }
+
+    // www and the .org domain show non-root owned paths at the one address.
     if (url.hostname !== env.SITE_HOST) {
       url.protocol = 'https:';
       url.host = env.SITE_HOST;
@@ -67,19 +87,17 @@ export default {
         'X-Robots-Tag': 'noindex, nofollow, noarchive',
       },
     });
-    const production = env.SITE_HOST === 'emergentinstruments.com';
     if (url.pathname === '/robots.txt')
       return new Response(
         production
-          ? 'User-agent: *\nAllow: /\n\nSitemap: https://emergentinstruments.com/sitemap.xml\n'
+          ? 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /mueller\n'
           : 'User-agent: *\nDisallow: /\n',
         { headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
       );
 
     const asset = await env.ASSETS.fetch(request);
     const headers = new Headers(asset.headers);
-    if (url.pathname === '/') headers.set('Cache-Control', 'no-cache');
-    else if (url.pathname.startsWith('/_site/fonts/'))
+    if (url.pathname.startsWith('/_site/fonts/'))
       headers.set('Cache-Control', 'public, max-age=31536000, immutable');
     if (!production) headers.set('X-Robots-Tag', 'noindex, nofollow');
     return new Response(asset.body, { status: asset.status, headers });
