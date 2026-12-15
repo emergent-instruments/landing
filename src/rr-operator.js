@@ -59,7 +59,7 @@ export async function runOperator(env, user, path, method = 'GET', body) {
       EMAIL_FROM: 'notifications@mail.readyroom.dev',
       APP_ORIGIN:
         env.SITE_HOST === 'emergentinstruments.com'
-          ? 'https://runreadyroom.com'
+          ? 'https://readyroom.dev'
           : 'https://staging.readyroom.dev',
       operator: { accountId, isOperator: true },
     },

@@ -16,7 +16,7 @@ const baseEnv = {
   },
 };
 
-test('root homepage redirects directly to runreadyroom.com in one hop across apex, www, and .org', async () => {
+test('root homepage redirects directly to readyroom.dev in one hop across apex, www, and .org', async () => {
   for (const input of [
     'https://emergentinstruments.com/',
     'https://www.emergentinstruments.com/',
@@ -26,8 +26,8 @@ test('root homepage redirects directly to runreadyroom.com in one hop across ape
     const res = await worker.fetch(new Request(input, { method: 'GET' }), baseEnv);
     assert.equal(res.status, 302);
     const expected = input.includes('utm_source=linkedin')
-      ? 'https://runreadyroom.com/?utm_source=linkedin'
-      : 'https://runreadyroom.com/';
+      ? 'https://readyroom.dev/?utm_source=linkedin'
+      : 'https://readyroom.dev/';
     assert.equal(res.headers.get('location'), expected);
     assert.equal(res.headers.get('cache-control'), 'no-cache');
   }
@@ -37,7 +37,7 @@ test('root homepage redirects directly to runreadyroom.com in one hop across ape
     baseEnv,
   );
   assert.equal(headRes.status, 302);
-  assert.equal(headRes.headers.get('location'), 'https://runreadyroom.com/');
+  assert.equal(headRes.headers.get('location'), 'https://readyroom.dev/');
 
   const postRes = await worker.fetch(
     new Request('https://emergentinstruments.com/', { method: 'POST' }),
@@ -52,7 +52,7 @@ test('staging root redirect sets X-Robots-Tag noindex', async () => {
     { ...baseEnv, SITE_HOST: 'site-staging.emergentinstruments.com' },
   );
   assert.equal(res.status, 302);
-  assert.equal(res.headers.get('location'), 'https://runreadyroom.com/');
+  assert.equal(res.headers.get('location'), 'https://readyroom.dev/');
   assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
 });
 

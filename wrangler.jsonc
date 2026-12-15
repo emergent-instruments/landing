@@ -54,6 +54,8 @@
       "kv_namespaces":[{"binding":"OAUTH_KV","id":"28aebdb0677f4c948a2c429841ba5945"}],
       "routes": [
         { "pattern": "blobjot.com/operator*", "zone_name": "blobjot.com" },
+        { "pattern": "readyroom.dev/admin*", "zone_name": "readyroom.dev" },
+        { "pattern": "readyroom.dev/operator/waitlist*", "zone_name": "readyroom.dev" },
         { "pattern": "runreadyroom.com/admin*", "zone_name": "runreadyroom.com" },
         { "pattern": "runreadyroom.com/operator/waitlist*", "zone_name": "runreadyroom.com" },
         { "pattern": "coevolent.com/admin*", "zone_name": "coevolent.com" },

@@ -56,7 +56,7 @@ export default {
           status: 405,
           headers: { Allow: 'GET, HEAD' },
         });
-      const target = new URL('https://runreadyroom.com/');
+      const target = new URL('https://readyroom.dev/');
       target.search = url.search;
       const headers = new Headers({
         Location: target.href,

@@ -1,4 +1,5 @@
 const products = new Map([
+  ['readyroom.dev', 'ready-room'],
   ['runreadyroom.com', 'ready-room'],
   ['staging.readyroom.dev', 'ready-room'],
   ['blobjot.com', 'blobjot'],
