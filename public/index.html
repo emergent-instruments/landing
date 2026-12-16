@@ -3,18 +3,47 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="refresh" content="0; url=https://readyroom.dev/" />
-<title>Ready Room · Emergent Instruments</title>
-<meta name="description" content="Ready Room is the visual Decision Inbox for AI agents. Live workflow maps for fast AI decisions." />
-<link rel="canonical" href="https://readyroom.dev/" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#edeae7" />
+<script src="/_site/theme.js"></script>
+<title>Emergent Instruments | Applied AI workflow software</title>
+<meta name="description" content="Emergent Instruments builds human-in-the-loop AI workflow software for high-stakes operations in Austin, Texas. Makers of Ready Room (readyroom.dev)." />
+<link rel="canonical" href="https://emergentinstruments.com/" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Emergent Instruments" />
+<meta property="og:title" content="Emergent Instruments | Applied AI workflow software" />
+<meta property="og:description" content="Human-in-the-loop AI workflow software for high-stakes operations. Makers of Ready Room (readyroom.dev)." />
+<meta property="og:url" content="https://emergentinstruments.com/" />
+<meta property="og:image" content="https://emergentinstruments.com/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" href="/_site/fonts/rajdhani-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/_site/fonts/saira-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/_site/fonts/saira-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/_site/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Organization",
   "name": "Emergent Instruments",
-  "url": "https://readyroom.dev/",
+  "url": "https://emergentinstruments.com/",
+  "logo": "https://emergentinstruments.com/_site/icon-512.png",
+  "email": "sean@emergentinstruments.com",
+  "founder": {
+    "@type": "Person",
+    "name": "Sean Hart",
+    "url": "https://www.linkedin.com/in/seanbhart/"
+  },
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Austin",
+    "addressRegion": "TX",
+    "addressCountry": "US"
+  },
   "brand": {
     "@type": "Brand",
     "name": "Ready Room",
@@ -23,16 +52,598 @@
 }
 </script>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e1626; color: #f5f0e4; font: 500 17px/1.5 system-ui, -apple-system, sans-serif; padding: 24px; text-align: center; }
-  a { color: #93bbf4; font-weight: 600; }
-  p { margin: 0 0 12px; }
-  small { color: #90a4c0; display: block; margin-top: 20px; font-size: 13px; }
+@font-face { font-family: Rajdhani; font-weight: 700; font-display: swap; src: url(/_site/fonts/rajdhani-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Saira; font-weight: 400; font-display: swap; src: url(/_site/fonts/saira-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Saira; font-weight: 600; font-display: swap; src: url(/_site/fonts/saira-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(/_site/fonts/inter-latin-wght-normal.woff2) format("woff2"); }
+
+/* Cloud, Rust, Ryugu, Sky on dark (ei/brand palette). */
+:root {
+  --cloud: #edeae7;
+  --rust: #8f5b41;
+  --rust-hover: #764831;
+  --ryugu: #303030;
+  --sky: #e6af8b;
+  --bg: var(--cloud);
+  --surface: #f7f5f3;
+  --ink: var(--ryugu);
+  --ink-2: #5d5955;
+  --line: #d9d4cf;
+  --accent: var(--rust);
+  --mark: var(--rust);
+  --panel: var(--ryugu);
+  --panel-2: #3d3c3b;
+  --panel-ink: var(--cloud);
+  --panel-ink-2: #c4c0bc;
+  --panel-line: #5a5754;
+  --panel-accent: var(--sky);
+  --tick: #6a6663;
+  --panel-edge: transparent;
+  --radius: 16px;
+  --wrap: 1080px;
+  --t-title: clamp(19px, 1.65vw, 22px);
+  --t-lede: clamp(18px, 1.5vw, 21px);
+  --t-body: 15.5px;
+  --t-small: 14px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: var(--ryugu);
+  --surface: #3a3a3a;
+  --ink: var(--cloud);
+  --ink-2: #c4c0bc;
+  --line: #4f4d4b;
+  --accent: var(--sky);
+  --rust-hover: #f0c2a4;
+  --mark: var(--sky);
+  --panel: #262626;
+  --panel-2: #343332;
+  --panel-line: #4f4d4b;
+  --panel-edge: #4f4d4b;
+  --tick: rgba(230, 175, 139, 0.38);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--t-body)/1.55 Saira, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 14px;
+  border-radius: 8px;
+  z-index: 10;
+}
+.skip:focus { left: 8px; }
+.caps {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Header */
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 66px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  min-height: 44px;
+}
+.brand svg { width: 28px; height: 28px; flex: none; color: var(--mark); }
+.ei-name {
+  font-family: Rajdhani, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  font-size: 21px;
+  white-space: nowrap;
+}
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a {
+  text-decoration: none;
+  color: var(--ink-2);
+  font-size: var(--t-body);
+  padding: 10px 12px;
+  border-radius: 8px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.nav a:hover { color: var(--ink); background: var(--surface); }
+.header-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin-left: 4px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.header-icon:hover { background: var(--surface); border-color: var(--accent); }
+.header-icon svg { width: 20px; height: 20px; }
+.header-icon[aria-pressed="true"] .when-off,
+.header-icon[aria-pressed="false"] .when-on { display: none; }
+
+/* Hero */
+.hero { padding: clamp(36px, 5vw, 68px) 0 0; }
+.eyebrow { color: var(--accent); margin: 0 0 14px; }
+h1 {
+  font-weight: 600;
+  font-size: clamp(36px, 4.8vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  margin: 0 0 18px;
+  max-width: 19ch;
+}
+h1 em { font-style: normal; color: var(--accent); }
+.lede {
+  font-size: var(--t-lede);
+  line-height: 1.5;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: 58ch;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 14.5px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+:root[data-theme="dark"] .btn-primary { color: #1f1e1d; }
+.btn-primary:hover { background: var(--rust-hover); }
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.text-link:hover { color: var(--ink); text-decoration-color: currentColor; }
+
+/* Signature Instrument Panel */
+.selector {
+  margin-top: clamp(32px, 4vw, 48px);
+  background: var(--panel);
+  color: var(--panel-ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--panel-edge);
+}
+.scale {
+  height: 12px;
+  margin: 0 28px;
+  background:
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 80px) 0 0 / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 40px) 0 0 / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, var(--panel-line) 0 1px, transparent 1px 8px) 0 0 / 100% 4px no-repeat;
+}
+.routes { list-style: none; margin: 0; padding: 6px 12px 12px; }
+.route {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.55fr) 13.5rem;
+  gap: 28px;
+  align-items: first baseline;
+  padding: 22px 16px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition: background 160ms ease;
+}
+.routes li + li .route::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  border-top: 1px solid var(--panel-line);
+}
+.route:hover, .route:focus-visible { background: var(--panel-2); }
+.route:hover::before,
+.route:focus-visible::before,
+.routes li:has(.route:hover) + li .route::before { border-color: transparent; }
+.route:focus-visible { outline-color: var(--panel-accent); outline-offset: -3px; }
+.who { font-size: var(--t-title); font-weight: 600; line-height: 1.25; }
+.who .tag {
+  display: block;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--panel-accent);
+  margin-bottom: 6px;
+}
+.who small {
+  display: block;
+  font-size: var(--t-small);
+  font-weight: 400;
+  color: var(--panel-ink-2);
+  margin-top: 6px;
+  line-height: 1.45;
+}
+.what {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 6px 14px;
+  align-items: start;
+}
+.what .icon { grid-row: span 2; width: 38px; height: 38px; color: var(--panel-accent); margin-top: 2px; }
+.pname {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 14px;
+  line-height: 1.3;
+  margin: 0;
+}
+.what .desc { color: var(--panel-ink-2); font-size: var(--t-body); line-height: 1.5; }
+.start { font-size: var(--t-small); line-height: 1.45; color: var(--panel-ink-2); }
+.start .meta { display: block; color: var(--panel-ink); font-size: var(--t-body); }
+.start .dom {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--panel-accent);
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.start .dom svg { width: 15px; height: 15px; transition: transform 160ms ease; }
+.route:hover .dom svg, .route:focus-visible .dom svg { transform: translateX(3px); }
+.route:hover .dom, .route:focus-visible .dom { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Founder Section */
+.founder { padding: clamp(56px, 7vw, 88px) 0 clamp(44px, 5vw, 68px); }
+.section-head { margin-bottom: 28px; }
+.section-head .caps { color: var(--accent); margin: 0 0 10px; }
+.section-head h2 {
+  font-weight: 600;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.15;
+  margin: 0 0 12px;
+  max-width: 28ch;
+}
+.section-head p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 16.5px;
+  max-width: 62ch;
+}
+.track-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.track-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.track-card .caps { color: var(--accent); font-size: 11px; }
+.track-card h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.track-card p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+.contact-bar {
+  margin-top: 24px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.contact-bar p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--t-body);
+  max-width: 56ch;
+}
+.contact-bar strong { color: var(--ink); font-weight: 600; }
+.contact-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* Footer */
+footer { border-top: 1px solid var(--line); }
+footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  padding-top: 20px;
+  padding-bottom: 32px;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+footer nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
+
+/* Responsive */
+@media (max-width: 960px) {
+  .route {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 12px 24px;
+    align-items: start;
+  }
+  .route .who { grid-column: 1; grid-row: 1 / span 2; }
+  .route .what { grid-column: 2; grid-row: 1; }
+  .route .start { grid-column: 2; grid-row: 2; padding-left: 52px; }
+  .track-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .wrap { padding: 0 16px; }
+  .top .wrap { flex-wrap: wrap; gap: 0 8px; padding-block: 6px; }
+  .nav { margin-inline-start: auto; }
+  .nav .wide { display: none; }
+  .ei-name { font-size: 17px; }
+  .brand { gap: 9px; }
+  .brand svg { width: 22px; height: 22px; }
+  .nav a { padding: 10px 8px; }
+  h1 { font-size: 34px; }
+  .scale { margin: 0 18px; }
+  .routes { padding: 4px 8px 8px; }
+  .route {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px 12px;
+  }
+  .route .who, .route .what, .route .start {
+    grid-column: 1;
+    grid-row: auto;
+    padding-left: 0;
+  }
+  .routes li + li .route::before { left: 12px; right: 12px; }
+  footer .wrap { flex-direction: column; align-items: flex-start; }
+}
 </style>
 </head>
 <body>
-  <main>
-    <p>Redirecting to <a href="https://readyroom.dev/">Ready Room</a>…</p>
-    <small>© 2026 Emergent Instruments</small>
-  </main>
+<a class="skip" href="#work">Skip to main content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="route-arrow" viewBox="0 0 20 20">
+      <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 10h14m-5-5 5 5-5 5"/>
+    </symbol>
+    <symbol id="ei-mark" viewBox="0 0 240 240">
+      <path fill="currentColor" d="M0 0H80V40H40V100H68V140H40V200H120V240H0ZM240 240H160V200H200V140H172V100H200V40H120V0H240ZM100 116H140V184H100ZM96 80a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/>
+    </symbol>
+    <symbol id="anchor" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.25a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0-3.5Z"/>
+        <path d="M12 5.75V20.25"/>
+        <path d="M9.25 8H14.75"/>
+        <path d="M3.25 15.35V13.75L12 20.25L20.75 13.75V15.35"/>
+      </g>
+    </symbol>
+    <symbol id="map-nodes" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="6" height="5" rx="1.2"/>
+        <rect x="15" y="4" width="6" height="5" rx="1.2"/>
+        <rect x="9" y="15" width="6" height="5" rx="1.2"/>
+        <path d="M9 6.5h6M12 6.5V15"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Emergent Instruments, home">
+      <svg aria-hidden="true"><use href="#ei-mark"/></svg>
+      <span class="ei-name">Emergent Instruments</span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="#work" class="wide">Focus</a>
+      <a href="https://readyroom.dev/" class="wide">Ready Room</a>
+      <a href="#founder" class="wide">Founder</a>
+      <a href="mailto:sean@emergentinstruments.com">Contact</a>
+      <button type="button" class="header-icon" data-theme-toggle aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg class="when-on" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="when-off" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.7 13.1A8.8 8.8 0 0 1 10.9 3.3a8.8 8.8 0 1 0 9.8 9.8Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <p class="caps eyebrow">Austin, Texas · Applied AI Software</p>
+      <h1 id="hero-title">AI workflow software for <em>high-stakes</em> operations.</h1>
+      <p class="lede">Emergent Instruments builds human-in-the-loop software for teams automating recurring decisions where mistakes are expensive. Founded in Austin by Sean Hart.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="mailto:sean@emergentinstruments.com">Email Sean</a>
+        <a class="btn btn-secondary" href="https://readyroom.dev/">
+          Explore Ready Room
+          <svg aria-hidden="true"><use href="#route-arrow"/></svg>
+        </a>
+        <a class="text-link" href="https://www.linkedin.com/in/seanbhart/">LinkedIn</a>
+      </div>
+
+      <section class="selector" id="work" aria-label="Current work">
+        <div class="scale" aria-hidden="true"></div>
+        <ul class="routes">
+          <li>
+            <a class="route" href="https://readyroom.dev/">
+              <span class="who">
+                <span class="tag">Flagship Software</span>
+                Visual Decision Inbox for AI agents
+                <small>Live now for developers and technical operators</small>
+              </span>
+              <span class="what">
+                <svg class="icon" aria-hidden="true"><use href="#anchor"/></svg>
+                <span class="pname">Ready Room</span>
+                <span class="desc">Agents work inside your existing tools while exceptions, edge cases, and approvals land on one live workflow map. Source files stay local.</span>
+              </span>
+              <span class="start">
+                <span class="meta">Free · Pro $29/month</span>
+                <span>Web app + MCP server</span>
+                <span class="dom">readyroom.dev<svg aria-hidden="true"><use href="#route-arrow"/></svg></span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="route" href="mailto:sean@emergentinstruments.com?subject=Texas%20Operations%20Workflow%20Session">
+              <span class="who">
+                <span class="tag">Field Research · Texas</span>
+                Onsite AI workflow mapping
+                <small>Midstream energy, logistics, and commercial ops</small>
+              </span>
+              <span class="what">
+                <svg class="icon" aria-hidden="true"><use href="#map-nodes"/></svg>
+                <span class="pname">Operations Sessions</span>
+                <span class="desc">Direct working sessions with teams between Houston and Austin to map recurring back-office work (run tickets, reconciliations, contracts, approvals) and evaluate practical AI tools that fit your stack.</span>
+              </span>
+              <span class="start">
+                <span class="meta">Houston to Austin</span>
+                <span>Complimentary · No obligation</span>
+                <span class="dom">Schedule by email<svg aria-hidden="true"><use href="#route-arrow"/></svg></span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="founder" id="founder" aria-labelledby="founder-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="caps">Founder</p>
+        <h2 id="founder-title">Built by Sean Hart, grounded in energy operations and high-stakes risk.</h2>
+        <p>Before building AI workflow software, I spent years inside midstream oil and gas analytics, ETRM systems, and financial infrastructure where bad assumptions cost real money.</p>
+      </div>
+
+      <div class="track-grid">
+        <article class="track-card">
+          <p class="caps">Midstream Energy &amp; Systems</p>
+          <h3>Genesis Energy &amp; capSpire</h3>
+          <p>Nearly five years at Genesis Energy managing onshore logistics analytics, leading an internal hedging turnaround, and serving on the CFO-selected systems integration team for a $1.5B acquisition. Former ETRM consultant at capSpire.</p>
+        </article>
+        <article class="track-card">
+          <p class="caps">Risk &amp; Product Leadership</p>
+          <h3>Venus Protocol &amp; Celsius</h3>
+          <p>Head of Product for Venus Protocol ($2B+ supplied assets), where I led the 72-hour May 2022 emergency smart-contract recovery. Retained as DeFi Product Lead through Celsius Chapter 11 plan confirmation.</p>
+        </article>
+        <article class="track-card">
+          <p class="caps">Foundation</p>
+          <h3>U.S. Navy, Texas A&amp;M &amp; OSU</h3>
+          <p>U.S. Navy veteran (OS3, COMHSCWINGPAC). B.A. from Texas A&amp;M University, plus an MBA and Graduate Certificate in Data Mining from Oklahoma State University.</p>
+        </article>
+      </div>
+
+      <div class="contact-bar">
+        <p><strong>Based in Austin, Texas.</strong> Reach out directly for Ready Room questions or to set up an onsite operations workflow review anywhere between Austin and Houston.</p>
+        <div class="contact-links">
+          <a class="btn btn-primary" href="mailto:sean@emergentinstruments.com">sean@emergentinstruments.com</a>
+          <a class="btn btn-secondary" href="https://www.linkedin.com/in/seanbhart/">LinkedIn Profile</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Emergent Instruments · Austin, Texas</span>
+    <nav aria-label="Footer">
+      <a href="https://readyroom.dev/">Ready Room</a>
+      <a href="https://www.linkedin.com/in/seanbhart/">LinkedIn</a>
+      <a href="https://github.com/readyroom-dev">GitHub</a>
+      <a href="mailto:sean@emergentinstruments.com">sean@emergentinstruments.com</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>

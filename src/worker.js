@@ -48,25 +48,7 @@ export default {
 
     const production = env.SITE_HOST === 'emergentinstruments.com';
 
-    // Route the public root homepage directly to Ready Room in a single hop,
-    // while keeping /admin, unlisted /mueller pages, MCP/OAuth, and APP intact.
-    if (url.pathname === '/') {
-      if (request.method !== 'GET' && request.method !== 'HEAD')
-        return new Response('Method not allowed', {
-          status: 405,
-          headers: { Allow: 'GET, HEAD' },
-        });
-      const target = new URL('https://readyroom.dev/');
-      target.search = url.search;
-      const headers = new Headers({
-        Location: target.href,
-        'Cache-Control': 'no-cache',
-      });
-      if (!production) headers.set('X-Robots-Tag', 'noindex, nofollow');
-      return new Response(null, { status: 302, headers });
-    }
-
-    // www and the .org domain show non-root owned paths at the one address.
+    // www and the .org domain show owned paths at the one canonical address.
     if (url.hostname !== env.SITE_HOST) {
       url.protocol = 'https:';
       url.host = env.SITE_HOST;

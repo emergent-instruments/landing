@@ -16,28 +16,20 @@ const baseEnv = {
   },
 };
 
-test('root homepage redirects directly to readyroom.dev in one hop across apex, www, and .org', async () => {
-  for (const input of [
-    'https://emergentinstruments.com/',
-    'https://www.emergentinstruments.com/',
-    'https://emergentinstruments.org/',
-    'https://www.emergentinstruments.org/?utm_source=linkedin',
-  ]) {
-    const res = await worker.fetch(new Request(input, { method: 'GET' }), baseEnv);
-    assert.equal(res.status, 302);
-    const expected = input.includes('utm_source=linkedin')
-      ? 'https://readyroom.dev/?utm_source=linkedin'
-      : 'https://readyroom.dev/';
-    assert.equal(res.headers.get('location'), expected);
-    assert.equal(res.headers.get('cache-control'), 'no-cache');
-  }
+test('root homepage serves the standalone Emergent Instruments page on canonical apex', async () => {
+  const getRes = await worker.fetch(
+    new Request('https://emergentinstruments.com/', { method: 'GET' }),
+    baseEnv,
+  );
+  assert.equal(getRes.status, 200);
+  assert.equal(await getRes.text(), 'asset-body');
+  assert.equal(getRes.headers.get('x-robots-tag'), null);
 
   const headRes = await worker.fetch(
     new Request('https://emergentinstruments.com/', { method: 'HEAD' }),
     baseEnv,
   );
-  assert.equal(headRes.status, 302);
-  assert.equal(headRes.headers.get('location'), 'https://readyroom.dev/');
+  assert.equal(headRes.status, 200);
 
   const postRes = await worker.fetch(
     new Request('https://emergentinstruments.com/', { method: 'POST' }),
@@ -46,13 +38,27 @@ test('root homepage redirects directly to readyroom.dev in one hop across apex, 
   assert.equal(postRes.status, 405);
 });
 
-test('staging root redirect sets X-Robots-Tag noindex', async () => {
+test('www and .org domains 301 redirect to canonical emergentinstruments.com', async () => {
+  for (const input of [
+    'https://www.emergentinstruments.com/',
+    'https://emergentinstruments.org/',
+    'https://www.emergentinstruments.org/?utm_source=linkedin',
+  ]) {
+    const res = await worker.fetch(new Request(input, { method: 'GET' }), baseEnv);
+    assert.equal(res.status, 301);
+    const expected = input.includes('utm_source=linkedin')
+      ? 'https://emergentinstruments.com/?utm_source=linkedin'
+      : 'https://emergentinstruments.com/';
+    assert.equal(res.headers.get('location'), expected);
+  }
+});
+
+test('staging root serves asset with X-Robots-Tag noindex', async () => {
   const res = await worker.fetch(
-    new Request('https://site-staging.emergentinstruments.com/', { method: 'GET' }),
-    { ...baseEnv, SITE_HOST: 'site-staging.emergentinstruments.com' },
+    new Request('https://staging.emergentinstruments.com/', { method: 'GET' }),
+    { ...baseEnv, SITE_HOST: 'staging.emergentinstruments.com' },
   );
-  assert.equal(res.status, 302);
-  assert.equal(res.headers.get('location'), 'https://readyroom.dev/');
+  assert.equal(res.status, 200);
   assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
 });
 

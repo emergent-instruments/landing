@@ -2,14 +2,18 @@
   "name": "emergent-instruments-landing",
   "private": true,
   "scripts": {
-    "dev": "wrangler dev --env staging",
-    "deploy:staging": "wrangler deploy --env staging",
-    "deploy:production": "wrangler deploy --env production"
+    "dev": "cf dev --mode staging",
+    "deploy:staging": "cf deploy --mode staging",
+    "deploy:production": "cf deploy --mode production",
+    "db:migrate:staging": "cf d1 migrations apply d0fa97f1-8ae9-494e-b4a5-3569f1fdca1b --mode staging --dir migrations/ei-outreach",
+    "db:migrate:production": "cf d1 migrations apply b9c06a33-ede1-43bd-bcd9-4e02434b37b5 --mode production --dir migrations/ei-outreach",
+    "test": "node --test test/*.test.mjs"
   },
   "devDependencies": {
+    "cf": "^1.1.0",
     "esbuild": "0.28.2",
     "miniflare": "5.20261023.3-beta",
-    "wrangler": "4.156.0"
+    "wrangler": "^4.173.1"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "1.4.2",
