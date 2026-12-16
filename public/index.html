@@ -36,7 +36,8 @@
   "founder": {
     "@type": "Person",
     "name": "Sean Hart",
-    "url": "https://www.linkedin.com/in/seanbhart/"
+    "url": "https://www.linkedin.com/in/seanbhart/",
+    "image": "https://emergentinstruments.com/_site/sean-hart.jpg"
   },
   "address": {
     "@type": "PostalAddress",
@@ -361,7 +362,27 @@ h1 em { font-style: normal; color: var(--accent); }
 
 /* Founder Section */
 .founder { padding: clamp(56px, 7vw, 88px) 0 clamp(44px, 5vw, 68px); }
-.section-head { margin-bottom: 28px; }
+.founder-head {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.founder-pfp {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #000000;
+  border: 2px solid var(--line);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+:root[data-theme="dark"] .founder-pfp {
+  border-color: var(--panel-line);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+.section-head { margin-bottom: 0; }
 .section-head .caps { color: var(--accent); margin: 0 0 10px; }
 .section-head h2 {
   font-weight: 600;
@@ -483,6 +504,8 @@ footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
     padding-left: 0;
   }
   .routes li + li .route::before { left: 12px; right: 12px; }
+  .founder-head { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .founder-pfp { width: 80px; height: 80px; }
   footer .wrap { flex-direction: column; align-items: flex-start; }
 }
 </style>
@@ -599,10 +622,13 @@ footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
 
   <section class="founder" id="founder" aria-labelledby="founder-title">
     <div class="wrap">
-      <div class="section-head">
-        <p class="caps">Founder</p>
-        <h2 id="founder-title">Built by Sean Hart, grounded in energy operations and high-stakes risk.</h2>
-        <p>Before building AI workflow software, I spent years inside midstream oil and gas analytics, ETRM systems, and financial infrastructure where bad assumptions cost real money.</p>
+      <div class="founder-head">
+        <img class="founder-pfp" src="/_site/sean-hart.jpg" alt="Sean Hart, Founder of Emergent Instruments" width="96" height="96" loading="lazy" decoding="async" />
+        <div class="section-head">
+          <p class="caps">Founder</p>
+          <h2 id="founder-title">Built by Sean Hart, grounded in energy operations and high-stakes risk.</h2>
+          <p>Before building AI workflow software, I spent years inside midstream oil and gas analytics, ETRM systems, and financial infrastructure where bad assumptions cost real money.</p>
+        </div>
       </div>
 
       <div class="track-grid">
