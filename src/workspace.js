@@ -9,6 +9,7 @@ import { outreachView } from './ei-outreach.js';
 import { investorsView } from './ei-investors.js';
 
 import { readyRoomView } from './rr-operator.js';
+import { DIRECTORY_BASE } from './crude-directory.js';
 
 const products = new Map([
   ['ei', 'Ei'],
@@ -62,6 +63,7 @@ function workbench(product, tab, content) {
     views
       .map(([id, name]) => item(link(product, id), name, id === tab))
       .join('') +
+    (product === 'ei' ? item(DIRECTORY_BASE, 'Crude Oil Directory', false) : '') +
     '</nav>';
   const current = views.find(([id]) => id === tab)[1];
   return (
@@ -317,6 +319,9 @@ async function records(product, tab, env, url) {
       pager,
   );
 }
+function directoryCard() {
+  return `<section class="admin-card"><h2>Crude Oil Directory</h2><p>2014 crude oil directory explorer with outreach tracking, tailored follow-up drafts, and map trip planner.</p><div class="card-actions"><a class="submit" href="${DIRECTORY_BASE}">Open Crude Oil Directory</a></div></section>`;
+}
 function agentSetup(origin) {
   const endpoint = origin + '/mcp/workbench';
   const prompt = `Connect to the Emergent Instruments admin workbench at ${endpoint} using Streamable HTTP and OAuth. Give me the authorization link so I can sign in and choose which products you can access. Once connected, list the workbench tools available to you.`;
@@ -332,7 +337,7 @@ export async function workspace(request, env, user) {
   if (!product)
     return layout(
       'Product activity',
-      workbench(null, null, dashboard(await loadMetrics(env, now), now) + agentSetup(url.origin)),
+      workbench(null, null, dashboard(await loadMetrics(env, now), now) + directoryCard() + agentSetup(url.origin)),
       true,
     );
   if (!products.has(product)) return null;

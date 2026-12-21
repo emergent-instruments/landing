@@ -206,6 +206,7 @@ ${workbenchTypography}
 .admin-card .setup-prompt {padding:1rem 1.25rem;background:var(--bg);border-inline-start:3px solid var(--accent);border-radius:var(--ei-radius-xs);overflow-wrap:anywhere;user-select:all}
 .card-actions,.grant-list li {display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
 .admin-card button,.login .card-actions button {padding:.55rem 1rem}
+.admin-card a.submit {display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1rem;border-radius:var(--ei-radius-sm);text-decoration:none}
 .admin-card .filterbar {align-items:end}
 
 .grant-list {list-style:none;padding:0;margin:0}

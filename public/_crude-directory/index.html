@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="cod-base" content="/admin/crude-directory" />
+  <title>2014 Crude Oil Directory — Interactive Explorer</title>
+  <script src="/admin/crude-directory/static/theme-init.js"></script>
+  <link rel="stylesheet" href="/admin/crude-directory/static/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="/admin/crude-directory/static/vendor/markercluster/MarkerCluster.css" />
+  <link rel="stylesheet" href="/admin/crude-directory/static/styles.css" />
+  <link rel="stylesheet" href="/admin/crude-directory/static/map.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="back-nav-btn" id="appBackBtn" disabled title="No previous view yet" aria-label="Go back to previous view">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span class="back-nav-text" id="appBackLabel">Back</span>
+      </button>
+
+      <div class="brand" id="brandHome" role="button" tabindex="0" title="Go to Contacts">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Crude Oil Directory</span>
+          <span class="brand-sub">2014 Historical Edition · Truth Resources, LP</span>
+        </div>
+      </div>
+
+      <div class="global-search-wrap">
+        <div class="global-search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="globalSearch"
+            placeholder="Quick search companies, offices, people, phones, @domains, notes…"
+            autocomplete="off"
+            aria-label="Quick search entire directory"
+          />
+          <kbd class="kbd-hint" id="searchKbd">/</kbd>
+        </div>
+        <div class="quick-results hidden" id="quickResults" role="listbox" aria-label="Quick search results"></div>
+      </div>
+
+      <div class="topbar-meta">
+        <span class="ro-badge" title="Historical 2014 tables are strictly read-only. User updates, outreach logs &amp; notes save in Cloudflare D1.">
+          <span class="ro-dot"></span> 2014 Data Read-Only · D1
+        </span>
+        <button class="icon-btn" id="themeToggle" title="Toggle light/dark desk theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Primary navigation">
+      <div class="nav-tabs-inner">
+        <button class="nav-tab active" data-tab="contacts">
+          <span>Contacts</span>
+          <span class="tab-count" id="navCountContacts">1,378</span>
+        </button>
+        <button class="nav-tab" data-tab="companies">
+          <span>Companies</span>
+          <span class="tab-count" id="navCountCompanies">270</span>
+        </button>
+        <button class="nav-tab" data-tab="offices">
+          <span>Offices</span>
+          <span class="tab-count" id="navCountOffices">394</span>
+        </button>
+        <button class="nav-tab" data-tab="map">
+          <span>Map</span>
+          <span class="tab-count" id="navCountMap">Trips</span>
+        </button>
+        <button class="nav-tab" data-tab="pages">
+          <span>Book Pages</span>
+          <span class="tab-count">pp. 10–153</span>
+        </button>
+        <button class="nav-tab" data-tab="overview">
+          <span>Overview &amp; Index</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <div class="notice-banner" role="note">
+      <span>
+        <strong>Historical 2014 records are unverified by default</strong> and never modified. Click any contact, company, or office to record verification status, updated info, contacted state, and notes — saved locally in a separate database (<code>crude_oil_directory_updates.db</code>).
+      </span>
+    </div>
+
+    <!-- ==================== CONTACTS TAB ==================== -->
+    <section class="tab-panel active" id="panel-contacts">
+      <div class="filter-bar card">
+        <div class="filter-row">
+          <div class="field field-grow">
+            <label for="cSearch">Search Contacts &amp; Notes</label>
+            <input type="search" id="cSearch" placeholder="Name, company, title, region, email, phone, updated info, notes…" />
+          </div>
+          <div class="field">
+            <label for="cCompany">Company</label>
+            <select id="cCompany"><option value="">All 270 companies</option></select>
+          </div>
+          <div class="field field-sm">
+            <label for="cState">State / Prov</label>
+            <select id="cState"><option value="">All states</option></select>
+          </div>
+          <div class="field field-sm">
+            <label for="cCity">City</label>
+            <select id="cCity"><option value="">All cities</option></select>
+          </div>
+          <div class="field field-sm">
+            <label for="cInfoStatus">Info Status</label>
+            <select id="cInfoStatus">
+              <option value="">All statuses</option>
+              <option value="unverified">Unverified (2014)</option>
+              <option value="up_to_date">Up to Date</option>
+              <option value="updated">Updated Info</option>
+              <option value="outdated">Outdated</option>
+              <option value="inactive">Inactive / Left</option>
+              <option value="any_edits">Any User Edits</option>
+            </select>
+          </div>
+          <div class="field field-sm">
+            <label for="cContacted">Contacted</label>
+            <select id="cContacted">
+              <option value="">All</option>
+              <option value="1">Contacted (Any)</option>
+              <option value="positive">✓ Positive</option>
+              <option value="neutral">• Neutral (Msg Sent)</option>
+              <option value="unable">⊘ Negative (Unable)</option>
+              <option value="rejected">✕ Negative (Rejected)</option>
+              <option value="0">Not Contacted</option>
+            </select>
+          </div>
+          <div class="field field-sm">
+            <label for="cMaxMiles">From Austin</label>
+            <select id="cMaxMiles">
+              <option value="">Any distance</option>
+              <option value="50">Within 50 mi</option>
+              <option value="100">Within 100 mi</option>
+              <option value="200">Within 200 mi</option>
+              <option value="300">Within 300 mi</option>
+              <option value="500">Within 500 mi</option>
+              <option value="1000">Within 1,000 mi</option>
+            </select>
+          </div>
+          <div class="field field-sm">
+            <label id="cPriorityLabel">Priority (pick any)</label>
+            <div class="priority-pick" id="cPriority" role="group" aria-labelledby="cPriorityLabel">
+              <label class="chip-toggle" title="Top: owner, manager or trader at a small/medium company"><input type="checkbox" value="1" /> <span>P1</span></label>
+              <label class="chip-toggle" title="High: marketer or adviser at a small/medium company, or a decision-maker at a mid-sized one"><input type="checkbox" value="2" /> <span>P2</span></label>
+              <label class="chip-toggle" title="Low: decision-maker at a large company"><input type="checkbox" value="3" /> <span>P3</span></label>
+              <label class="chip-toggle" title="Lowest: support role, large-company marketer, or outside the industry"><input type="checkbox" value="4" /> <span>P4</span></label>
+            </div>
+          </div>
+          <div class="field field-sm">
+            <label for="cSort">Sort By</label>
+            <select id="cSort">
+              <option value="page:asc">Book Order (p. 10–153)</option>
+              <option value="name:asc">Name (A–Z)</option>
+              <option value="name:desc">Name (Z–A)</option>
+              <option value="company:asc">Company (A–Z)</option>
+              <option value="status:asc">Status</option>
+              <option value="priority:asc">Priority (1–4)</option>
+              <option value="distance:asc">Location (Near–Far, A–Z)</option>
+              <option value="distance:desc">Location (Far–Near, A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-row filter-row-secondary">
+          <div class="alpha-strip" id="cAlphaStrip" aria-label="Filter contacts by last name initial"></div>
+          <div class="filter-toggles">
+            <select id="cCountry" class="compact-select" aria-label="Filter by country">
+              <option value="">All countries</option>
+            </select>
+            <label class="chip-toggle" title="Only show entries with a contacted outcome value"><input type="checkbox" id="cHasContacted" /> <span>Has Contacted</span></label>
+            <label class="chip-toggle"><input type="checkbox" id="cHasNotes" /> <span>Has Notes</span></label>
+            <label class="chip-toggle"><input type="checkbox" id="cHasCell" /> <span>Has Cell</span></label>
+            <label class="chip-toggle"><input type="checkbox" id="cHasYahoo" /> <span>Has Yahoo</span></label>
+            <label class="chip-toggle"><input type="checkbox" id="cHasFax" /> <span>Has Fax</span></label>
+            <div class="page-range-inline">
+              <span class="mini-label">Pg</span>
+              <input type="number" id="cPageMin" min="10" max="153" placeholder="10" aria-label="Minimum page" />
+              <span>–</span>
+              <input type="number" id="cPageMax" min="10" max="153" placeholder="153" aria-label="Maximum page" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span class="result-summary" id="cResultSummary">Loading contacts…</span>
+          <span class="active-filters" id="cActiveFilters"></span>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-ghost btn-sm" id="cResetBtn">Reset Filters</button>
+          <a class="btn btn-secondary btn-sm" id="cExportCsv" href="/admin/crude-directory/api/export/contacts.csv" download>
+            Export CSV
+          </a>
+        </div>
+      </div>
+
+      <div class="table-card card">
+        <div class="table-scroll">
+          <table class="data-table" id="contactsTable">
+            <thead>
+              <tr>
+                <th class="col-page sortable" data-sort="page">Pg</th>
+                <th class="sortable" data-sort="name">Contact (Latest / 2014)</th>
+                <th class="sortable" data-sort="company">Company</th>
+                <th class="sortable" data-sort="distance">Location</th>
+                <th>Phone / Cell</th>
+                <th>Email / Yahoo ID</th>
+                <th class="sortable" data-sort="status">Status &amp; Tracking</th>
+              </tr>
+            </thead>
+            <tbody id="cTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pagination" id="cPagination"></div>
+    </section>
+
+    <!-- ==================== COMPANIES TAB ==================== -->
+    <section class="tab-panel" id="panel-companies">
+      <div class="filter-bar card">
+        <div class="filter-row">
+          <div class="field field-grow">
+            <label for="coSearch">Search Companies &amp; Notes</label>
+            <input type="search" id="coSearch" placeholder="Company name, updated name, city, state, contact, or notes…" />
+          </div>
+          <div class="field field-sm">
+            <label for="coCountry">Country</label>
+            <select id="coCountry"><option value="">All countries</option></select>
+          </div>
+          <div class="field field-sm">
+            <label for="coState">State / Prov</label>
+            <select id="coState"><option value="">All states</option></select>
+          </div>
+          <div class="field field-sm">
+            <label for="coCity">City</label>
+            <select id="coCity"><option value="">All cities</option></select>
+          </div>
+          <div class="field field-sm">
+            <label for="coInfoStatus">Info Status</label>
+            <select id="coInfoStatus">
+              <option value="">All statuses</option>
+              <option value="unverified">Unverified (2014)</option>
+              <option value="up_to_date">Up to Date</option>
+              <option value="updated">Updated Info</option>
+              <option value="outdated">Outdated</option>
+              <option value="inactive">Inactive</option>
+              <option value="any_edits">Any User Edits</option>
+            </select>
+          </div>
+          <div class="field field-sm">
+            <label for="coSort">Sort By</label>
+            <select id="coSort">
+              <option value="name:asc">Name (A–Z)</option>
+              <option value="contacts:desc">Most Contacts</option>
+              <option value="offices:desc">Most Offices</option>
+              <option value="page:asc">Book Page Order</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-row filter-row-secondary">
+          <div class="alpha-strip" id="coAlphaStrip" aria-label="Filter companies by first letter"></div>
+          <button class="btn btn-ghost btn-sm" id="coResetBtn">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span class="result-summary" id="coResultSummary">Loading companies…</span>
+      </div>
+
+      <div class="company-grid" id="coGrid"></div>
+      <div class="pagination" id="coPagination"></div>
+    </section>
+
+    <!-- ==================== OFFICES TAB ==================== -->
+    <section class="tab-panel" id="panel-offices">
+      <div class="filter-bar card">
+        <div class="filter-row">
+          <div class="field field-grow">
+            <label for="oSearch">Search Offices &amp; Notes</label>
+            <input type="search" id="oSearch" placeholder="Street address, updated address, suite, city, ZIP, company, or notes…" />
+          </div>
+          <div class="field">
+            <label for="oCompany">Company</label>
+            <select id="oCompany"><option value="">All companies</option></select>
+          </div>
+          <div class="field field-sm">
+            <label for="oCountry">Country</label>
+            <select id="oCountry"><option value="">All countries</option></select>
+          </div>
+          <div class="field field-sm">
+            <label for="oState">State / Prov</label>
+            <select id="oState"><option value="">All states</option></select>
+          </div>
+          <div class="field field-sm">
+            <label for="oCity">City</label>
+            <select id="oCity"><option value="">All cities</option></select>
+          </div>
+          <div class="field field-sm">
+            <label for="oInfoStatus">Info Status</label>
+            <select id="oInfoStatus">
+              <option value="">All statuses</option>
+              <option value="unverified">Unverified (2014)</option>
+              <option value="up_to_date">Up to Date</option>
+              <option value="updated">Updated Info</option>
+              <option value="outdated">Outdated</option>
+              <option value="inactive">Inactive</option>
+              <option value="any_edits">Any User Edits</option>
+            </select>
+          </div>
+          <div class="field field-sm">
+            <label for="oSort">Sort By</label>
+            <select id="oSort">
+              <option value="contacts:desc">Most Contacts</option>
+              <option value="company:asc">Company (A–Z)</option>
+              <option value="city:asc">City (A–Z)</option>
+              <option value="state:asc">State / Prov (A–Z)</option>
+              <option value="page:asc">Book Page Order</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-row filter-row-secondary">
+          <div class="state-pills" id="oStatePills" aria-label="Quick state/province filters"></div>
+          <button class="btn btn-ghost btn-sm" id="oResetBtn">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span class="result-summary" id="oResultSummary">Loading offices…</span>
+      </div>
+
+      <div class="table-card card">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-page">Pg</th>
+                <th>Company</th>
+                <th>Street Address (Latest / 2014)</th>
+                <th>City</th>
+                <th>State / Prov</th>
+                <th>Postal</th>
+                <th>Country</th>
+                <th>Status</th>
+                <th class="num-col">Contacts</th>
+              </tr>
+            </thead>
+            <tbody id="oTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pagination" id="oPagination"></div>
+    </section>
+
+    <!-- ==================== MAP TAB ==================== -->
+    <section class="tab-panel" id="panel-map">
+      <div class="filter-bar card map-filters">
+        <div class="map-filter-row">
+          <div class="map-status-pills" id="mapStatusPills" role="group" aria-label="Show offices by status"></div>
+          <label class="map-field">
+            <span>Company</span>
+            <select id="mapCompany"><option value="">All companies</option></select>
+          </label>
+          <label class="map-field">
+            <span>State / province</span>
+            <select id="mapState"><option value="">All</option></select>
+          </label>
+          <label class="map-check">
+            <input type="checkbox" id="mapOnlyConfirmed" />
+            <span>Only offices with a confirmed contact</span>
+          </label>
+          <span class="map-count" id="mapCount"></span>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-main card">
+          <div id="mapCanvas" class="map-canvas" aria-label="Map of directory offices"></div>
+          <div class="map-footnote" id="mapFootnote"></div>
+        </div>
+
+        <aside class="trip-panel card" aria-label="Trip planner">
+          <div class="trip-head">
+            <h2>Plan a drive</h2>
+            <div class="trip-saved-row">
+              <select id="tripSelect" aria-label="Saved trips"></select>
+              <button class="btn btn-sm btn-secondary" id="tripNew" type="button">New</button>
+              <button class="btn btn-sm btn-danger-ghost" id="tripDelete" type="button">Delete</button>
+            </div>
+            <input type="text" id="tripName" class="trip-name" placeholder="Trip name" aria-label="Trip name" maxlength="120" />
+          </div>
+
+          <div class="trip-block">
+            <label class="trip-label" for="tripStartInput">Start from</label>
+            <div class="trip-start-row">
+              <input type="text" id="tripStartInput" placeholder="Address or city" />
+              <button class="btn btn-sm btn-secondary" id="tripStartSet" type="button">Set</button>
+            </div>
+            <div class="trip-start-actions">
+              <button class="btn btn-sm btn-ghost" id="tripStartPick" type="button">Pick on map</button>
+              <button class="btn btn-sm btn-ghost" id="tripStartClear" type="button">Clear</button>
+              <label class="map-check"><input type="checkbox" id="tripRound" /> <span>Return to start</span></label>
+            </div>
+            <div class="trip-start-current" id="tripStartCurrent"></div>
+          </div>
+
+          <div class="trip-block trip-stops-block">
+            <div class="trip-label">Stops <span id="tripStopCount"></span></div>
+            <ol class="trip-stops" id="tripStops"></ol>
+            <div class="trip-empty" id="tripEmpty">Click an office on the map, then “Add to trip”.</div>
+          </div>
+
+          <div class="trip-summary" id="tripSummary"></div>
+
+          <div class="trip-actions">
+            <button class="btn btn-sm btn-primary" id="tripOptimize" type="button">Find best order</button>
+            <div class="trip-links" id="tripLinks"></div>
+            <div class="trip-secondary">
+              <button class="btn btn-sm btn-secondary" id="tripCopy" type="button">Copy stop list</button>
+              <button class="btn btn-sm btn-secondary" id="tripPrint" type="button">Print</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== BOOK PAGES TAB ==================== -->
+    <section class="tab-panel" id="panel-pages">
+      <div class="book-controls card">
+        <div class="book-nav-group">
+          <button class="btn btn-secondary btn-sm" id="pgPrevBtn">‹ Prev Page</button>
+          <div class="page-jump">
+            <label for="pgNumInput">Page</label>
+            <input type="number" id="pgNumInput" min="10" max="153" value="10" />
+            <span class="muted">of 153</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="pgNextBtn">Next Page ›</button>
+        </div>
+        <div class="book-jump-company">
+          <label for="pgCompanyJump">Jump to Company:</label>
+          <select id="pgCompanyJump"><option value="">Select company…</option></select>
+        </div>
+      </div>
+
+      <article class="book-sheet card" id="bookSheet" aria-live="polite"></article>
+    </section>
+
+    <!-- ==================== OVERVIEW & INDEX TAB ==================== -->
+    <section class="tab-panel" id="panel-overview">
+      <div class="kpi-grid" id="ovKpiGrid"></div>
+
+      <div class="card panel-pad tracking-card" id="ovTracking"></div>
+
+      <div class="overview-split">
+        <div class="card panel-pad">
+          <h2 class="section-title">Largest Companies by Contacts</h2>
+          <div class="bar-list" id="ovTopCompanies"></div>
+        </div>
+        <div class="card panel-pad">
+          <h2 class="section-title">Top Hubs by Contacts</h2>
+          <div class="bar-list" id="ovTopCities"></div>
+        </div>
+      </div>
+
+      <div class="card panel-pad meta-card" id="ovMetadata"></div>
+
+      <div class="card panel-pad">
+        <div class="subtab-header">
+          <div class="subtab-buttons">
+            <button class="subtab-btn active" data-subtab="toc">Table of Contents (270)</button>
+            <button class="subtab-btn" data-subtab="index">Back Name Index (1,379)</button>
+          </div>
+          <input type="search" id="ovRefSearch" class="ref-search" placeholder="Filter Table of Contents or Name Index…" />
+        </div>
+        <div id="ovRefContent" class="ref-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SLIDE-OVER DETAIL DRAWER ==================== -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer hidden" id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <div class="drawer-header-left">
+        <button type="button" class="back-nav-btn drawer-back-btn hidden" id="drawerBackBtn" title="Go back to previous view" aria-label="Go back to previous view">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span class="back-nav-text" id="drawerBackLabel">Back</span>
+        </button>
+        <div class="drawer-title-group">
+          <div class="drawer-eyebrow" id="drawerEyebrow"></div>
+          <h2 class="drawer-title" id="drawerTitle"></h2>
+        </div>
+      </div>
+      <button class="icon-btn" id="drawerClose" aria-label="Close detail panel">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/admin/crude-directory/static/vendor/leaflet/leaflet.js"></script>
+  <script src="/admin/crude-directory/static/vendor/markercluster/leaflet.markercluster.js"></script>
+  <script src="/admin/crude-directory/static/app.js"></script>
+  <script src="/admin/crude-directory/static/map.js"></script>
+</body>
+</html>

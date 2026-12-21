@@ -56,11 +56,11 @@ export default {
       (['/admin', '/admin/'].includes(url.pathname) &&
         (url.searchParams.has('agent_authorize') ||
           url.searchParams.get('tab') === 'admins'));
-    if (!agentRoute) return worker.fetch(request, bindings);
+    if (!agentRoute) return worker.fetch(request, bindings, ctx);
     const oauth = workbenchOAuth(bindings);
     return (
       (await oauth.route(request, ctx)) ||
-      worker.fetch(request, { ...bindings, oauth })
+      worker.fetch(request, { ...bindings, oauth }, ctx)
     );
   },
 };

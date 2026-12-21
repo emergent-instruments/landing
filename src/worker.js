@@ -12,6 +12,7 @@ import {onProductDomain} from './admin-redirects.js';
  */
 import { proposals, proposalPage } from './mueller.js';
 import { admin } from './admin.js';
+import { DIRECTORY_BASE } from './crude-directory.js';
 
 const ADMIN_PATHS = new Set([
   '/admin',
@@ -36,11 +37,27 @@ const OWN = new Set([
 ]);
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const legacy = onProductDomain(request,env);
     if (legacy) return legacy;
     const url = new URL(request.url);
-    const adminPath = ADMIN_PATHS.has(url.pathname) || url.pathname.startsWith('/admin/tools/') || url.pathname.startsWith('/admin/research/') || url.pathname === '/admin/ready-room-action';
+    // Private directory static assets are only served via the authenticated admin handler.
+    if (url.pathname === '/_crude-directory' || url.pathname.startsWith('/_crude-directory/')) {
+      return new Response('Not found', {
+        status: 404,
+        headers: {
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': 'noindex, nofollow, noarchive',
+        },
+      });
+    }
+    const adminPath =
+      ADMIN_PATHS.has(url.pathname) ||
+      url.pathname === DIRECTORY_BASE ||
+      url.pathname.startsWith(DIRECTORY_BASE + '/') ||
+      url.pathname.startsWith('/admin/tools/') ||
+      url.pathname.startsWith('/admin/research/') ||
+      url.pathname === '/admin/ready-room-action';
     const audience = proposals.get(url.pathname);
     const own =
       audience || adminPath || OWN.has(url.pathname) || url.pathname.startsWith('/_site/');
@@ -54,7 +71,7 @@ export default {
       url.host = env.SITE_HOST;
       return Response.redirect(url.href, 301);
     }
-    if (adminPath) return admin(request, env);
+    if (adminPath) return admin(request, env, ctx);
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return new Response('Method not allowed', {
         status: 405,

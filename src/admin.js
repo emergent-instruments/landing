@@ -12,6 +12,7 @@ import { changeAdmin } from './workbench-admins.js';
 import { workspace } from './workspace.js';
 import { readyRoomAction } from './rr-operator.js';
 import { layout, signIn } from './dashboard.js';
+import { crudeDirectory, DIRECTORY_BASE } from './crude-directory.js';
 
 const cookieName = '__Host-ei_operator';
 const cookieOptions = '; Path=/; HttpOnly; Secure; SameSite=Strict';
@@ -56,7 +57,9 @@ async function session(env, value) {
   return response.json();
 }
 function dashboardDestination(path) {
-  if (typeof path !== 'string' || !path.startsWith('/admin?')) return '/admin';
+  if (typeof path !== 'string') return '/admin';
+  if (path === DIRECTORY_BASE || path === DIRECTORY_BASE + '/') return DIRECTORY_BASE;
+  if (!path.startsWith('/admin?')) return '/admin';
   const params = new URLSearchParams(path.slice(7));
   return '/admin?' + params.toString();
 }
@@ -101,7 +104,7 @@ async function login(request, env, path) {
     verify ? 403 : 200,
   );
 }
-export async function admin(request, env) {
+export async function admin(request, env, ctx) {
   const { origin, pathname } = new URL(request.url);
   try {
     if (
@@ -124,6 +127,8 @@ export async function admin(request, env) {
       if (['/admin/code', '/admin/verify'].includes(pathname))
         return await login(request, env, pathname);
     }
+    const directory =
+      pathname === DIRECTORY_BASE || pathname.startsWith(DIRECTORY_BASE + '/');
     const research = pathname.startsWith('/admin/research/');
     const access = pathname === '/admin/access';
     const sent = pathname === '/admin/outreach-sent';
@@ -132,6 +137,7 @@ export async function admin(request, env) {
     const action = keyRegistration || agentAction || sent || access || pathname === '/admin/ready-room-action';
     const tool = pathname.startsWith('/admin/tools/');
     if (
+      !directory &&
       !tool &&
       !research &&
       !action &&
@@ -139,6 +145,7 @@ export async function admin(request, env) {
     )
       return page(null, 404);
     if (
+      !directory &&
       !tool &&
       (action
         ? request.method !== 'POST'
@@ -149,7 +156,36 @@ export async function admin(request, env) {
       .get('Cookie')
       ?.match(/(?:^|;\s*)__Host-ei_operator=([^;]+)/)?.[1];
     const user = await session(env, token);
-    if (user?.isOperator !== true)
+    if (user?.isOperator !== true) {
+      if (directory) {
+        const sub = pathname.slice(DIRECTORY_BASE.length) || '/';
+        if (sub.startsWith('/api/')) {
+          return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+            status: 401,
+            headers: {
+              'Cache-Control': 'private, no-store',
+              'Content-Type': 'application/json; charset=utf-8',
+              'X-Robots-Tag': 'noindex, nofollow, noarchive',
+              'Referrer-Policy': 'same-origin',
+            },
+          });
+        }
+        if (sub !== '/' && sub !== '/index.html') {
+          return new Response(null, {
+            status: 401,
+            headers: {
+              'Cache-Control': 'private, no-store',
+              'X-Robots-Tag': 'noindex, nofollow, noarchive',
+              'Referrer-Policy': 'same-origin',
+            },
+          });
+        }
+        return page(
+          request.method === 'HEAD' ? null : signIn('', '', DIRECTORY_BASE),
+          401,
+          { 'X-Robots-Tag': 'noindex, nofollow, noarchive' },
+        );
+      }
       return page(
         request.method === 'HEAD'
           ? null
@@ -160,6 +196,8 @@ export async function admin(request, env) {
             ),
         401,
       );
+    }
+    if (directory) return await crudeDirectory(request, env, ctx);
     if (pathname==='/admin/agent-revoke')return await env.oauth.revoke(request,user,page);
     const authorizeQuery=new URL(request.url).searchParams.get('agent_authorize');
     if(pathname==='/admin/agent-consent'||(pathname==='/admin' && request.method==='GET' && authorizeQuery))return await env.oauth.consent(request,user,authorizeQuery,page);

@@ -7,6 +7,8 @@
     "deploy:production": "cf deploy --mode production",
     "db:migrate:staging": "cf d1 migrations apply d0fa97f1-8ae9-494e-b4a5-3569f1fdca1b --mode staging --dir migrations/ei-outreach",
     "db:migrate:production": "cf d1 migrations apply b9c06a33-ede1-43bd-bcd9-4e02434b37b5 --mode production --dir migrations/ei-outreach",
+    "db:migrate:directory:staging": "cf d1 migrations apply c57dfb61-0160-4063-b3a7-e585d7fc5738 --mode staging --dir migrations/crude-directory",
+    "db:migrate:directory:production": "cf d1 migrations apply 52174a41-fff2-4fc8-a3dc-4ab3d5516237 --mode production --dir migrations/crude-directory",
     "test": "node --test test/*.test.mjs"
   },
   "devDependencies": {

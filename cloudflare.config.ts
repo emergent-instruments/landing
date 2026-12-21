@@ -18,6 +18,9 @@ export default defineConfig((ctx) => {
 					workersDev: false,
 					observability: {
 						enabled: true,
+						traces: {
+							enabled: true,
+						},
 					},
 					assets: {
 						runWorkerFirst: true,
@@ -57,6 +60,11 @@ export default defineConfig((ctx) => {
 						EI_OUTREACH: bindings.d1({
 							name: "ei-outreach-staging",
 							id: "d0fa97f1-8ae9-494e-b4a5-3569f1fdca1b",
+						}),
+						// Apply migrations with: npm run db:migrate:directory:staging (--dir migrations/crude-directory)
+						CRUDE_DIR: bindings.d1({
+							name: "crude-oil-directory-staging",
+							id: "c57dfb61-0160-4063-b3a7-e585d7fc5738",
 						}),
 						CO: bindings.d1({
 							name: "ei-coevolent-admin-staging",
@@ -100,6 +108,9 @@ export default defineConfig((ctx) => {
 					workersDev: false,
 					observability: {
 						enabled: true,
+						traces: {
+							enabled: true,
+						},
 					},
 					assets: {
 						runWorkerFirst: true,
@@ -155,6 +166,11 @@ export default defineConfig((ctx) => {
 							name: "ei-outreach-production",
 							id: "b9c06a33-ede1-43bd-bcd9-4e02434b37b5",
 						}),
+						// Apply migrations with: npm run db:migrate:directory:production (--dir migrations/crude-directory)
+						CRUDE_DIR: bindings.d1({
+							name: "crude-oil-directory-production",
+							id: "52174a41-fff2-4fc8-a3dc-4ab3d5516237",
+						}),
 						CO: bindings.d1({
 							name: "coevolent-db",
 							id: "732098f9-2510-4ece-ba38-fd604c4bb9b2",
@@ -197,6 +213,9 @@ export default defineConfig((ctx) => {
 					workersDev: false,
 					observability: {
 						enabled: true,
+						traces: {
+							enabled: true,
+						},
 					},
 					assets: {
 						runWorkerFirst: true,
