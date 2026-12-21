@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#edeae7" />
 <script src="/_site/theme.js"></script>
 <title>Emergent Instruments | Applied AI workflow software</title>
-<meta name="description" content="Emergent Instruments builds human-in-the-loop AI workflow software for high-stakes operations in Austin, Texas. Makers of Ready Room (readyroom.dev)." />
+<meta name="description" content="Emergent Instruments builds human-in-the-loop AI workflow software for high-stakes operations in Austin, Texas." />
 <link rel="canonical" href="https://emergentinstruments.com/" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Emergent Instruments" />
 <meta property="og:title" content="Emergent Instruments | Applied AI workflow software" />
-<meta property="og:description" content="Human-in-the-loop AI workflow software for high-stakes operations. Makers of Ready Room (readyroom.dev)." />
+<meta property="og:description" content="Human-in-the-loop AI workflow software for high-stakes operations in Austin, Texas." />
 <meta property="og:url" content="https://emergentinstruments.com/" />
 <meta property="og:image" content="https://emergentinstruments.com/og-image.png" />
 <meta property="og:image:width" content="1200" />
@@ -44,11 +44,6 @@
     "addressLocality": "Austin",
     "addressRegion": "TX",
     "addressCountry": "US"
-  },
-  "brand": {
-    "@type": "Brand",
-    "name": "Ready Room",
-    "url": "https://readyroom.dev/"
   }
 }
 </script>
@@ -282,6 +277,25 @@ h1 em { font-style: normal; color: var(--accent); }
     repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 40px) 0 0 / 100% 7px no-repeat,
     repeating-linear-gradient(90deg, var(--panel-line) 0 1px, transparent 1px 8px) 0 0 / 100% 4px no-repeat;
 }
+.selector + .selector { margin-top: 20px; }
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 22px 28px 0;
+}
+.panel-head .tag {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--panel-accent);
+}
+.panel-head p { margin: 0; font-size: var(--t-small); color: var(--panel-ink-2); }
+.pname.lower { text-transform: none; letter-spacing: 0.02em; font-size: 16px; }
 .routes { list-style: none; margin: 0; padding: 6px 12px 12px; }
 .route {
   display: grid;
@@ -493,6 +507,7 @@ footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
   h1 { font-size: 34px; }
   .scale { margin: 0 18px; }
   .routes { padding: 4px 8px 8px; }
+  .panel-head { padding: 18px 20px 0; }
   .route {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -529,6 +544,9 @@ footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
         <path d="M3.25 15.35V13.75L12 20.25L20.75 13.75V15.35"/>
       </g>
     </symbol>
+    <symbol id="shopfront" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0 2.67 2.67 0 0 0 5.33 0M5.5 12v8h13v-8M10 20v-4.5h4V20"/>
+    </symbol>
     <symbol id="map-nodes" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="6" height="5" rx="1.2"/>
@@ -548,7 +566,7 @@ footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
     </a>
     <nav class="nav" aria-label="Site">
       <a href="#work" class="wide">Focus</a>
-      <a href="https://readyroom.dev/" class="wide">Ready Room</a>
+      <a href="#portfolio" class="wide">Portfolio</a>
       <a href="#founder" class="wide">Founder</a>
       <a href="mailto:sean@emergentinstruments.com">Contact</a>
       <button type="button" class="header-icon" data-theme-toggle aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -567,8 +585,8 @@ footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
       <p class="lede">Emergent Instruments builds human-in-the-loop software for teams automating recurring decisions where mistakes are expensive. Founded in Austin by Sean Hart.</p>
       <div class="actions">
         <a class="btn btn-primary" href="mailto:sean@emergentinstruments.com">Email Sean</a>
-        <a class="btn btn-secondary" href="https://readyroom.dev/">
-          Explore Ready Room
+        <a class="btn btn-secondary" href="#portfolio">
+          See the portfolio
           <svg aria-hidden="true"><use href="#route-arrow"/></svg>
         </a>
         <a class="text-link" href="https://www.linkedin.com/in/seanbhart/">LinkedIn</a>
@@ -578,28 +596,9 @@ footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
         <div class="scale" aria-hidden="true"></div>
         <ul class="routes">
           <li>
-            <a class="route" href="https://readyroom.dev/">
-              <span class="who">
-                <span class="tag">Flagship Software</span>
-                Visual Decision Inbox for AI agents
-                <small>Live now for developers and technical operators</small>
-              </span>
-              <span class="what">
-                <svg class="icon" aria-hidden="true"><use href="#anchor"/></svg>
-                <span class="pname">Ready Room</span>
-                <span class="desc">Agents work inside your existing tools while exceptions, edge cases, and approvals land on one live workflow map. Source files stay local.</span>
-              </span>
-              <span class="start">
-                <span class="meta">Free · Pro $29/month</span>
-                <span>Web app + MCP server</span>
-                <span class="dom">readyroom.dev<svg aria-hidden="true"><use href="#route-arrow"/></svg></span>
-              </span>
-            </a>
-          </li>
-          <li>
             <a class="route" href="mailto:sean@emergentinstruments.com?subject=Texas%20Operations%20Workflow%20Session">
               <span class="who">
-                <span class="tag">Field Research · Texas</span>
+                <span class="tag">Consulting · Texas</span>
                 Onsite AI workflow mapping
                 <small>Energy, logistics, and commercial operations</small>
               </span>
@@ -612,6 +611,52 @@ footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
                 <span class="meta">Across Texas</span>
                 <span>Complimentary · No obligation</span>
                 <span class="dom">Schedule by email<svg aria-hidden="true"><use href="#route-arrow"/></svg></span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="selector" id="portfolio" aria-labelledby="portfolio-title">
+        <div class="scale" aria-hidden="true"></div>
+        <div class="panel-head">
+          <h2 class="tag" id="portfolio-title">Portfolio</h2>
+          <p>Built by Sean Hart and live today.</p>
+        </div>
+        <ul class="routes">
+          <li>
+            <a class="route" href="https://readyroom.dev/">
+              <span class="who">
+                Visual Decision Inbox for AI agents
+                <small>For developers and technical operators</small>
+              </span>
+              <span class="what">
+                <svg class="icon" aria-hidden="true"><use href="#anchor"/></svg>
+                <span class="pname">Ready Room</span>
+                <span class="desc">Agents work inside your existing tools while exceptions, edge cases, and approvals land on one live workflow map. Source files stay local.</span>
+              </span>
+              <span class="start">
+                <span class="meta">Live</span>
+                <span>Web app + MCP server</span>
+                <span class="dom">readyroom.dev<svg aria-hidden="true"><use href="#route-arrow"/></svg></span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="route" href="https://www.explorebyword.com/">
+              <span class="who">
+                Wholesale discovery for independent retail
+                <small>For brands and independent shops</small>
+              </span>
+              <span class="what">
+                <svg class="icon" aria-hidden="true"><use href="#shopfront"/></svg>
+                <span class="pname lower">byword</span>
+                <span class="desc">Brands find their next stockist and shops find their next brand, worked out from what shops publish on their own websites.</span>
+              </span>
+              <span class="start">
+                <span class="meta">Live</span>
+                <span>Web app</span>
+                <span class="dom">explorebyword.com<svg aria-hidden="true"><use href="#route-arrow"/></svg></span>
               </span>
             </a>
           </li>
@@ -650,7 +695,7 @@ footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
       </div>
 
       <div class="contact-bar">
-        <p><strong>Based in Austin, Texas.</strong> Reach out directly for Ready Room questions or to set up an onsite operations workflow review anywhere in Texas.</p>
+        <p><strong>Based in Austin, Texas.</strong> Reach out directly to set up an onsite operations workflow review anywhere in Texas.</p>
         <div class="contact-links">
           <a class="btn btn-primary" href="mailto:sean@emergentinstruments.com">sean@emergentinstruments.com</a>
           <a class="btn btn-secondary" href="https://www.linkedin.com/in/seanbhart/">LinkedIn Profile</a>
@@ -664,9 +709,8 @@ footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
   <div class="wrap">
     <span>© 2026 Emergent Instruments · Austin, Texas</span>
     <nav aria-label="Footer">
-      <a href="https://readyroom.dev/">Ready Room</a>
       <a href="https://www.linkedin.com/in/seanbhart/">LinkedIn</a>
-      <a href="https://github.com/readyroom-dev">GitHub</a>
+      <a href="https://github.com/emergent-instruments">GitHub</a>
       <a href="mailto:sean@emergentinstruments.com">sean@emergentinstruments.com</a>
     </nav>
   </div>
