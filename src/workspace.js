@@ -45,7 +45,6 @@ function workbench(product, tab, content) {
   if (product === 'ready-room')
     views.push(
       ['onboarding', 'Onboarding tests'],
-      ['waitlist', 'Waitlist'],
       ['posts', 'Social posts'],
     );
   if (product === 'blobjot')
@@ -388,7 +387,7 @@ export async function workspace(request, env, user) {
         true,
       );
     }
-    if (['users', 'waitlist', 'onboarding', 'posts'].includes(tab))
+    if (['users', 'onboarding', 'posts'].includes(tab))
       return readyRoomView(request, env, user, tab);
   } else if (['users', 'outreach'].includes(tab))
     return records(product, tab, env, url);

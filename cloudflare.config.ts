@@ -34,10 +34,6 @@ export default defineConfig((ctx) => {
 							zone: "blobjot.com",
 						}),
 						triggers.fetch({
-							pattern: "staging.readyroom.dev/operator/waitlist*",
-							zone: "readyroom.dev",
-						}),
-						triggers.fetch({
 							pattern: "staging.emergentinstruments.com/*",
 							zone: "emergentinstruments.com",
 						}),
@@ -128,18 +124,6 @@ export default defineConfig((ctx) => {
 						triggers.fetch({
 							pattern: "blobjot.com/operator*",
 							zone: "blobjot.com",
-						}),
-						triggers.fetch({
-							pattern: "readyroom.dev/operator/waitlist*",
-							zone: "readyroom.dev",
-						}),
-						triggers.fetch({
-							pattern: "runreadyroom.com/admin*",
-							zone: "runreadyroom.com",
-						}),
-						triggers.fetch({
-							pattern: "runreadyroom.com/operator/waitlist*",
-							zone: "runreadyroom.com",
 						}),
 						triggers.fetch({
 							pattern: "coevolent.com/admin*",

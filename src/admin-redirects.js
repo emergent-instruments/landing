@@ -28,7 +28,6 @@ export function onProductDomain(request, env) {
         ? requested
         : 'users';
     }
-    if (path === '/operator/waitlist') tab = 'waitlist';
   } else if (product === 'blobjot') {
     if (['/operator', '/operator/activation'].includes(path))
       tab = 'activation';

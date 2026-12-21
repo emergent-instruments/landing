@@ -6,7 +6,6 @@ const endpoint = '/admin/ready-room-action';
 const tabs = {
   users: 'Ready Room users',
   onboarding: 'Onboarding tests',
-  waitlist: 'Ready Room waitlist',
   posts: 'Social posts',
 };
 const versionPattern = /^v\d{2}\.\d{2}\.\d{2}$/;
@@ -23,30 +22,6 @@ export async function runOperator(env, user, path, method = 'GET', body) {
       .bind(user.email)
       .all();
     if (rows.results.length === 1) accountId = rows.results[0].account_id;
-    else if (path.startsWith('/api/operator/waitlist/')) {
-      // activated_by references a product account. An Ei-only operator has a
-      // separate audit identity. Commit the attribution and transition together.
-      const target = decodeURIComponent(path.split('/')[4]);
-      const now = new Date().toISOString();
-      const [, , update] = await env.RR.batch([
-        env.RR.prepare(`CREATE TABLE IF NOT EXISTS ei_waitlist_activation (
-          account_id TEXT NOT NULL, activated_at TEXT NOT NULL, ei_account_id TEXT NOT NULL,
-          PRIMARY KEY (account_id, activated_at))`),
-        env.RR.prepare(
-          `INSERT INTO ei_waitlist_activation
-          SELECT account_id, ?, ? FROM rr_account WHERE account_id=? AND access='waitlisted'`,
-        ).bind(now, user.accountId, target),
-        env.RR.prepare(
-          `UPDATE rr_account SET access='active', activated_at=?,
-          activated_by=NULL, activation_email_pending=1 WHERE account_id=? AND access='waitlisted'`,
-        ).bind(now, target),
-      ]);
-      if (!update.meta.changes && !body?.retryEmail)
-        return new Response(null, { status: 409 });
-      // The existing domain handler owns delivery and retry state. Its
-      // activation update matches zero rows and it sends the pending email.
-      body = { retryEmail: true };
-    }
   }
   return env.readyRoomOperator.fetch(
     new Request('https://ei.internal' + path, {
@@ -128,13 +103,6 @@ export async function readyRoomAction(request, env, user, page) {
       body = { tested: f.get('tested') === 'yes' };
     }
     location = link('ready-room', tab, { version });
-  } else if (
-    tab === 'waitlist' &&
-    id &&
-    ['activate', 'retry'].includes(action)
-  ) {
-    path = '/api/operator/waitlist/' + encodeURIComponent(id) + '/activate';
-    body = { retryEmail: action === 'retry' };
   } else if (tab === 'users' && id && ['grant', 'revoke'].includes(action)) {
     path = '/api/operator/people/' + encodeURIComponent(id) + '/complimentary';
     body = { enabled: action === 'grant', note: String(f.get('note') || '') };
@@ -171,7 +139,7 @@ export async function readyRoomView(request, env, user, tab) {
   let body = '';
   if (tab === 'users') {
     const q = (p.get('q') || '').slice(0, 160),
-      access = ['waitlisted', 'active'].includes(p.get('access'))
+      access = p.get('access') === 'active'
         ? p.get('access')
         : '',
       sort = p.get('sort') === 'name' ? 'name' : 'recent',
@@ -202,7 +170,6 @@ export async function readyRoomView(request, env, user, tab) {
         [
           ['', 'All accounts'],
           ['active', 'Active'],
-          ['waitlisted', 'Waitlisted'],
         ],
         access,
       ) +
@@ -284,31 +251,6 @@ export async function readyRoomView(request, env, user, tab) {
           '">Load more</a>'
         : '') +
       '</nav><p>Room and job milestones use the personal workspace. Agent milestones reflect current connections.</p>';
-  } else if (tab === 'waitlist') {
-    const { accounts } = await get('waitlist');
-    body =
-      counts([
-        [
-          'Waitlisted',
-          accounts.filter((r) => r.access === 'waitlisted').length,
-        ],
-        [
-          'Pending activation email',
-          accounts.filter((r) => r.emailPending).length,
-        ],
-      ]) +
-      table(
-        ['Account', 'Email', 'Access', 'Action'],
-        visible(accounts).map((r) => [
-          e(r.githubLogin || '—'),
-          e(r.email || '—'),
-          e(r.access),
-          r.access === 'waitlisted'
-            ? form(tab, 'activate', 'Activate and email', { id: r.accountId })
-            : form(tab, 'retry', 'Retry activation email', { id: r.accountId }),
-        ]),
-      ) +
-      moreLink(accounts);
   } else {
     const { versions } = await get('dashboard/releases'),
       version = p.get('version') || versions[0];
