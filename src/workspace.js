@@ -43,7 +43,11 @@ function workbench(product, tab, content) {
     ['outreach', 'Outreach'],
   ];
   if (product === 'ready-room')
-    views.push(['onboarding', 'Onboarding tests'], ['waitlist', 'Waitlist']);
+    views.push(
+      ['onboarding', 'Onboarding tests'],
+      ['waitlist', 'Waitlist'],
+      ['posts', 'Social posts'],
+    );
   if (product === 'blobjot')
     views.push(
       ['activation', 'Activation'],
@@ -384,7 +388,7 @@ export async function workspace(request, env, user) {
         true,
       );
     }
-    if (['users', 'waitlist', 'onboarding'].includes(tab))
+    if (['users', 'waitlist', 'onboarding', 'posts'].includes(tab))
       return readyRoomView(request, env, user, tab);
   } else if (['users', 'outreach'].includes(tab))
     return records(product, tab, env, url);

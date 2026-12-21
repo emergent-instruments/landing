@@ -1,11 +1,13 @@
 import { recordPanel } from './record-panel.js';
 import { escape as e } from './dashboard.js';
 import { section, link, fields, table, counts } from './workspace.js';
+import { socialPostsAction, socialPostsView } from './rr-social-posts.js';
 const endpoint = '/admin/ready-room-action';
 const tabs = {
   users: 'Ready Room users',
   onboarding: 'Onboarding tests',
   waitlist: 'Ready Room waitlist',
+  posts: 'Social posts',
 };
 const versionPattern = /^v\d{2}\.\d{2}\.\d{2}$/;
 // These routes execute inside the Ei Worker. Only the already verified Ei
@@ -105,6 +107,7 @@ export async function readyRoomAction(request, env, user, page) {
       ),
       status,
     );
+  if (tab === 'posts') return socialPostsAction(f, env, page, fail);
   const version = String(f.get('version') || ''),
     id = String(f.get('id') || ''),
     setup = String(f.get('setup') || '');
@@ -147,6 +150,7 @@ export async function readyRoomAction(request, env, user, page) {
   return page(null, 303, { Location: location });
 }
 export async function readyRoomView(request, env, user, tab) {
+  if (tab === 'posts') return socialPostsView(request, env);
   const p = new URL(request.url).searchParams,
     target = (params) => e(link('ready-room', tab, params));
   async function get(path) {

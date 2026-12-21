@@ -73,6 +73,9 @@ export default defineConfig((ctx) => {
 						OAUTH_KV: bindings.kv({
 							id: "71a32bfb979144c8a1ffd898ec3790a4",
 						}),
+						RR_FILES: bindings.r2({
+							name: "readyroom-staging",
+						}),
 						CO_FILES: bindings.r2({
 							name: "ei-coevolent-admin-staging",
 						}),
@@ -177,6 +180,9 @@ export default defineConfig((ctx) => {
 						}),
 						OAUTH_KV: bindings.kv({
 							id: "28aebdb0677f4c948a2c429841ba5945",
+						}),
+						RR_FILES: bindings.r2({
+							name: "readyroom-production",
 						}),
 						CO_FILES: bindings.r2({
 							name: "coevolent-artifacts",

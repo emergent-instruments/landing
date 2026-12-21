@@ -64,12 +64,49 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (!panel.contains(event.target) && (!panel.hidden || pending)) {
-      // The delegated row handler activates its link even when a cell was clicked.
-      if (event.target.closest('tr')?.querySelector(links) && !event.target.closest('input,button,select,a,label')) return;
+      // The delegated row handler activates its link even when a cell or card was clicked.
+      if (event.target.closest('tr,[data-detail-row]')?.querySelector(links) && !event.target.closest('input,button,select,a,label')) return;
       const url = new URL(location.href);
       url.searchParams.delete('id');
       url.hash = '';
       close(url, !panel.hidden, false);
+    }
+    const copyImage = event.target.closest('[data-copy-image]');
+    if (copyImage) {
+      const imageUrl = copyImage.getAttribute('data-copy-image');
+      const mediaStatus =
+        copyImage.parentElement?.querySelector('[data-media-status]') ||
+        panel.querySelector('[data-copy-status]');
+      try {
+        if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined')
+          throw Error('Clipboard unavailable');
+        const item = new ClipboardItem({
+          'image/png': fetch(imageUrl, { credentials: 'same-origin' }).then(
+            (res) => {
+              if (!res.ok) throw Error('Image unavailable');
+              return res.blob();
+            },
+          ),
+        });
+        await navigator.clipboard.write([item]);
+        if (mediaStatus) mediaStatus.textContent = 'Image copied.';
+      } catch {
+        if (mediaStatus)
+          mediaStatus.textContent =
+            'Clipboard copy unavailable. Download the file instead.';
+      }
+      return;
+    }
+    const copyText = event.target.closest('[data-copy-text]');
+    if (copyText) {
+      const textStatus = copyText.parentElement?.querySelector('[data-media-status]');
+      try {
+        await navigator.clipboard.writeText(copyText.getAttribute('data-copy-text'));
+        if (textStatus) textStatus.textContent = 'Text copied.';
+      } catch {
+        if (textStatus) textStatus.textContent = 'Clipboard copy unavailable. Select the text above instead.';
+      }
+      return;
     }
     if (!event.target.closest('[data-copy-draft]')) return;
     const draft = panel.querySelector('textarea');

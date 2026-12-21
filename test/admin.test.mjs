@@ -264,11 +264,160 @@ test('legacy dashboard addresses preserve product, view and selected records', a
       'https://runreadyroom.com/admin?tab=onboarding&version=v00.01.00',
       'ready-room&tab=onboarding&version=v00.01.00',
     ],
+    [
+      'https://readyroom.dev/admin?tab=posts&id=sample-post',
+      'ready-room&tab=posts&id=sample-post',
+    ],
   ]) {
     const r = await worker.fetch(new Request(source), environment());
     assert.equal(r.status, 302);
     assert.equal(r.headers.get('Location'), origin + '/admin?product=' + dest);
   }
+});
+
+test('Ready Room Social posts tab appears in sidebar, renders grid and copy panel, and protects R2 media', async () => {
+  const env = environment();
+  const samplePost = {
+    postId: 'sample-post',
+    skillName: 'sample-skill',
+    skillRepo: 'example/sample-skill',
+    findingKind: 'discrepancy',
+    verdict: 'sample-skill declares a dry run that still writes local state.',
+    body: 'sample-skill declares a dry run that still writes local state.\n\nMapping the workflow exposes the write step.',
+    playbookRoomId: 'room-123',
+    sourceUrl: 'https://example.test/SKILL.md',
+    status: 'ready',
+    position: 0,
+  };
+  const sampleMedia = [
+    {
+      mediaId: 'sample-skill-mobile',
+      postId: 'sample-post',
+      kind: 'skill_mobile',
+      label: 'Rendered SKILL.md (mobile)',
+      altText: 'Mobile view of SKILL.md',
+      contentType: 'image/png',
+      r2Key: 'operator/social-posts/sample-post/sample-skill-mobile.png',
+      width: 780,
+      height: 1360,
+      position: 0,
+    },
+    {
+      mediaId: 'sample-diagram-gif',
+      postId: 'sample-post',
+      kind: 'diagram_gif',
+      label: 'Ready Room workflow generation (GIF)',
+      altText: 'Animated workflow diagram',
+      contentType: 'image/gif',
+      r2Key: 'operator/social-posts/sample-post/sample-diagram-gif.gif',
+      width: 880,
+      height: 1100,
+      position: 1,
+    },
+    {
+      mediaId: 'sample-diagram-still',
+      postId: 'sample-post',
+      kind: 'diagram_still',
+      label: 'Ready Room workflow diagram (PNG)',
+      altText: 'Workflow diagram still',
+      contentType: 'image/png',
+      r2Key: 'operator/social-posts/sample-post/sample-diagram-still.png',
+      width: 1200,
+      height: 1500,
+      position: 2,
+    },
+  ];
+  env.RR = {
+    prepare(sql) {
+      return {
+        args: [],
+        bind(...args) {
+          this.args = args;
+          return this;
+        },
+        async first() {
+          if (sql.includes('FROM operator_social_post_media')) {
+            const hit = sampleMedia.find(
+              (m) => m.postId === this.args[0] && m.mediaId === this.args[1],
+            );
+            return hit
+              ? { contentType: hit.contentType, r2Key: hit.r2Key }
+              : null;
+          }
+          return { found: 1 };
+        },
+        async run() {
+          if (sql.includes('SET status')) samplePost.status = this.args[0];
+          if (sql.includes('SET verdict')) {
+            samplePost.verdict = this.args[0];
+            samplePost.body = this.args[1];
+          }
+          return { meta: { changes: 1 } };
+        },
+      };
+    },
+    async batch(queries) {
+      if (queries.length === 2) {
+        return [{ results: [samplePost] }, { results: sampleMedia }];
+      }
+      return [
+        { results: [{ n0: 12, n1: 6, n2: 4, n3: 1, n4: 0 }] },
+        { results: [] },
+      ];
+    },
+  };
+  env.RR_FILES = {
+    async get(key) {
+      if (key.endsWith('.gif'))
+        return { body: new Uint8Array([71, 73, 70, 56, 57, 97]) };
+      if (key.endsWith('.png'))
+        return { body: new Uint8Array([137, 80, 78, 71]) };
+      return null;
+    },
+  };
+
+  const overview = await (
+    await visit(env, '/admin?product=ready-room&tab=overview', {
+      headers: operatorHeaders,
+    })
+  ).text();
+  assert.match(overview, /Social posts<\/a>/);
+
+  const pageHtml = await (
+    await visit(env, '/admin?product=ready-room&tab=posts&id=sample-post', {
+      headers: operatorHeaders,
+    })
+  ).text();
+  assert.match(pageHtml, /Prepped social posts/);
+  assert.match(pageHtml, /2 images, 1 GIF/);
+  assert.match(pageHtml, /Copy post text/);
+  assert.match(pageHtml, /Copy still frame/);
+  assert.match(pageHtml, /Download GIF/);
+
+  const mediaPath = '/admin/ready-room-media/sample-post/sample-diagram-gif';
+  assert.equal((await visit(env, mediaPath)).status, 401);
+  const mediaRes = await visit(env, mediaPath + '?download=1', {
+    headers: operatorHeaders,
+  });
+  assert.equal(mediaRes.status, 200);
+  assert.equal(mediaRes.headers.get('Content-Type'), 'image/gif');
+  assert.equal(
+    mediaRes.headers.get('Content-Disposition'),
+    'attachment; filename="sample-diagram-gif.gif"',
+  );
+
+  const statusUpdate = await visit(env, '/admin/ready-room-action', {
+    method: 'POST',
+    headers: { ...operatorHeaders, Origin: origin },
+    body: new URLSearchParams({
+      tab: 'posts',
+      action: 'status',
+      id: 'sample-post',
+      nextStatus: 'posted',
+    }),
+  });
+  assert.equal(statusUpdate.status, 303);
+  assert.equal(samplePost.status, 'posted');
 });
 test('migrated API mutations require an Ei operator and a same-origin request', async () => {
   for (const product of ['blobjot', 'coevolent']) {

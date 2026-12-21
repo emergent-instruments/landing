@@ -8,7 +8,7 @@ export const workbenchCorners = `:root {
 export const themeScriptIntegrity = 'sha256-VkB8NnxBDLArGbxon6iHLDcCwFnX+RKrFuk1DBCBny0=';
 export const rowsScriptIntegrity = 'sha256-Xeo5h7fHXO3hfafD0fLIkNLQDViK8lcgW/PD5CxGSvc=';
 export const outreachScriptIntegrity =
-  'sha256-SIEeiiiuW5I2h+kdUqNfdgmtPUqMLu4BVRcfGPETCec=';
+  'sha256-YZepn0tQm0qRK367hBsvOZ9lwDN/TtExuZB18H9UBlQ=';
 export const scrollScriptIntegrity =
   'sha256-nsoPAHI9Ok2UgmMeyK2ebYTvcI/S68+v4iRdzscj0lE=';
 export const widthScriptIntegrity = 'sha256-rP7DhO3FGAFMpFe3J1kow3/AvSx7FuWI+ja/WyE+mqI=';

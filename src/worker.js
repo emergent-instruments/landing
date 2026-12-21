@@ -57,6 +57,7 @@ export default {
       url.pathname.startsWith(DIRECTORY_BASE + '/') ||
       url.pathname.startsWith('/admin/tools/') ||
       url.pathname.startsWith('/admin/research/') ||
+      url.pathname.startsWith('/admin/ready-room-media/') ||
       url.pathname === '/admin/ready-room-action';
     const audience = proposals.get(url.pathname);
     const own =

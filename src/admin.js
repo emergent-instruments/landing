@@ -11,6 +11,7 @@ import { productTool, hasTool } from './product-tools.js';
 import { changeAdmin } from './workbench-admins.js';
 import { workspace } from './workspace.js';
 import { readyRoomAction } from './rr-operator.js';
+import { readyRoomMedia } from './rr-social-posts.js';
 import { layout, signIn } from './dashboard.js';
 import { crudeDirectory, DIRECTORY_BASE } from './crude-directory.js';
 
@@ -129,6 +130,7 @@ export async function admin(request, env, ctx) {
     }
     const directory =
       pathname === DIRECTORY_BASE || pathname.startsWith(DIRECTORY_BASE + '/');
+    const rrMedia = pathname.startsWith('/admin/ready-room-media/');
     const research = pathname.startsWith('/admin/research/');
     const access = pathname === '/admin/access';
     const sent = pathname === '/admin/outreach-sent';
@@ -138,6 +140,7 @@ export async function admin(request, env, ctx) {
     const tool = pathname.startsWith('/admin/tools/');
     if (
       !directory &&
+      !rrMedia &&
       !tool &&
       !research &&
       !action &&
@@ -198,6 +201,7 @@ export async function admin(request, env, ctx) {
       );
     }
     if (directory) return await crudeDirectory(request, env, ctx);
+    if (rrMedia) return await readyRoomMedia(request, env, privateHeaders);
     if (pathname==='/admin/agent-revoke')return await env.oauth.revoke(request,user,page);
     const authorizeQuery=new URL(request.url).searchParams.get('agent_authorize');
     if(pathname==='/admin/agent-consent'||(pathname==='/admin' && request.method==='GET' && authorizeQuery))return await env.oauth.consent(request,user,authorizeQuery,page);

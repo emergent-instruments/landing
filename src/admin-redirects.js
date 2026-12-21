@@ -22,9 +22,12 @@ export function onProductDomain(request, env) {
   const path = url.pathname.replace(/\/$/, '');
   let tab;
   if (product === 'ready-room') {
-    if (path === '/admin')
-      tab =
-        url.searchParams.get('tab') === 'onboarding' ? 'onboarding' : 'users';
+    if (path === '/admin') {
+      const requested = url.searchParams.get('tab');
+      tab = ['overview', 'onboarding', 'posts', 'outreach'].includes(requested)
+        ? requested
+        : 'users';
+    }
     if (path === '/operator/waitlist') tab = 'waitlist';
   } else if (product === 'blobjot') {
     if (['/operator', '/operator/activation'].includes(path))
@@ -43,7 +46,16 @@ export function onProductDomain(request, env) {
   const destination = new URL('/admin', 'https://' + env.SITE_HOST);
   destination.searchParams.set('product', product);
   destination.searchParams.set('tab', tab);
-  for (const key of ['id', 'version', 'q', 'access', 'page', 'sort']) {
+  for (const key of [
+    'id',
+    'version',
+    'q',
+    'access',
+    'page',
+    'sort',
+    'finding',
+    'status',
+  ]) {
     if (url.searchParams.has(key))
       destination.searchParams.set(key, url.searchParams.get(key));
   }
