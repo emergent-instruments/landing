@@ -123,6 +123,10 @@ export default defineConfig((ctx) => {
 						"www.emergentinstruments.com",
 						"emergentinstruments.org",
 						"www.emergentinstruments.org",
+						"nomorum.org",
+						"www.nomorum.org",
+						"nomorum.com",
+						"www.nomorum.com",
 					],
 					triggers: [
 						triggers.fetch({

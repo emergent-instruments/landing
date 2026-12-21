@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emissions curve · Nomorum</title>
+<meta name="color-scheme" content="dark">
+<style>
+:root{color-scheme:dark;--bg:#1e1f21;--ink:#e3ded3;--mute:#a9a498;--line:#3e3f43;--panel:#28292b;--slab:#633941;--slabink:#e3ded3;--main:#b8707e;--ghost:#57585d;--mint:#8fae86;--burn:#d98a72;--focus:#d9a0ab;--font-sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-sans);overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;font-weight:700;margin:0 0 20px;max-width:24ch}
+h2{font-size:20px;font-weight:600;margin:0 0 12px}
+h3{font-size:16px;font-weight:600;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;font:13px var(--font-sans)}
+#chart{height:clamp(300px,40vw,420px)}
+#earn{height:clamp(240px,30vw,320px)}
+.slab{background:var(--slab);color:var(--slabink);padding:20px;border-radius:12px}
+.slab .k{font-size:14px;margin:0}
+.slab .v{font-size:44px;font-weight:700;line-height:1.05;margin:4px 0 6px}
+.slab .s{font-size:14px;margin:0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:20px}
+.figs div{border-top:1px solid var(--line);padding-top:8px}
+.figs dt{font-size:13px;color:var(--mute)}
+.figs dd{margin:0;font-size:20px;font-weight:600}
+.figs dd small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:background-color 150ms ease-out,border-color 150ms ease-out}
+button:hover{border-color:var(--mute)}
+button[aria-pressed=true]{background:var(--slab);color:var(--ink);border-color:var(--main)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+.ctl{background:var(--panel)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 32px}
+label{display:block;font-size:14px;font-weight:600;margin-top:10px}
+label output{float:right;font-weight:500;color:var(--mute)}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--main)}
+input[type=range]:disabled{opacity:.35}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.seg{display:flex;gap:8px;margin-top:6px}
+.seg button{flex:1;border-radius:8px;padding:0 8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.years{display:grid;gap:6px}
+.yr{display:grid;grid-template-columns:3.5em minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.bar{height:22px;display:flex;align-items:center;gap:8px}
+.bar i{display:block;height:100%;border-radius:4px;flex:none}
+.bar span{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.left{flex-direction:row-reverse}
+.yhead{font-size:13px;color:var(--mute)}
+details{margin-top:24px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;font-weight:600;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+input[type=text]{font:15px ui-monospace,SFMono-Regular,Menlo,monospace;min-height:44px;width:100%;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#curvebox[hidden]{display:none}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--main)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+ul{margin:8px 0 0;padding-left:20px;max-width:70ch}
+li{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.nhead{padding:20px max(5vw,16px) 0}.nhead .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.wordmark{font-weight:600;font-size:16px;color:var(--ink);text-decoration:none}.wordmark:hover{text-decoration:underline;text-decoration-color:var(--main);text-underline-offset:3px}.tagline{font-size:14px;color:var(--mute);margin-left:auto;text-align:right}.kicker{font-size:14px;color:var(--mute);margin:0 0 8px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="nhead"><div class="in"><a class="wordmark" href="../">Nomorum</a><span class="tagline">A decentralized judgment layer for rules expressed in natural language</span></div></header>
+<section class="band"><div class="wrap">
+  <p class="kicker">Emissions curve for $NOMR. An example for discussion: every number here is a placeholder, not the launch design.</p>
+  <h1 id="title">Supply nears 1B because fees stay at the minimum until the chain fills up</h1>
+  <div class="top">
+    <svg id="chart" role="img" aria-label="Total NOMR supply over ten years for each scenario"></svg>
+    <div>
+      <div class="slab">
+        <p class="k" id="kname">Supply after 10 years</p>
+        <p class="v" id="kend">–</p>
+        <p class="s" id="ksub">–</p>
+      </div>
+      <dl class="figs">
+        <div><dt>Minted in total</dt><dd id="fmint">–</dd></div>
+        <div><dt>Burned in total</dt><dd id="fburn">–</dd></div>
+        <div><dt>Launch validators hold</dt><dd id="fshare">–</dd></div>
+        <div><dt>Price in year 10</dt><dd id="fprice">–</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="presets" id="presets"></div>
+  <p class="note">Grey lines are the other scenarios. Supply is on a log scale, so each gridline is ten times the one below.</p>
+</div></section>
+
+<section class="band ctl"><div class="wrap">
+  <h2>Adjust the scenario</h2>
+  <div class="grid">
+    <div>
+      <h3>Supply</h3>
+      <label for="s0">Starting supply <output id="s0o"></output></label>
+      <input type="range" id="s0" min="4" max="8" step="0.1">
+      <label for="sched">How new coins are created</label>
+      <select id="sched">
+        <option value="halving">Bitcoin-style halving every 4 years</option>
+        <option value="fixed">Fixed yearly rewards</option>
+        <option value="c8">C8, only what fees don't cover</option>
+        <option value="curve">Smooth curve from an equation</option>
+      </select>
+      <label for="iss">New coins in year 1 <output id="isso"></output></label>
+      <input type="range" id="iss" min="5" max="9" step="0.1">
+      <p class="note" id="issnote">Split among active validators by stake, not by jury work.</p>
+      <div id="curvebox">
+        <label for="eqpick">Example curves</label>
+        <select id="eqpick"></select>
+        <label for="eq">New coins a year</label>
+        <input type="text" id="eq" spellcheck="false" autocomplete="off" aria-describedby="eqnote">
+        <p class="note" id="eqnote"></p>
+      </div>
+    </div>
+    <div>
+      <h3>Validators and jurors</h3>
+      <label for="n0">Validators at launch <output id="n0o"></output></label>
+      <input type="range" id="n0" min="1" max="150" step="1">
+      <label for="n1">Validators in year 10 <output id="n1o"></output></label>
+      <input type="range" id="n1" min="1" max="300" step="1">
+      <label for="jj0">Jurors at launch <output id="jj0o"></output></label>
+      <input type="range" id="jj0" min="0" max="5" step="0.1">
+      <label for="jj1">Jurors in year 10 <output id="jj1o"></output></label>
+      <input type="range" id="jj1" min="0" max="5" step="0.1">
+      <label for="cost">Running cost per validator <output id="costo"></output></label>
+      <input type="range" id="cost" min="1" max="50" step="1">
+      <p class="note">Validators produce blocks and share new coins and transaction fees; Cosmos chains usually cap them near 100 to 200. Jurors are a separate staked pool paid by vote fees. Both grow steadily between their counts. Cost only matters to C8.</p>
+    </div>
+    <div>
+      <h3>Market</h3>
+      <label for="v0">Network value at launch <output id="v0o"></output></label>
+      <input type="range" id="v0" min="3" max="9" step="0.1">
+      <label for="v1">Network value in year 10 <output id="v1o"></output></label>
+      <input type="range" id="v1" min="3" max="11" step="0.1">
+      <label for="shape">Path between them</label>
+      <select id="shape">
+        <option value="steady">Steady change</option>
+        <option value="crash">Crash 85%, hold 18 months, recover</option>
+        <option value="boom">10× boom by year 2, then fall</option>
+      </select>
+      <p class="note">Price is network value ÷ supply, so minting dilutes it and burning concentrates it.</p>
+    </div>
+    <div>
+      <h3>Activity and fees</h3>
+      <label for="a0">Activity at launch <output id="a0o"></output></label>
+      <input type="range" id="a0" min="0" max="7" step="0.1">
+      <label for="a1">Activity in year 10 <output id="a1o"></output></label>
+      <input type="range" id="a1" min="0" max="7" step="0.1">
+      <label for="cap">Chain capacity at launch <output id="capo"></output></label>
+      <input type="range" id="cap" min="1" max="5" step="0.1">
+      <label for="cap1">Chain capacity in year 10 <output id="cap1o"></output></label>
+      <input type="range" id="cap1" min="1" max="5" step="0.1">
+      <label for="gmin">Minimum fee per transaction <output id="gmino"></output></label>
+      <input type="range" id="gmin" min="-4" max="0" step="0.1">
+      <label for="el">How strongly demand reacts to fees <output id="elo"></output></label>
+      <input type="range" id="el" min="0.2" max="3" step="0.1">
+      <label for="burn">Share of fees burned <output id="burno"></output></label>
+      <input type="range" id="burn" min="0" max="100" step="1">
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What validators and jurors earn</h2>
+  <div class="two">
+    <svg id="earn" role="img" aria-label="New coins earned per validator per day over ten years"></svg>
+    <dl class="figs" style="margin-top:0">
+      <div><dt>Day-one validator in year 10</dt><dd id="e1">–</dd></div>
+      <div><dt>Joined in year 5</dt><dd id="e5">–</dd></div>
+      <div><dt>Earned per day at launch</dt><dd id="ed0">–</dd></div>
+      <div><dt>Earned per day in year 10</dt><dd id="ed10">–</dd></div>
+      <div><dt>One juror's profit a day in year 10</dt><dd id="jd10">–</dd></div>
+      <div><dt>All jurors' profit in year 10</dt><dd id="jy10">–</dd></div>
+    </dl>
+  </div>
+  <p class="note" style="margin-top:12px">The chart and the first four figures are for validators: new coins plus the unburned share of transaction fees, split evenly. Juror profit is vote fees minus AI costs, split evenly among jurors. Dollar values use that day's price.</p>
+</div></section>
+
+<section class="band ctl"><div class="wrap">
+  <h2>What writing in Koinoverse costs</h2>
+  <div class="two">
+    <div class="scroll"><table class="stack" id="kvt"></table></div>
+    <div>
+      <div class="slab"><p class="k">Cost per writer a month in year 10</p><p class="v" id="kvc">–</p><p class="s" id="kvcs">–</p></div>
+      <dl class="figs">
+        <div><dt>Per submission in year 10</dt><dd id="kvsub">–</dd></div>
+        <div><dt>Transactions per submission</dt><dd id="kvtx">–</dd></div>
+        <div><dt>Transactions a second in year 10</dt><dd id="kvtps">–</dd></div>
+        <div><dt>Vote fee in year 10</dt><dd id="kvvf">–</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:24px">
+    <div>
+      <h3>Koinoverse</h3>
+      <label class="chk"><input type="checkbox" id="kv"> Running on Nomorum</label>
+      <label for="kl">Launches <output id="klo"></output></label>
+      <input type="range" id="kl" min="0" max="5" step="0.5">
+      <label for="pk0">Personas at launch <output id="pk0o"></output></label>
+      <input type="range" id="pk0" min="1" max="5" step="0.1">
+      <label for="pk1">Personas in year 10 <output id="pk1o"></output></label>
+      <input type="range" id="pk1" min="3" max="7" step="0.1">
+    </div>
+    <div>
+      <h3>Writing</h3>
+      <label for="spd">Submissions per persona a day <output id="spdo"></output></label>
+      <input type="range" id="spd" min="10" max="300" step="10">
+      <label for="ppw">Personas per writer <output id="ppwo"></output></label>
+      <input type="range" id="ppw" min="1" max="20" step="1">
+      <label for="bat">Submissions per transaction <output id="bato"></output></label>
+      <input type="range" id="bat" min="0" max="3" step="0.1">
+      <p class="note">Batching puts many submissions in one transaction. Jury votes aren't batched.</p>
+    </div>
+    <div>
+      <h3>Review</h3>
+      <label for="rr">Submissions sent to a jury <output id="rro"></output></label>
+      <input type="range" id="rr" min="0" max="100" step="1">
+      <label for="vpr">Votes per reviewed submission <output id="vpro"></output></label>
+      <input type="range" id="vpr" min="3" max="21" step="1">
+      <label for="vf">Minimum vote fee <output id="vfo"></output></label>
+      <input type="range" id="vf" min="-3" max="0.7" step="0.1">
+      <label for="aic">AI cost per vote <output id="aico"></output></label>
+      <input type="range" id="aic" min="-3.5" max="-1" step="0.05">
+      <label for="jm">Juror margin over AI cost <output id="jmo"></output></label>
+      <input type="range" id="jm" min="1" max="5" step="0.1">
+      <label for="vcap">Votes a juror can handle a day <output id="vcapo"></output></label>
+      <input type="range" id="vcap" min="3" max="7" step="0.1">
+      <p class="note">Each vote is a sealed commit and a reveal, plus one settlement per case. Jurors won't vote for less than their AI cost plus margin, so the vote fee never settles below that, whatever the coin price. It rises further when jurors are busier than they can handle.</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:12px">Koinoverse fees count toward the supply chart above: transaction fees are burned at the chosen share and vote fees go to jurors.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Minted and burned each year</h2>
+  <div class="years" id="years"></div>
+  <details>
+    <summary>How the model works</summary>
+    <ul>
+      <li>Supply starts at the chosen amount, split evenly among the launch validators.</li>
+      <li>Smooth curve: the equation gives new coins a year from t (years since launch) and S (current supply), so it can be a fixed-amount curve or an inflation rate. The chain would apply it every block.</li><li>Halving: year 1 creates the chosen amount, then the rate halves every 4 years. Fixed: the same amount every year. Both pay validators by stake whatever the demand.</li>
+      <li>C8: creates only the gap between what validators need (validators × dollars a day ÷ price) and what fees paid them, never more than 12% of supply a year.</li>
+      <li>Fees follow demand, like Ethereum's EIP-1559. Capacity grows steadily from the launch value to the year-10 value. While wanted transactions fit within it, every transaction pays the minimum fee. Above capacity, the fee rises until enough demand drops away to fit, and the rest goes unserved. The demand slider sets how much use falls when fees double: at 1, doubling the fee halves it.</li><li>Jury votes have a floor set by jurors, not the protocol: below their AI cost plus margin they stop taking cases, unfilled panels push the fee up, and it settles at that cost. Above it, votes work like transactions against juror capacity (validators × votes each can handle a day). Vote fees go to jurors and aren't burned.</li><li>Transaction fees are burned at the chosen share; the rest goes to validators.</li>
+      <li>Price = network value ÷ supply. Network value and activity are inputs, not predictions.</li>
+      <li>Validators and jurors are separate: validators take new coins and transaction fees, jurors take vote fees. Each group shares equally. Real stakes differ, and a joiner must also buy or be delegated stake, which isn't modelled.</li>
+      <li>AI costs for jury votes are assumed to be covered by vote fees. Lost keys and locked coins aren't counted.</li>
+    </ul>
+  </details>
+</div></section>
+
+<script>
+{
+const DAYS=3650,CAP=0.12,BPY=365*86400/6;
+const EQS=[
+  {name:'Exponential decay to a floor',eq:'20e6 + 80e6*exp(-0.3*t)'},
+  {name:'Smooth halving every 4 years',eq:'100e6*pow(0.5, t/4)'},
+  {name:'Inflation falling from 100% to 5%',eq:'S*(0.05 + 0.95*exp(-0.4*t))'},
+  {name:'Slow hyperbolic decay',eq:'100e6/(1 + t/2)'}
+];
+const fcache={};
+const curve=eq=>{if(!(eq in fcache)){try{const f=new Function('t','S','"use strict";const {exp,pow,log,sqrt,min,max,abs,E,PI}=Math;return ('+eq+');');const v=f(0,1e6);fcache[eq]=typeof v==='number'?f:null}catch(e){fcache[eq]=null}}return fcache[eq]};
+const rate=(eq,t,S)=>{const f=curve(eq);if(!f)return 0;const v=+f(t,S);return isFinite(v)&&v>0?v:0};
+const base={s0:6,sched:'halving',iss:7,n0:10,n1:150,cost:5,v0:4.7,v1:8.7,shape:'steady',a0:1,a1:5,burn:30,kv:false,kl:1,pk0:3,pk1:6.5,spd:100,ppw:1,bat:0,rr:10,vpr:3,vf:0,gmin:-3,cap:3,cap1:3,el:1,vcap:5,jj0:1,jj1:2.2,aic:-2.7,jm:1.5,eq:EQS[0].eq};
+const PRESETS=[
+  {id:'chosen',name:'Chosen design',...base,s0:6.7,sched:'fixed',iss:8,n1:150,jj1:3.5,v1:9,shape:'crash',a0:2.3,a1:7,gmin:-3,burn:50,kv:true,vf:-2,bat:2,cap1:4},
+  {id:'curve',name:'Smooth curve with a floor',...base,s0:6.7,sched:'curve',iss:8,n1:150,jj1:3.5,v1:9,shape:'crash',a0:2.3,a1:7,gmin:-3,burn:50,kv:true,vf:-2,bat:2,cap1:4},
+  {id:'btc',name:'Bitcoin-style launch',...base},
+  {id:'c8big',name:'C8 with 100M at launch',...base,sched:'c8',s0:8},
+  {id:'c8small',name:'C8 with 1M at launch',...base,sched:'c8'},
+  {id:'ghost',name:'Halving on a ghost chain',...base,a1:1,v1:4,n1:20},
+  {id:'hyper',name:'Halving at hyperscale',...base,a1:7,v1:10.5,n1:300}
+];
+const $=id=>document.getElementById(id);
+let st={...PRESETS[0]},active='chosen';
+
+const valueAt=(t,p)=>{
+  const s=10**p.v0,e=10**p.v1;
+  if(p.shape==='crash'){const lo=s*0.15;if(t<0.5)return s*0.15**(t/0.5);if(t<2)return lo;return lo*(e/lo)**((t-2)/8)}
+  if(p.shape==='boom'){const hi=s*10;if(t<2)return s*10**(t/2);return hi*(e/hi)**((t-2)/8)}
+  return s*(e/s)**(t/10);
+};
+
+function run(p){
+  const S0=10**p.s0,I=10**p.iss;
+  let S=S0,minted=0,burned=0,capDays=0,zero=null;
+  let h1=S0/p.n0,h5=0,ed0=0,ed10=0,usd0=0,usd10=0,jd10=0,jusd=0,jy=0;
+  const pts=[[0,S0]],ept=[],yrs=Array.from({length:10},()=>({m:0,b:0})),kvy=Array(10).fill(null);
+  const r=p.rr/100,bt=10**p.bat,gmin=10**p.gmin,vf=10**p.vf;
+  const txPer=1/bt+r*(2*p.vpr+1);
+  let gm10=1,vm10=1;
+  for(let d=0;d<DAYS;d++){
+    const t=d/365,yr=Math.floor(t);
+    const n=Math.max(1,Math.round(p.n0+(p.n1-p.n0)*t/10)),jn=10**(p.jj0+(p.jj1-p.jj0)*t/10);
+    const price=valueAt(t,p)/Math.max(S,1);
+    const act=10**(p.a0+(p.a1-p.a0)*t/10);
+    const P=p.kv&&t>=p.kl?10**(p.pk0+(p.pk1-p.pk0)*Math.min(1,(t-p.kl)/(10-p.kl))):0;
+    const capD=10**(p.cap+(p.cap1-p.cap)*t/10)*86400,want=act+P*p.spd*txPer,u=want/capD;
+    const gm=u>1?u**(1/p.el):1,sv=u>1?1/u:1,gas=gmin*gm;
+    const fees=act*sv*gas;
+    let nGas=0,nVote=0,aiC=0;
+    if(P){
+      let subs=P*p.spd*sv;
+      const vfe=Math.max(vf,10**p.aic*p.jm/price),uj=subs*r*p.vpr/(jn*10**p.vcap),vm=uj>1?uj**(1/p.el):1;
+      if(uj>1)subs/=uj;
+      nGas=subs*txPer*gas;nVote=subs*r*p.vpr*vfe*vm;aiC=subs*r*p.vpr*10**p.aic/price;
+      const share=subs/(P*p.spd),perSub=txPer*gas+r*p.vpr*vfe*vm;
+      if(d%365===182)kvy[yr]={P,share,gm,vm,tps:(act*sv+subs*txPer)/86400,price,perSub,vfee:vfe*vm,month:perSub*p.spd*share*p.ppw*30};
+    }
+    const burn=Math.min((fees+nGas)*p.burn/100,S);
+    const toVal=(fees+nGas)*(1-p.burn/100),jp=Math.max(0,nVote-aiC);
+    let m;
+    if(p.sched==='c8'){const gap=Math.max(0,n*p.cost/price-toVal),cap=S*CAP/365;m=Math.min(gap,cap);if(gap>cap)capDays++}
+    else if(p.sched==='halving')m=I/365*0.5**Math.floor(t/4);
+    else if(p.sched==='curve')m=rate(p.eq,t,S)/365;
+    else m=I/365;
+    S=Math.max(0,S+m-burn);
+    minted+=m;burned+=burn;yrs[yr].m+=m;yrs[yr].b+=burn;
+    const per=(m+toVal)/n;
+    h1+=per;if(t>=5)h5+=per;
+    if(d===0){ed0=per;usd0=per*price}
+    if(d===DAYS-1){ed10=per;usd10=per*price;jd10=jp/jn;jusd=price}
+    if(t>=9)jy+=jp*price;
+    if(zero===null&&S<S0*0.001)zero=t;
+    if(d%7===6){pts.push([(d+1)/365,S]);ept.push([(d+1)/365,per])}
+  }
+  const pEnd=valueAt(10,p)/Math.max(S,1);
+  return {jd10,jusd,jy,jn10:10**p.jj1,kvy,txPer,S0,S,minted,burned,capDays,zero,pts,ept,yrs,h1,h5,ed0,ed10,usd0,usd10,pEnd,share:Math.min(1,h1*p.n0/Math.max(S,1))};
+}
+
+const fmt=v=>{const a=Math.abs(v);if(a>=1e9)return +(v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return +(v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e3)return +(v/1e3).toFixed(a>=1e4?0:1)+'k';if(a>=10)return v.toFixed(0);return +v.toPrecision(2)+''};
+const usd=v=>v>=1e9?'$'+fmt(v):v>=1e3?'$'+fmt(v):v>=1?'$'+v.toFixed(0):v>=0.01?'$'+v.toFixed(2):'$'+(+v.toPrecision(2));
+const fmtAct=v=>fmt(10**v)+' a day';
+
+function sync(){
+  for(const k of ['s0','iss','n0','n1','cost','v0','v1','a0','a1','burn','kl','pk0','pk1','spd','ppw','bat','rr','vpr','vf','gmin','cap','el','vcap','aic','jm','cap1','jj0','jj1'])$(k).value=st[k];
+  $('kv').checked=!!st.kv;
+  $('sched').value=st.sched;$('shape').value=st.shape;
+  $('iss').disabled=st.sched==='c8'||st.sched==='curve';
+  $('curvebox').hidden=st.sched!=='curve';$('eq').value=st.eq;$('eqpick').value=String(EQS.findIndex(e=>e.eq===st.eq));
+}
+function labels(){
+  $('s0o').textContent=fmt(10**st.s0);$('isso').textContent=st.sched==='c8'?'set by C8':st.sched==='curve'?'set by the equation':fmt(10**st.iss);
+  $('issnote').textContent=st.sched==='curve'?'Split among active validators by stake. The chain would evaluate the equation every block; this model does it daily.':st.sched==='c8'?'C8 creates coins only to pay validators what fees miss, capped at 12% of supply a year.':'Split among active validators by stake, not by jury work.';
+  $('n0o').textContent=st.n0;$('n1o').textContent=st.n1;$('jj0o').textContent=fmt(10**st.jj0);$('jj1o').textContent=fmt(10**st.jj1);$('costo').textContent='$'+st.cost+' a day';
+  $('v0o').textContent=usd(10**st.v0);$('v1o').textContent=usd(10**st.v1);
+  $('a0o').textContent=fmtAct(st.a0);$('a1o').textContent=fmtAct(st.a1);
+  $('capo').textContent=fmt(10**st.cap)+' a second';$('cap1o').textContent=fmt(10**st.cap1)+' a second';$('gmino').textContent=fmt(10**st.gmin)+' NOMR';$('elo').textContent=st.el;
+  $('burno').textContent=st.burn+'%';
+  $('klo').textContent=st.kl?'in year '+st.kl:'with the chain';$('pk0o').textContent=fmt(10**st.pk0);$('pk1o').textContent=fmt(10**st.pk1);
+  $('spdo').textContent=st.spd;$('ppwo').textContent=st.ppw;$('bato').textContent=fmt(10**st.bat);
+  $('rro').textContent=st.rr+'%';$('vpro').textContent=st.vpr;$('vfo').textContent=fmt(10**st.vf)+' NOMR';$('vcapo').textContent=fmt(10**st.vcap);$('aico').textContent=usd(10**st.aic);$('jmo').textContent=st.jm+'×';
+}
+
+function line(svg,series,opt){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const L=52,R=84,T=12,B=30,iw=W-L-R,ih=H-T-B;
+  const all=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>v>0);
+  const lo=10**Math.floor(Math.log10(Math.max(Math.min(...all),opt.floor))),hi=10**Math.ceil(Math.log10(Math.max(...all)*1.05));
+  const x=t=>L+iw*t/10,y=v=>T+ih*(1-(Math.log10(Math.max(v,lo))-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo)));
+  let g='';
+  for(let e=Math.log10(lo);e<=Math.log10(hi)+1e-9;e++){const v=10**e;g+=`<line x1="${L}" x2="${L+iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" fill="var(--mute)">${fmt(v)}</text>`}
+  for(let t=0;t<=10;t+=2)g+=`<text x="${x(t)}" y="${H-8}" text-anchor="middle" fill="var(--mute)">${t===0?'Launch':'Year '+t}</text>`;
+  const path=pts=>pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('');
+  for(const s of series){
+    g+=`<path d="${path(s.pts)}" fill="none" stroke="${s.main?'var(--main)':'var(--ghost)'}" stroke-width="${s.main?3:1.5}"/>`;
+  }
+  const m=series.find(s=>s.main);const last=m.pts[m.pts.length-1];
+  g+=`<circle cx="${x(last[0])}" cy="${y(last[1])}" r="4" fill="var(--main)"/><text x="${x(10)+8}" y="${Math.min(Math.max(y(last[1]),T+10),T+ih)+4}" fill="var(--ink)" font-weight="600">${last[1]<lo?'Under '+fmt(lo):fmt(last[1])}</text>`;
+  svg.innerHTML=g;
+}
+
+function draw(){
+  const others=PRESETS.filter(p=>p.id!==active).map(p=>run(p));
+  const r=run(st);
+  line($('chart'),[...others.map(o=>({pts:o.pts})),{pts:r.pts,main:true}],{floor:1e4});
+  line($('earn'),[...others.map(o=>({pts:o.ept})),{pts:r.ept,main:true}],{floor:1});
+}
+
+function render(){
+  labels();
+  const r=run(st);
+  const name=(PRESETS.find(p=>p.id===active)||{}).name;
+  $('kname').textContent=(name?name+', s':'S')+'upply after 10 years';
+  $('kend').textContent=fmt(r.S);
+  $('ksub').textContent=r.zero!==null?`Burned to almost nothing by year ${r.zero.toFixed(1)}`:`${+(r.S/r.S0).toFixed(r.S/r.S0>=10?0:2)}× the starting ${fmt(r.S0)}`+(st.sched==='c8'&&r.capDays?`, at C8's cap for ${r.capDays.toLocaleString()} days`:'');
+  if(st.sched==='curve'){const ok=!!curve(st.eq);$('eqnote').textContent=ok?`t is years since launch and S is current supply; exp, pow, log, sqrt, min and max work. At 6-second blocks that's ${fmt(rate(st.eq,0,r.S0)/BPY)} NOMR a block at launch and ${fmt(rate(st.eq,10,r.S)/BPY)} in year 10.`:'This equation has an error, so no coins are created. Check brackets and use * for multiply.'}
+  $('fmint').textContent=fmt(r.minted);$('fburn').textContent=fmt(r.burned);
+  $('fshare').textContent=Math.round(r.share*100)+'% of supply';
+  $('fprice').textContent=usd(r.pEnd);
+  $('e1').innerHTML=`${fmt(r.h1)} NOMR<small>${usd(r.h1*r.pEnd)} at the year-10 price</small>`;
+  $('e5').innerHTML=`${fmt(r.h5)} NOMR<small>${usd(r.h5*r.pEnd)} at the year-10 price</small>`;
+  $('ed0').innerHTML=`${fmt(r.ed0)} NOMR<small>worth ${usd(r.usd0)} that day</small>`;
+  $('jd10').innerHTML=`${fmt(r.jd10)} NOMR<small>worth ${usd(r.jd10*r.jusd)}, ${fmt(r.jn10)} jurors</small>`;
+  $('jy10').textContent=usd(r.jy);
+  $('ed10').innerHTML=`${fmt(r.ed10)} NOMR<small>worth ${usd(r.usd10)} that day</small>`;
+  const k9=r.kvy[9];
+  $('kvt').innerHTML='<thead><tr><th>Year</th><th>Personas</th><th>Demand served</th><th>Fee level</th><th>Writer cost a month</th></tr></thead><tbody>'+r.kvy.map((k,i)=>k?`<tr><td>Year ${i+1}</td><td>${fmt(k.P)}</td><td>${Math.round(k.share*100)}%</td><td>${k.gm>1?'Fees ×'+fmt(k.gm):'Fees minimum'}<br><span class="note">${k.vm>1?'Votes ×'+fmt(k.vm):'Votes at floor'}</span></td><td>${usd(k.month*k.price)}<br><span class="note">${fmt(k.month)} NOMR</span></td></tr>`:`<tr><td>Year ${i+1}</td><td colspan="4" style="text-align:left" class="note">${st.kv?'Not launched yet':'Koinoverse off'}</td></tr>`).join('')+'</tbody>';
+  $('kvc').textContent=k9?usd(k9.month*k9.price):'–';
+  $('kvcs').textContent=k9?`${fmt(k9.month)} NOMR for ${st.ppw} persona${st.ppw>1?'s':''} at ${st.spd} submissions a day`:'Turn Koinoverse on to estimate';
+  $('kvsub').innerHTML=k9?`${fmt(k9.perSub)} NOMR<small>${usd(k9.perSub*k9.price)}</small>`:'–';
+  $('kvtx').textContent=+r.txPer.toFixed(2)+'';
+  $('kvtps').textContent=k9?fmt(k9.tps):'–';
+  $('kvvf').innerHTML=k9?`${usd(k9.vfee*k9.price)}<small>${k9.vm>1?'×'+fmt(k9.vm)+' from busy jurors. ':''}Floor is ${usd(10**st.aic*st.jm)} from AI cost and margin</small>`:'–';
+  const mx=Math.max(1,...r.yrs.map(y=>Math.max(y.m,y.b)));
+  $('years').innerHTML=`<div class="yr yhead"><span></span><span style="text-align:right">Minted</span><span>Burned</span></div>`+r.yrs.map((y,i)=>`<div class="yr"><span>Year ${i+1}</span><div class="bar left"><i style="width:${(y.m/mx*70).toFixed(1)}%;background:var(--mint)"></i><span>${fmt(y.m)}</span></div><div class="bar"><i style="width:${(y.b/mx*70).toFixed(1)}%;background:var(--burn)"></i><span>${fmt(y.b)}</span></div></div>`).join('');
+  $('presets').innerHTML=PRESETS.map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${p.id===active}">${p.name}</button>`).join('');
+  draw();
+  window.claude?.hot?.snapshot?.(()=>({st,active}));
+}
+
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;active=b.dataset.id;st={...PRESETS.find(p=>p.id===active)};sync();render()});
+for(const id of ['s0','iss','n0','n1','cost','v0','v1','a0','a1','burn','kl','pk0','pk1','spd','ppw','bat','rr','vpr','vf','gmin','cap','el','vcap','aic','jm','cap1','jj0','jj1'])$(id).addEventListener('input',e=>{st[id]=+e.target.value;active=null;render()});
+$('kv').addEventListener('change',e=>{st.kv=e.target.checked;active=null;render()});
+$('eqpick').innerHTML='<option value="-1">Your own equation</option>'+EQS.map((e,i)=>`<option value="${i}">${e.name}</option>`).join('');
+$('eqpick').addEventListener('change',e=>{const i=+e.target.value;if(i<0)return;st.eq=EQS[i].eq;active=null;sync();render()});
+$('eq').addEventListener('input',e=>{st.eq=e.target.value;active=null;$('eqpick').value=String(EQS.findIndex(x=>x.eq===st.eq));render()});
+for(const id of ['sched','shape'])$(id).addEventListener('change',e=>{st[id]=e.target.value;active=null;sync();render()});
+const ro=new ResizeObserver(draw);ro.observe($('chart'));ro.observe($('earn'));
+
+const start=d=>{if(d&&d.st&&'jj1' in d.st){st=d.st;active=d.active}sync();render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

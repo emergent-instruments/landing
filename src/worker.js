@@ -36,8 +36,51 @@ const OWN = new Set([
   '/sitemap.xml',
 ]);
 
+// Nomorum lives at nomorum.org; its files sit under public/nomorum/.
+// nomorum.com, the www hosts and the old emergentinstruments.com/nomorum
+// address all redirect there. Staging keeps serving /nomorum/ for checks.
+const NOMORUM_HOST = 'nomorum.org';
+const NOMORUM_ALIASES = new Set(['www.nomorum.org', 'nomorum.com', 'www.nomorum.com']);
+
+function nomorumRedirect(request, env) {
+  const url = new URL(request.url);
+  let path = null;
+  if (NOMORUM_ALIASES.has(url.hostname)) path = url.pathname;
+  else if (
+    env.SITE_HOST === 'emergentinstruments.com' &&
+    (url.pathname === '/nomorum' || url.pathname.startsWith('/nomorum/'))
+  )
+    path = url.pathname.slice('/nomorum'.length) || '/';
+  if (path === null) return null;
+  return Response.redirect('https://' + NOMORUM_HOST + path + url.search, 301);
+}
+
+async function nomorumPage(request, env) {
+  if (request.method !== 'GET' && request.method !== 'HEAD')
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+  const url = new URL(request.url);
+  const inner = new URL(request.url);
+  inner.pathname = '/nomorum' + url.pathname;
+  const asset = await env.ASSETS.fetch(new Request(inner, request));
+  const headers = new Headers(asset.headers);
+  const location = headers.get('Location');
+  if (location) {
+    const to = new URL(location, inner);
+    if (to.pathname.startsWith('/nomorum/')) {
+      to.pathname = to.pathname.slice('/nomorum'.length);
+      to.host = NOMORUM_HOST;
+      to.protocol = 'https:';
+      headers.set('Location', to.href);
+    }
+  }
+  return new Response(asset.body, { status: asset.status, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
+    const moved = nomorumRedirect(request, env);
+    if (moved) return moved;
+    if (new URL(request.url).hostname === NOMORUM_HOST) return nomorumPage(request, env);
     const legacy = onProductDomain(request,env);
     if (legacy) return legacy;
     const url = new URL(request.url);
@@ -60,8 +103,10 @@ export default {
       url.pathname.startsWith('/admin/ready-room-media/') ||
       url.pathname === '/admin/ready-room-action';
     const audience = proposals.get(url.pathname);
+    // Nomorum pages: /nomorum/ and /nomorum/emissions/ (static, under public/nomorum).
+    const nomorum = url.pathname === '/nomorum' || url.pathname.startsWith('/nomorum/');
     const own =
-      audience || adminPath || OWN.has(url.pathname) || url.pathname.startsWith('/_site/');
+      audience || adminPath || nomorum || OWN.has(url.pathname) || url.pathname.startsWith('/_site/');
     if (!own) return env.APP.fetch(request);
 
     const production = env.SITE_HOST === 'emergentinstruments.com';
